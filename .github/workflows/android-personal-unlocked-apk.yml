@@ -80,6 +80,9 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
+      - name: Align version metadata before validation
+        run: node scripts/bump-version.mjs 1.0.2 76
+
       - name: Verify version and run tests
         run: |
           set -euo pipefail
