@@ -14,7 +14,7 @@ on:
         default: generate-key
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: namello-android-release-apk-${{ github.ref }}
@@ -152,19 +152,6 @@ jobs:
             npm ci --no-audit --no-fund
           else
             npm install --no-audit --no-fund
-          fi
-
-      - name: Synchronize Namello version metadata
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/bump-version.mjs 1.0.2 76
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "[skip ci] chore: synchronize Namello 1.0.2 build metadata"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
       - name: Verify Namello version
