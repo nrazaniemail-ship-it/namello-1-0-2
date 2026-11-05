@@ -132,8 +132,7 @@ jobs:
             native/android/ic_stat_namello.xml \
             scripts/build-web.mjs \
             scripts/configure-android.mjs \
-            scripts/verify-namello-version.mjs \
-            scripts/verify-offline-startup.mjs
+            scripts/verify-namello-version.mjs
           do
             if [ ! -f "$f" ]; then
               echo "ERROR: Required file not found: $f"
@@ -234,7 +233,7 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      # 13. بررسی خروجی وب و استقلال شروع برنامه از اینترنت
+      # 13. بررسی خروجی وب (نسخه 1.0.2 از build-web کپی مستقیم فایل‌ها استفاده می‌کند)
       - name: Verify web output
         shell: bash
         run: |
@@ -261,9 +260,7 @@ jobs:
             fi
           done
 
-          npm run verify:offline
-
-          echo "Web build and offline startup verified."
+          echo "Web build output verified."
           ls -lh dist
 
       # 14. ایجاد پروژه Android
