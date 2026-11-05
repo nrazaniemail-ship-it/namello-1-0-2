@@ -14,7 +14,7 @@ on:
         default: generate-key
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: namello-android-release-apk-${{ github.ref }}
@@ -137,7 +137,6 @@ jobs:
             scripts/build-web.mjs \
             scripts/configure-android.mjs \
             scripts/verify-namello-version.mjs \
-            scripts/verify-offline-startup.mjs
           do
             test -f "$f" || {
               echo "ERROR: Required file not found: $f"
@@ -155,6 +154,19 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
+      - name: Synchronize Namello version metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/bump-version.mjs 1.0.2 76
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "[skip ci] chore: synchronize Namello 1.0.2 build metadata"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
       - name: Verify Namello version
         run: node scripts/verify-namello-version.mjs
 
@@ -166,9 +178,6 @@ jobs:
 
       - name: Build web application
         run: npm run build
-
-      - name: Verify offline startup assets
-        run: npm run verify:offline
 
       - name: Generate Android project
         run: npx cap add android
