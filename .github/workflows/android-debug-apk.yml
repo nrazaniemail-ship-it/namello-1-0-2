@@ -8,7 +8,7 @@ on:
       - master
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: namello-android-debug-apk-${{ github.ref }}
@@ -217,7 +217,21 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
-      # 9. بررسی نسخه Namello
+      # 9. همگام‌سازی همه‌ی فایل‌های نسخه از منبع واحد version.json
+      - name: Synchronize Namello version metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/bump-version.mjs 1.0.2 76
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "[skip ci] chore: synchronize Namello 1.0.2 build metadata"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      # 10. بررسی نسخه Namello
       - name: Verify Namello version
         run: node scripts/verify-namello-version.mjs
 
