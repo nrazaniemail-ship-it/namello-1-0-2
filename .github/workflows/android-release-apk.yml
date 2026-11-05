@@ -1,13 +1,17 @@
-name: Namello Signed Release APK
 
-# ساخت APK امضاشده‌ی انتشار. نیازمند Secrets این مخزن:
-#   ANDROID_KEYSTORE_BASE64   (فایل keystore با فرمت PKCS12، به‌صورت base64)
-#   ANDROID_KEYSTORE_PASSWORD
-#   ANDROID_KEY_ALIAS
-# برای آزمایش بدون امضا از android-debug-apk.yml استفاده کنید.
+name: Namello Signed Release APK
 
 on:
   workflow_dispatch:
+    inputs:
+      action:
+        description: "Choose the workflow action"
+        required: true
+        type: choice
+        options:
+          - generate-key
+          - build-release
+        default: generate-key
 
 permissions:
   contents: read
@@ -17,8 +21,64 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  generate-signing-key:
+    name: Generate Signing Key Once
+    if: inputs.action == 'generate-key'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Validate signing secrets
+        shell: bash
+        env:
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$KEY_PASSWORD" || {
+            echo "Missing ANDROID_KEYSTORE_PASSWORD secret"
+            exit 1
+          }
+          test -n "$KEY_ALIAS" || {
+            echo "Missing ANDROID_KEY_ALIAS secret"
+            exit 1
+          }
+
+      - name: Generate PKCS12 signing keystore
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+
+          keytool -genkeypair \
+            -keystore "$RUNNER_TEMP/namello-release.p12" \
+            -storetype PKCS12 \
+            -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            -keypass:env ANDROID_KEYSTORE_PASSWORD \
+            -alias "$ANDROID_KEY_ALIAS" \
+            -keyalg RSA \
+            -keysize 3072 \
+            -validity 10000 \
+            -dname "CN=Namello Android Release, O=Namello"
+
+          base64 -w 0 "$RUNNER_TEMP/namello-release.p12" \
+            > "$RUNNER_TEMP/keystore-base64.txt"
+
+          test -s "$RUNNER_TEMP/keystore-base64.txt"
+
+      - name: Upload temporary keystore transfer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: namello-signing-key-base64
+          path: ${{ runner.temp }}/keystore-base64.txt
+          if-no-files-found: error
+          retention-days: 1
+
   build-release:
     name: Build and Sign Namello APK
+    if: inputs.action == 'build-release'
     runs-on: ubuntu-22.04
     timeout-minutes: 45
 
@@ -76,14 +136,19 @@ jobs:
             native/android/ic_stat_namello.xml \
             scripts/build-web.mjs \
             scripts/configure-android.mjs \
-            scripts/verify-namello-version.mjs
+            scripts/verify-namello-version.mjs \
+            scripts/verify-offline-startup.mjs
           do
-            test -f "$f" || { echo "ERROR: Required file not found: $f"; exit 1; }
+            test -f "$f" || {
+              echo "ERROR: Required file not found: $f"
+              exit 1
+            }
           done
 
       - name: Install dependencies
         shell: bash
         run: |
+          set -euo pipefail
           if [ -f package-lock.json ]; then
             npm ci --no-audit --no-fund
           else
@@ -102,10 +167,12 @@ jobs:
       - name: Build web application
         run: npm run build
 
+      - name: Verify offline startup assets
+        run: npm run verify:offline
+
       - name: Generate Android project
         run: npx cap add android
 
-      # نسخه، مجوزها، MainActivity، آیکون‌ها و آیکون اعلان (جایگزین مراحل قدیمی نسخه/آیکون)
       - name: Configure Android project
         run: node scripts/configure-android.mjs
 
@@ -126,12 +193,18 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_BASE64" || {
+            echo "Missing ANDROID_KEYSTORE_BASE64 secret"
+            exit 1
+          }
+
           mkdir -p "$RUNNER_TEMP/namello-signing"
           chmod 700 "$RUNNER_TEMP/namello-signing"
+
           printf '%s' "$KEYSTORE_BASE64" \
             | base64 --decode \
             > "$RUNNER_TEMP/namello-signing/namello-release.p12"
+
           chmod 600 "$RUNNER_TEMP/namello-signing/namello-release.p12"
           test -s "$RUNNER_TEMP/namello-signing/namello-release.p12"
 
@@ -177,9 +250,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload build reports (on failure)
+      - name: Upload build reports on failure
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: Namello-release-build-reports
           path: |
