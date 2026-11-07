@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.ComponentName;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.drawable.ColorDrawable;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
@@ -88,10 +89,14 @@ public class MainActivity extends BridgeActivity {
     private int navInsetPx = 0;
     private static final int REQ_BACKUP_TREE = 7412;
     private static final String KEY_BACKUP_TREE_URI = "backup_tree_uri";
+    // Pending section requested by a namello://open?section=... deep link.
+    private volatile String pendingDeepLinkSection = "";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(CafeBazaarBillingPlugin.class);
         super.onCreate(savedInstanceState);
+        pendingDeepLinkSection = parseDeepLinkSection(getIntent());
         try {
             String saved = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_NAV_MODE, MODE_SEPARATE);
             separate = !MODE_OVERLAP.equals(saved);
@@ -132,6 +137,43 @@ public class MainActivity extends BridgeActivity {
             }
         } catch (Throwable ignored) {
             // never block app start-up because of cosmetic inset handling
+        }
+    }
+
+    private String parseDeepLinkSection(Intent intent) {
+        try {
+            if (intent == null || intent.getData() == null) return "";
+            Uri data = intent.getData();
+            if (!"namello".equalsIgnoreCase(data.getScheme()) || !"open".equalsIgnoreCase(data.getHost())) return "";
+            String section = data.getQueryParameter("section");
+            if (section == null) return "";
+            section = section.trim().toLowerCase(java.util.Locale.ROOT);
+            if ("journal".equals(section) || "dashboard".equals(section) ||
+                    "finance".equals(section) || "sessions".equals(section)) return section;
+        } catch (Throwable ignored) { }
+        return "";
+    }
+
+    private void dispatchDeepLinkSection(String section) {
+        if (section == null || section.isEmpty()) return;
+        try {
+            final WebView web = (getBridge() != null) ? getBridge().getWebView() : null;
+            if (web != null) {
+                final String js = "window.dispatchEvent(new CustomEvent('namello-open-section',{detail:"
+                        + JSONObject.quote(section) + "}));";
+                web.post(() -> web.evaluateJavascript(js, null));
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    @Override
+    public void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String section = parseDeepLinkSection(intent);
+        if (!section.isEmpty()) {
+            pendingDeepLinkSection = section;
+            dispatchDeepLinkSection(section);
         }
     }
 
@@ -363,6 +405,34 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    /** true when the PHONE is in dark mode (Configuration.uiMode) — does not depend on the WebView's prefers-color-scheme support. */
+    private boolean systemIsDark() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Tells the page ("System" theme mode) that the phone's dark/light setting changed. */
+    private void pushSystemThemeToPage() {
+        try {
+            final WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;
+            if (webView == null) return;
+            final String js = "window.__nmSystemTheme&&window.__nmSystemTheme(" + systemIsDark() + ");";
+            webView.post(() -> webView.evaluateJavascript(js, null));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        pushSystemThemeToPage();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        pushSystemThemeToPage();
+    }
+
     private void pushInsetsToPage() {
         try {
             final WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;
@@ -401,6 +471,12 @@ public class MainActivity extends BridgeActivity {
             SharedPreferences.Editor editor = getSharedPreferences(PREFS, MODE_PRIVATE).edit();
             editor.putString(KEY_NAV_MODE, safe).apply();
             runOnUiThread(() -> applyNavBarMode(safe));
+        }
+
+        /** The phone's dark mode (used by the page's "System" theme option). */
+        @JavascriptInterface
+        public boolean isSystemDarkMode() {
+            return systemIsDark();
         }
 
         @JavascriptInterface
@@ -853,6 +929,14 @@ public class MainActivity extends BridgeActivity {
             } catch (Throwable t) {
                 return "error";
             }
+        }
+
+        /** Returns and clears a pending section from the app launch/deep-link intent. */
+        @JavascriptInterface
+        public String consumePendingSection() {
+            String section = pendingDeepLinkSection;
+            pendingDeepLinkSection = "";
+            return section == null ? "" : section;
         }
 
         /** Status-bar height in CSS pixels, for --nm-safe-top. */

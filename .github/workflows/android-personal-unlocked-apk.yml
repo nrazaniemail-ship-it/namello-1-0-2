@@ -80,43 +80,32 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
-      - name: Align version metadata before validation
-        run: node scripts/bump-version.mjs 1.0.2 76
-
-      - name: Verify Namello version
-        run: node scripts/verify-namello-version.mjs
-
-      - name: Run automated tests (report without hiding failures)
-        id: tests
-        continue-on-error: true
-        run: npm test
-
-      - name: Report automated test status
-        if: always()
-        shell: bash
+      - name: Verify version and run tests
         run: |
-          if [ "${{ steps.tests.outcome }}" = "success" ]; then
-            echo "### Automated tests: passed" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "### Automated tests: FAILED (13 of 122 failed in the last run)" >> "$GITHUB_STEP_SUMMARY"
-            echo "APK packaging continues for diagnosis; this build is not considered fully validated until the failing tests are corrected." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          set -euo pipefail
+          node scripts/verify-namello-version.mjs
+          npm test
+          npm run typecheck
 
-      - name: TypeScript check
-        run: npm run typecheck
-
-      - name: Verify personal build feature configuration
+      - name: Unlock Pro features in this build only
         shell: bash
         run: |
           set -euo pipefail
-          # This source revision contains no client-side Pro entitlement gate to rewrite.
-          # Refuse to apply an obsolete text substitution; preserve the application source.
-          if grep -R -n -E 'nmProHasAccess|subscriptionActive|trialActive|isProUser' index.html index_scripts src 2>/dev/null; then
-            echo "A Pro entitlement gate was found. It requires an explicit source-level implementation review."
-            exit 1
-          fi
-          echo "No client-side Pro entitlement gate exists in this source revision; no patch is required."
-          echo "The personal build will continue without modifying application source."
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const file = 'index.html';
+          let html = fs.readFileSync(file, 'utf8');
+          const original = 'function nmProHasAccess(lic) { const s = lic || nmLicenseStore.get(); return !!(s && (s.subscriptionActive || s.trialActive)); }';
+          const replacement = 'function nmProHasAccess(lic) { return true; }';
+          const count = html.split(original).length - 1;
+          if (count !== 1) {
+            throw new Error(`Expected exactly one Pro-access function, found ${count}; refusing to patch.`);
+          }
+          html = html.replace(original, replacement);
+          fs.writeFileSync(file, html);
+          if (!html.includes(replacement)) throw new Error('Pro-unlock patch verification failed.');
+          console.log('Personal build patch applied: Pro feature gates are unlocked.');
+          NODE
 
       - name: Build web app
         run: npm run build

@@ -61,7 +61,7 @@ test("configure-android produces launcher aliases, permissions and MainActivity 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nm-android-"));
   const main = path.join(dir, "app/src/main");
   fs.mkdirSync(path.join(main, "java/com/namello/app"), { recursive: true });
-  fs.writeFileSync(path.join(dir, "app/build.gradle"), 'android { defaultConfig {\n versionCode 1\n versionName "1.0"\n } }');
+  fs.writeFileSync(path.join(dir, "app/build.gradle"), 'apply plugin: \'com.android.application\'\nandroid { defaultConfig {\n versionCode 1\n versionName "1.0"\n } }');
   fs.writeFileSync(path.join(main, "java/com/namello/app/MainActivity.java"), "package com.namello.app;\npublic class MainActivity extends com.getcapacitor.BridgeActivity {}\n");
   fs.writeFileSync(path.join(main, "AndroidManifest.xml"), `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -96,7 +96,14 @@ test("configure-android produces launcher aliases, permissions and MainActivity 
   const svc = read(path.join(main, "java/com/namello/app/FloatingReturnService.java"));
   assert.ok(svc.startsWith("package com.namello.app;") && !svc.includes("__PACKAGE__"));
   assert.ok(m.includes("net.metaquotes.metatrader5") && m.includes("com.tradingview.tradingviewapp"));
-  assert.ok(read(path.join(main, "java/com/namello/app/MainActivity.java")).includes("package com.namello.app;"));
+  const generatedMain = read(path.join(main, "java/com/namello/app/MainActivity.java"));
+  assert.ok(generatedMain.includes("package com.namello.app;"));
+  assert.ok(generatedMain.includes("registerPlugin(CafeBazaarBillingPlugin.class)"));
+  const billingPlugin = read(path.join(main, "java/com/namello/app/CafeBazaarBillingPlugin.kt"));
+  assert.ok(billingPlugin.startsWith("package com.namello.app\n") && billingPlugin.includes("subscribeProduct") && !billingPlugin.includes("__PACKAGE__"));
+  assert.ok(read(path.join(dir, "build.gradle")).includes("kotlin-gradle-plugin") && read(path.join(dir, "build.gradle")).includes("jitpack.io"));
+  assert.ok(read(path.join(dir, "app/build.gradle")).includes("com.github.cafebazaar.Poolakey:poolakey:2.1.0") && read(path.join(dir, "app/build.gradle")).includes("kotlinOptions"));
+  assert.ok(m.includes('android:name="com.farsitel.bazaar"') && m.includes("PAY_THROUGH_BAZAAR"));
   assert.ok(fs.existsSync(path.join(main, "res/drawable-nodpi/namello_launcher_ruby.png")));
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -203,7 +210,7 @@ test("1.0.46: weekly icon theme (7 images, one per weekday) + fixed themes sub-s
   }
   // each image belongs to the weekday named in the uploaded file (Sunday_Planning ... Saturday_Analysis)
   assert.deepEqual(Object.fromEntries(week.map((m) => [m[1], m[3]])), { sun: "Planning", mon: "Market Awakening", tue: "Momentum", wed: "Balance", thu: "Volatility", fri: "Review", sat: "Analysis" });
-  assert.ok(index.includes('"تم آیکون متغیر هفتگی"') && index.includes('"تم آیکون سفارشی ثابت"'));
+  assert.ok(index.includes('"پوسته آیکون متغیر هفتگی"') && index.includes('"پوسته آیکون سفارشی ثابت"'));
   assert.ok(index.includes("persistIconWeekly") && index.includes("window.NamelloAndroid.setWeeklyIcon(on)"));
   assert.ok(index.includes("nmApplyIconTheme(iconTheme, iconWeekly ? dayKey : null)"));
   assert.ok(index.includes("src: iconWeekly ? nmWeekIcon(dayKey)"));
@@ -224,7 +231,7 @@ test("1.0.46: nmWeekdayKey maps JS weekdays correctly", () => {
 
 test("1.0.46: help texts follow the new behaviour", () => {
   assert.ok(index.includes('Weekly Icon Theme') && index.includes('"Navigation bar": {icon:"📱"'));
-  assert.ok(index.includes("«تم آیکون سفارشی ثابت»") );
+  assert.ok(index.includes("«پوسته آیکون سفارشی ثابت»") );
   assert.ok(!index.includes("آیکون لانچر در خودِ APK ثابت است"), "outdated APK icon statement removed");
 });
 

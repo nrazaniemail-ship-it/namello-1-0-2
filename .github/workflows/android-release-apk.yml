@@ -137,6 +137,7 @@ jobs:
             scripts/build-web.mjs \
             scripts/configure-android.mjs \
             scripts/verify-namello-version.mjs \
+            scripts/verify-offline-startup.mjs
           do
             test -f "$f" || {
               echo "ERROR: Required file not found: $f"
@@ -165,6 +166,9 @@ jobs:
 
       - name: Build web application
         run: npm run build
+
+      - name: Verify offline startup assets
+        run: npm run verify:offline
 
       - name: Generate Android project
         run: npx cap add android
