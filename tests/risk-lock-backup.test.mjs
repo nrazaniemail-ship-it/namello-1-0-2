@@ -113,12 +113,12 @@ test("app lock: PIN is hashed (PBKDF2), verified, and locked out after 5 failure
 /* ------------------------------------------------------------------ wiring / contracts */
 test("app lock, risk guard and native backup are wired into the app", () => {
   for (const s of ["const { locked, unlock } = useAppLock();", "locked && RE(NmLockScreen, { onUnlock: unlock })", "RE(NmAppLockCard, { showToast })",
-    "RE(NmRiskGuardCard, { cfg: riskCfg, onChange: persistRiskCfg, status: riskStatus, balance: riskBalance })",
+    "RE(NmRiskCalcCard, { cfg: riskCfg, onChange: persistRiskCfg, status: riskStatus, balance: riskBalance })", "RE(NmAccDailyLimits, { form: accSettingsForm",
     "riskStatus && riskStatus.level !== \"ok\" && RE(NmRiskBanner", "useNativeBackupGuard(loaded);", "nmBkNativeSave(name, text, \"Namello-auto-\", 8)"]) {
     assert.ok(index.includes(s), s);
   }
-  assert.ok(index.includes('title: "قفل برنامه"') && index.includes('title: "ماشین‌حساب ریسک و سقف ضرر روزانه"'));
-  assert.ok(index.includes('"قفل برنامه": {icon:"🔒"') && index.includes('"ماشین‌حساب ریسک و سقف ضرر روزانه": {icon:"🛡️"'));
+  assert.ok(index.includes('title: "قفل برنامه"') && index.includes('title: "ماشین‌حساب ریسک"'));
+  assert.ok(index.includes('"قفل برنامه": {icon:"🔒"') && index.includes('"ماشین‌حساب ریسک": {icon:"🛡️"'));
   assert.ok(!/localStorage\.setItem\("ns_" \+ NM_LOCK_LS/.test(index), "lock data stays out of window.storage / backups");
 });
 

@@ -1,6 +1,0 @@
-node_modules/
-dist/
-android/.gradle/
-android/**/build/
-*.log
-.DS_Store
