@@ -226,6 +226,15 @@ jobs:
       - name: Run tests
         run: npm test
 
+      # 10.1. بررسی نحوی اسکریپت اصلی که در WebView اجرا می‌شود
+      - name: Check runtime JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check index_scripts/16.js
+          node --check index_scripts/0.js
+          echo "Runtime JavaScript syntax checks passed."
+
       # 11. بررسی TypeScript
       - name: TypeScript check
         run: npm run typecheck
