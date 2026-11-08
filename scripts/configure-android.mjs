@@ -231,6 +231,12 @@ let rootGradle = existsSync(rootGradleFile)
   ? await readFile(rootGradleFile, "utf8")
   : `allprojects { repositories { google(); mavenCentral(); maven { url "https://jitpack.io" } } }\n`;
 
+if (!rootGradle.includes("maven-central.storage-download.googleapis.com")) {
+  rootGradle = rootGradle.replace(/repositories\\s*\\{/g, (m) =>
+    m + '\\n        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+  );
+}
+
 if (!rootGradle.includes("kotlin-gradle-plugin")) {
   if (rootGradle.includes("dependencies {")) {
     rootGradle = rootGradle.replace(
