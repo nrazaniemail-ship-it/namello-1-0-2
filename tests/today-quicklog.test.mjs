@@ -80,7 +80,7 @@ test("nav order: new tab is inserted before its neighbour, user order is kept", 
 });
 
 test("integration contract: Today is retired and the Journal quick-entry FAB remains wired", () => {
-  assert.ok(/const NM_DEFAULT_NAV_ORDER = \\["journal","live"/.test(html));
+  assert.ok(html.includes('const NM_DEFAULT_NAV_ORDER = ["journal","live"'));
   assert.ok(html.includes("return nmTdNormalizeNav(migrated, NM_DEFAULT_NAV_ORDER);"));
   assert.ok(!html.includes('tab === "today" && RE(NmTodayLayer'));
   assert.ok(!html.includes("function NmTodayLayer("));
@@ -107,7 +107,7 @@ test("entry form: every numbered item keeps its number and is routed through the
   }
   assert.ok(form.includes("qGroup([1, 2],") && form.includes("qGroup([27, 28],"), "two-item rows");
   assert.ok(form.includes("qOrd(39, React.createElement(NmJournalMentalReadinessField"), "mental readiness is a numbered quick/full item");
-  assert.ok(html.includes("function NmJournalMentalReadinessField") && html.includes("NM_CHECKIN_KEY"), "Journal mental readiness shares the psychology store");\n  assert.ok(form.includes("qOrd(39, React.createElement(NmJournalMentalReadinessField"), "mental readiness is a numbered quick/full item");\n  assert.ok(html.includes("function NmJournalMentalReadinessField") && html.includes("NM_CHECKIN_KEY"), "Journal mental readiness shares the psychology store");
+  assert.ok(html.includes("function NmJournalMentalReadinessField") && html.includes("NM_CHECKIN_KEY"), "Journal mental readiness shares the psychology store");
   assert.ok(/qOrd\(40, RE\(NmCustomFieldsFormSection/.test(form), "custom inputs are always under More");
   assert.ok(form.includes("entrySaveBtn(40)") && form.includes("entrySaveBtn(999)") && form.includes("order: 50"));
   assert.ok(form.includes('entryMore ? "▴ کمتر" : "▾ بیشتر"'));
