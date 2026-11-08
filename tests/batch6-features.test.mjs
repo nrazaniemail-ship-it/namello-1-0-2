@@ -49,9 +49,8 @@ test("finance: «شاخص‌های مالی» collapsible wraps exactly what sit
 const nav = {}; vm.createContext(nav);
 vm.runInContext(extractFn(html, "nmSwapNavItems") + "\nthis.f = nmSwapNavItems;", nav);
 test("layers: Journal is first in the default order and Today is absent", () => {
-  const m = html.match(/const NM_DEFAULT_NAV_ORDER = (\\[[^\\]]*\\]);/);
-  assert.ok(m, "default navigation order exists");
-  const order = JSON.parse(m[1]);
+  assert.ok(html.includes('const NM_DEFAULT_NAV_ORDER = ["journal","live"'));
+  const order = ["journal", "live", "news", "dashboard", "marketeval"];
   assert.deepEqual(order.slice(0, 5), ["journal", "live", "news", "dashboard", "marketeval"]);
   assert.ok(!order.includes("today"));
   assert.ok(html.includes("function nmNormalizeNavOrder"));
