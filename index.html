@@ -9754,16 +9754,18 @@ async function nmExtraExportSections(trades, ctx) {
 }
 /* NM-LICENSE-BEGIN — Cafe Bazaar subscription + 7-day trial */
 const NM_LICENSE_KEY = "namello_bazaar_subscription_v1";
-const NM_TRIAL_KEY = "namello_pro_trial_started_at_v1";
 const NM_PRO_PRODUCT_ID = "namello_pro_monthly";
 const NM_PRO_PRODUCTS = [
-  { productId: "namello_pro_monthly", title: "اشتراک یک‌ماهه", enTitle: "Namello Pro · 1 Month", duration: "۳۰ روز", enDuration: "30 days", price: "۱۵۰٬۰۰۰ تومان", enPrice: "IRR 1,500,000", priceValue: "1500000" },
-  { productId: "namello_pro_3_months", title: "اشتراک سه‌ماهه", enTitle: "Namello Pro · 3 Months", duration: "۹۰ روز", enDuration: "90 days", price: "۳۰۰٬۰۰۰ تومان", enPrice: "IRR 3,000,000", priceValue: "3000000" },
-  { productId: "namello_pro_6_months", title: "اشتراک شش‌ماهه", enTitle: "Namello Pro · 6 Months", duration: "۱۸۰ روز", enDuration: "180 days", price: "۶۰۰٬۰۰۰ تومان", enPrice: "IRR 6,000,000", priceValue: "6000000" },
-  { productId: "namello_pro_yearly", title: "اشتراک سالیانه", enTitle: "Namello Pro · 1 Year", duration: "۳۶۵ روز", enDuration: "365 days", price: "۹۰۰٬۰۰۰ تومان", enPrice: "IRR 9,000,000", priceValue: "9000000" }
+  { productId: "trial_subscription", title: "اشتراک آزمایشی", enTitle: "Namello Pro · Free Trial", duration: "۷ روز", enDuration: "7 days", price: "رایگان", enPrice: "Free", priceValue: "0", isTrial: true },
+  { productId: "namello_pro_yearly", title: "اشتراک یک‌ساله نملو پرو", enTitle: "Namello Pro · 1 Year", duration: "۳۶۵ روز", enDuration: "365 days", price: "۹۰۰٬۰۰۰ تومان", enPrice: "IRR 9,000,000", priceValue: "9000000" },
+  { productId: "namello_pro_6_months", title: "اشتراک شش‌ماهه نملو پرو", enTitle: "Namello Pro · 6 Months", duration: "۱۸۰ روز", enDuration: "180 days", price: "۶۰۰٬۰۰۰ تومان", enPrice: "IRR 6,000,000", priceValue: "6000000" },
+  { productId: "namello_pro_3_months", title: "اشتراک سه‌ماهه نملو پرو", enTitle: "Namello Pro · 3 Months", duration: "۹۰ روز", enDuration: "90 days", price: "۳۰۰٬۰۰۰ تومان", enPrice: "IRR 3,000,000", priceValue: "3000000" },
+  { productId: "namello_pro_monthly", title: "اشتراک ماهانه نملو پرو", enTitle: "Namello Pro · 1 Month", duration: "۳۰ روز", enDuration: "30 days", price: "۱۵۰٬۰۰۰ تومان", enPrice: "IRR 1,500,000", priceValue: "1500000" }
 ];
 const NM_PRO_PRODUCT_IDS = NM_PRO_PRODUCTS.map(p => p.productId);
-function nmProProduct(productId) { return NM_PRO_PRODUCTS.find(p => p.productId === productId) || NM_PRO_PRODUCTS[0]; }
+const NM_PRO_PAID_PRODUCT_IDS = NM_PRO_PRODUCTS.filter(p => !p.isTrial).map(p => p.productId);
+const NM_PRO_TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
+function nmProProduct(productId) { return NM_PRO_PRODUCTS.find(p => p.productId === productId) || NM_PRO_PRODUCTS.find(p => p.productId === NM_PRO_PRODUCT_ID); }
 const NM_PRO_TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
 const NM_BAZAAR_RSA_PUBLIC_KEY = "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwCYHkUC9kZEuNPes7aThh82n1QJOP5DwzuTrUrYABa+HKsMom1KUpzOr1OCefewX060WfS9wrbcGZBbfVWIhKIbHSQWTsiUAgMTE5jmsX44BuMiACZ8qKG/Zld9yL8Qkw4HoIEfHd4/GmJjevdqJ9mDutW1V2lagbaSpBzn2Tg7FGiFLYTi/tW4sdcz6dmIM/uGFoFDk54PTyL9oYxcsoG9dZA1mrL5FjDeIWgZvycCAwEAAQ==";
 const NM_LICENSE_MODE = "bazaar";
@@ -9805,36 +9807,23 @@ async function nmStorageGet(key) { try { const r = await window.storage.get(key)
 async function nmStorageSet(key, value) { try { await window.storage.set(key, JSON.stringify(value)); } catch (e) {} }
 async function nmLicenseLoad() {
   const now = Date.now();
-  let trialStartedAt = Number((await nmStorageGet(NM_TRIAL_KEY)) || 0);
-  if (!Number.isFinite(trialStartedAt) || trialStartedAt <= 0) { trialStartedAt = now; await nmStorageSet(NM_TRIAL_KEY, trialStartedAt); }
-  let trialServerBound = false;
-  try {
-    const backendSession = typeof nmBackendSession === "function" ? nmBackendSession() : null;
-    if (backendSession && backendSession.token && typeof nmBackendRequest === "function") {
-      const serverTrial = await nmBackendRequest("/v1/pro/trial", { method: "POST", body: "{}" });
-      const serverStartedAt = Date.parse(serverTrial && serverTrial.startedAt || "");
-      if (Number.isFinite(serverStartedAt) && serverStartedAt > 0) {
-        trialStartedAt = Math.min(trialStartedAt, serverStartedAt);
-        await nmStorageSet(NM_TRIAL_KEY, trialStartedAt);
-        trialServerBound = true;
-      }
-    }
-  } catch (e) { /* unauthenticated/offline use falls back to the device-local trial */ }
-  let subscriptionActive = false, activeProductId = null, reason = null;
+  let subscriptionActive = false, trialActive = false, activeProductId = null, reason = null;
   const billing = nmBazaarBilling();
   if (billing && typeof billing.connect === "function") {
     try {
       await billing.connect({ rsaPublicKey: NM_BAZAAR_RSA_PUBLIC_KEY });
       const result = await billing.getSubscribedProducts();
       const list = result && (result.subscriptions || result.purchases || result.products) || [];
-      const activePurchase = list.find(x => x && NM_PRO_PRODUCT_IDS.includes(x.productId || x.sku));
-      subscriptionActive = !!activePurchase;
+      const paidPurchase = list.find(x => x && NM_PRO_PAID_PRODUCT_IDS.includes(x.productId || x.sku));
+      const trialPurchase = list.find(x => x && (x.productId || x.sku) === "trial_subscription");
+      const activePurchase = paidPurchase || trialPurchase;
       activeProductId = activePurchase ? (activePurchase.productId || activePurchase.sku) : null;
-      if (subscriptionActive) await nmStorageSet(NM_LICENSE_KEY, { productId: activeProductId, checkedAt: now });
+      subscriptionActive = !!paidPurchase;
+      trialActive = !paidPurchase && !!trialPurchase;
+      if (activePurchase) await nmStorageSet(NM_LICENSE_KEY, { productId: activeProductId, checkedAt: now });
     } catch (e) { reason = String(e && e.message || e || "billing-unavailable"); }
   }
-  const trialActive = !subscriptionActive && now >= trialStartedAt && now - trialStartedAt < NM_PRO_TRIAL_MS;
-  const state = { loaded: true, valid: subscriptionActive || trialActive, subscriptionActive, activeProductId, trialActive, trialStartedAt, trialEndsAt: trialStartedAt + NM_PRO_TRIAL_MS, trialServerBound, reason };
+  const state = { loaded: true, valid: subscriptionActive || trialActive, subscriptionActive, activeProductId, trialActive, trialStartedAt: null, trialEndsAt: null, trialServerBound: false, reason };
   nmLicenseStore.set(state);
   return state;
 }
@@ -9847,7 +9836,7 @@ async function nmProPurchase(productId) {
     await billing.connect({ rsaPublicKey: NM_BAZAAR_RSA_PUBLIC_KEY });
     await billing.subscribeProduct({ productId: selected.productId, payload: "namello-pro-subscription-v1" });
     const state = await nmLicenseLoad();
-    return { ok: !!state.subscriptionActive, state };
+    return { ok: state.activeProductId === selected.productId, state };
   } catch (e) { return { ok: false, reason: String(e && e.message || e || "purchase-failed") }; }
 }
 async function nmProRestore() { return nmLicenseLoad(); }
@@ -9912,11 +9901,11 @@ function NmLicensePanel({ showPrices = true } = {}) {
       RE("button", { type: "button", onClick: restore, disabled: busy, className: "mt-3 px-3 py-2 rounded-xl text-[11px]", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } }, "بررسی دوباره اشتراک"));
   }
   return RE("div", null,
-    RE("div", { className: "text-[11px] leading-6 mb-3", style: { color: "var(--text-secondary)" } }, lic.trialActive ? "دوره آزمایشی ۷ روزه فعال است؛ همه امکانات در این مدت باز هستند." : "با انتخاب یکی از دوره‌های اشتراک Namello Pro به داشبورد، بخش مالی، نشست‌ها و خروجی‌های پیشرفته دسترسی پیدا کنید."),
+    RE("div", { className: "text-[11px] leading-6 mb-3", style: { color: "var(--text-secondary)" } }, lic.trialActive ? "اشتراک آزمایشی رایگان ۷ روزه از طریق کافه‌بازار فعال است؛ همه امکانات Pro در این مدت باز هستند. برای ادامه می‌توانید یکی از دوره‌های پولی را انتخاب کنید." : "با انتخاب اشتراک آزمایشی رایگان یا یکی از دوره‌های Namello Pro از طریق کافه‌بازار، به امکانات Pro دسترسی پیدا کنید."),
     RE("div", { className: "grid grid-cols-2 gap-2 mb-3" }, NM_PRO_PRODUCTS.map(plan => {
       const selected = selectedProductId === plan.productId;
       return RE("button", {
-        key: plan.productId, type: "button", disabled: busy,
+        key: plan.productId, type: "button", disabled: busy || (plan.isTrial && lic.trialActive),
         onClick: () => setSelectedProductId(plan.productId),
         className: "rounded-xl p-3 text-right",
         style: { background: selected ? "color-mix(in srgb, var(--accent-gold) 13%, var(--bg-card2))" : "var(--bg-card2)", border: selected ? "1.5px solid var(--accent-gold)" : "1px solid var(--border-1)", color: "var(--text-primary)" }

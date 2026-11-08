@@ -1,13 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-const server = fs.readFileSync("backend/server.mjs", "utf8");
+
 const html = fs.readFileSync("index.html", "utf8");
-test("Pro trial is account-bound in the backend and has a 7-day expiry", () => {
-  assert.match(server, /CREATE TABLE IF NOT EXISTS pro_trials/);
-  assert.match(server, /app.post\('\/v1\/pro\/trial', auth/);
-  assert.match(server, /INSERT OR IGNORE INTO pro_trials/);
-  assert.match(server, /7 \* 24 \* 60 \* 60 \* 1000/);
-  assert.match(html, /nmBackendRequest\("\/v1\/pro\/trial"/);
-  assert.match(html, /trialServerBound/);
+
+test("Cafe Bazaar trial product is explicitly listed as a seven-day free subscription", () => {
+  assert.match(html, /productId: "trial_subscription".*title: "اشتراک آزمایشی".*duration: "۷ روز".*price: "رایگان"/);
+  assert.match(html, /const NM_PRO_TRIAL_MS = 7 \* 24 \* 60 \* 60 \* 1000;/);
+  assert.match(html, /trialActive = activeProductId === "trial_subscription"/);
+});
+
+test("No client-side or backend-local timer grants Pro without a Bazaar entitlement", () => {
+  assert.doesNotMatch(html, /nmBackendRequest\("\/v1\/pro\/trial"/);
+  assert.doesNotMatch(html, /trialStartedAt = now/);
+  assert.match(html, /getSubscribedProducts/);
 });
