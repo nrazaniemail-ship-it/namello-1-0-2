@@ -3788,7 +3788,7 @@ const nmTint = (pct) => `color-mix(in srgb, var(--accent-gold) ${pct}%, transpar
 // طراحی یکپارچه‌ی باکس‌های داشبورد: هر بخش یک رنگ تأکیدی ملایم (هم‌روشنایی) دارد؛ بدنه تقریباً خنثی،
 // هدر با گرادیان محو، نوار رنگی باریک سمت راست و چیپ آیکون هم‌رنگ.
 const NM_DASH_ACCENT = { stats: "#60A5FA", adv: "#A78BFA", psych: "#2DD4BF", port: "#FBBF24", exp: "#34D399" };
-const nmDashBoxStyle = (a) => ({ background: `linear-gradient(145deg, color-mix(in srgb, ${a} 9%, var(--bg-card)) 0%, color-mix(in srgb, ${a} 3%, var(--bg-card)) 58%, var(--bg-card) 100%)`, border: `1px solid color-mix(in srgb, ${a} 30%, var(--border-1))`, borderRight: `4px solid ${a}`, boxShadow: `0 8px 22px color-mix(in srgb, ${a} 5%, transparent)`, overflow: "hidden" });
+const nmDashBoxStyle = (a) => ({ background: `linear-gradient(135deg, color-mix(in srgb, ${a} 13%, var(--bg-card)) 0%, color-mix(in srgb, ${a} 6%, var(--bg-card2)) 46%, var(--bg-card) 100%)`, border: `1px solid color-mix(in srgb, ${a} 38%, var(--border-1))`, borderRight: `5px solid ${a}`, boxShadow: `0 10px 28px color-mix(in srgb, ${a} 8%, transparent), inset 0 1px 0 color-mix(in srgb, white 5%, transparent)`, overflow: "hidden" });
 const nmDashHeadStyle = (a, open) => ({ background: `linear-gradient(270deg, color-mix(in srgb, ${a} 15%, var(--bg-card)) 0%, color-mix(in srgb, ${a} 3%, var(--bg-card)) 100%)`, borderBottom: open ? `1px solid color-mix(in srgb, ${a} 22%, var(--border-1))` : "none" });
 const nmDashChip = (a, icon) => React.createElement("span", { "aria-hidden": true, style: { width: 32, height: 32, minWidth: 32, borderRadius: 10, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 16, background: `color-mix(in srgb, ${a} 16%, var(--bg-card2))`, border: `1px solid color-mix(in srgb, ${a} 38%, var(--border-2))` } }, icon);
 const nmFmtKB = (bytes) => Math.max(1, Math.round((bytes || 0) / 1024)) + " KB";
@@ -3838,6 +3838,14 @@ const NM_ICON_THEMES = [
 /* Screen theme has three modes: dark, light and "system" (follows the Android/OS dark-mode setting). data-theme always holds the RESOLVED dark|light value. */
 const NM_THEME_MODES = ["dark", "light"];
 function nmNormalizeThemeMode(v) { return NM_THEME_MODES.includes(v) ? v : null; }
+function nmResolveTheme(mode) {
+    const normalized = nmNormalizeThemeMode(mode);
+    if (normalized) return normalized;
+    try { return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; }
+    catch (e) { return "dark"; }
+}
+// Expose theme helpers on window so React render scopes can always resolve them.
+try { window.nmResolveTheme = nmResolveTheme; window.nmNormalizeThemeMode = nmNormalizeThemeMode; } catch (e) {}
 function nmApplyAppTheme(themeKey, mode) {
     const root = document.documentElement;
     if (!themeKey || themeKey === "classic") root.removeAttribute("data-app-theme");
@@ -15293,8 +15301,8 @@ function App() {
                 React.createElement("a", { href: "./widget.html", target: "_blank", rel: "noopener", className: "w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-medium", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } }, "باز کردن widget.html"))) : RE(NmLockedCard, { feature: "settings_session_timer" })),
             React.createElement("section", { className: "rounded-xl p-3 mb-3", style: { background: "var(--bg-card)", border: "1px solid var(--border-1)" } },
                 React.createElement("h3", { className: "text-sm font-semibold mb-2", style: { color: "var(--text-primary)" } }, appLanguage === "en" ? "Contact support" : "تماس با پشتیبان"),
-                React.createElement("a", { href: "mailto:namellotradingjournal@gmail.com", className: "text-sm underline", style: { color: "var(--accent-gold)", overflowWrap: "anywhere", direction: "ltr", textAlign: "left" } }, "namellotradingjournal@gmail.com"),
-                React.createElement("a", { href: "https://nrazaniemail-ship-it.github.io/namello-website/", target: "_blank", rel: "noopener noreferrer", className: "block mt-2 text-sm underline", style: { color: "var(--accent-gold)", overflowWrap: "anywhere", direction: "ltr", textAlign: "left" } }, "https://nrazaniemail-ship-it.github.io/namello-website/")),
+                React.createElement("a", { href: "mailto:namellotradingjournal@gmail.com", className: "text-sm underline", style: { color: "var(--accent-gold)", display: "block", width: "100%", overflowWrap: "anywhere", direction: "ltr", textAlign: "left" } }, "namellotradingjournal@gmail.com"),
+                React.createElement("a", { href: "https://nrazaniemail-ship-it.github.io/namello-website/", target: "_blank", rel: "noopener noreferrer", className: "block mt-2 text-sm underline", style: { color: "var(--accent-gold)", display: "block", width: "100%", overflowWrap: "anywhere", direction: "ltr", textAlign: "left" } }, "https://nrazaniemail-ship-it.github.io/namello-website/")),
             React.createElement("section", { className: "rounded-xl p-3 mb-3", style: { background: "var(--bg-card)", border: "1px solid var(--border-1)" } },
                 React.createElement("button", { type: "button", onClick: () => toggleSettingsSection("privacyPolicy"), className: "w-full flex items-center justify-between gap-2", style: { color: "var(--text-primary)" }, "aria-expanded": !!openSettingsSection.privacyPolicy },
                     React.createElement("h3", { className: "text-sm font-semibold", style: { textAlign: "start" } }, appLanguage === "en" ? "Privacy policy" : "سیاست حفظ حریم خصوصی"),
