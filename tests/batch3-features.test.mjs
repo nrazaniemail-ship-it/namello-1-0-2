@@ -47,7 +47,7 @@ function runNews(tz) {
     const ctx = { console, Date, Math, Number, String, Set, Array };
     vm.createContext(ctx);
     vm.runInContext(NEWS_SCRIPT.replace("console.log(JSON.stringify(out));", "this.out = out;"), ctx);
-    return ctx.out;
+    return JSON.parse(JSON.stringify(ctx.out));
   } finally {
     if (previous === undefined) delete process.env.TZ;
     else process.env.TZ = previous;
