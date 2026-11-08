@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { execFileSync } from "node:child_process";
 
 const html = fs.readFileSync("index.html", "utf8");
 function extractFn(src, name) {
@@ -41,19 +42,26 @@ const out = {
 };
 console.log(JSON.stringify(out));`;
 function runNews(tz) {
-  const previous = process.env.TZ;
-  process.env.TZ = tz;
-  try {
+  // Run each timezone in a fresh Node process. Mutating process.env.TZ inside
+  // the node:test worker can leave timezone-related async resources behind.
+  const runner = `
+    import vm from "node:vm";
+    const NEWS_SCRIPT = ${JSON.stringify(NEWS_SCRIPT)};
     const ctx = { console, Date, Math, Number, String, Set, Array };
     vm.createContext(ctx);
-    vm.runInContext(NEWS_SCRIPT.replace("console.log(JSON.stringify(out));", "this.out = out;"), ctx);
-    // Normalize values crossing the vm context boundary before strict assertions.
-    return JSON.parse(JSON.stringify(ctx.out));
-  } finally {
-    if (previous === undefined) delete process.env.TZ;
-    else process.env.TZ = previous;
-  }
+    vm.runInContext(
+      NEWS_SCRIPT.replace("console.log(JSON.stringify(out));", "this.out = out;"),
+      ctx
+    );
+    console.log(JSON.stringify(ctx.out));
+  `;
+  const output = execFileSync(process.execPath, ["--input-type=module", "-e", runner], {
+    encoding: "utf8",
+    env: { ...process.env, TZ: tz },
+  });
+  return JSON.parse(output);
 }
+
 test("news box: ±30 minutes around the event, inclusive, all events listed, 'No' (empty) otherwise", () => {
   const r = runNews("America/New_York");
   assert.deepEqual(r.atNews, ["Non-Farm Employment Change", "Unemployment Rate"]);
