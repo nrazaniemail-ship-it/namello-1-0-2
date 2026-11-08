@@ -5068,6 +5068,21 @@ async function nmBkSaveSnapshot(name, text) {
     list = list.slice(0, 3);
     await nmIdbSet("snapshots", list);
 }
+async function nmBkEmailIfEnabled(filename, text) {
+    const meta = await nmBkLoadMeta();
+    if (!meta.emailBackupEnabled) return { skipped: true };
+    const email = String(meta.backupEmail || "").trim();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return { error: "آدرس ایمیل پشتیبان معتبر نیست." };
+    try {
+        const bytes = new TextEncoder().encode(String(text));
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        await nmBackendRequest("/v1/backup/email", { method: "POST", body: JSON.stringify({ email, filename: String(filename || "Namello-backup.json"), fileBase64: btoa(binary) }) });
+        return { sent: true };
+    } catch (e) {
+        return { error: String(e && e.message || e || "email_send_failed") };
+    }
+}
 /* ایجاد فایل پشتیبان (دستی) — باید مستقیم از روی کلیک کاربر صدا زده شود (چون انتخاب‌گر پوشه به «حرکت کاربر» نیاز دارد) */
 async function nmBkCreateManual() {
     const caps = nmBkCaps();
@@ -5080,12 +5095,13 @@ async function nmBkCreateManual() {
             const metaN = await nmBkLoadMeta();
             metaN.lastBackup = { at: payloadN.createdAt, name: rN.name, size: textN.length, where: rN.where, kind: "manual" };
             await nmBkSaveMeta(metaN);
-            return { ok: true, name: rN.name, where: rN.where, size: textN.length };
+            const emailResult = await nmBkEmailIfEnabled(rN.name, textN);
+            return { ok: true, name: rN.name, where: rN.where, size: textN.length, email: emailResult };
         }
         // اندروید ۹ و قدیمی‌تر: ذخیره در Download ممکن نیست → منوی اشتراک‌گذاری
         try {
             const okShare = window.NamelloNativeFiles ? await window.NamelloNativeFiles.shareBlob(new Blob([textN], { type: "application/json" }), name, "application/json", name) : false;
-            if (okShare) return { ok: true, name, where: "فهرست اشتراک‌گذاری", size: textN.length };
+            if (okShare) return { ok: true, name, where: "فهرست اشتراک‌گذاری", size: textN.length, email: await nmBkEmailIfEnabled(name, textN) };
         } catch (e) { }
         return { error: true };
     }
@@ -5109,7 +5125,8 @@ async function nmBkCreateManual() {
     meta.lastBackup = { at: payload.createdAt, name: fileHandle ? fileHandle.name : name, size: text.length, where, kind: "manual" };
     if (dir) meta.manualFolder = dir.name;
     await nmBkSaveMeta(meta);
-    return { ok: true, name, where, size: text.length };
+    const emailResult = await nmBkEmailIfEnabled(fileHandle ? fileHandle.name : name, text);
+    return { ok: true, name, where, size: text.length, email: emailResult };
 }
 async function nmBkPickManualFolder() {
     const caps = nmBkCaps();
@@ -5176,9 +5193,12 @@ async function nmBkRunAuto(fromGesture) {
         if (!saved) { await nmBkSaveSnapshot(name, text); where = "حافظه‌ی داخلی برنامه"; }
         meta.lastAutoAt = Date.now();
         meta.lastBackup = { at: payload.createdAt, name, size: text.length, where, kind: "auto" };
+        const emailResult = await nmBkEmailIfEnabled(name, text);
+        if (emailResult.sent) meta.lastEmailBackupAt = Date.now();
+        if (emailResult.error) meta.lastEmailBackupError = emailResult.error;
         await nmBkSaveMeta(meta);
         if (meta.pendingPermission) nmToast("پشتیبان خودکار آماده شد ولی برای ذخیره در پوشه‌ی انتخابی، دسترسی باید دوباره تایید شود (تنظیمات ← پشتیبان‌گیری).");
-        return { ok: true, saved, where };
+        return { ok: true, saved, where, email: emailResult };
     } catch (e) { return { error: true }; }
     finally { nmBkAutoRunning = false; }
 }
@@ -5415,8 +5435,13 @@ function NmBackupCard({ showToast }) {
     const [restoreOpen, setRestoreOpen] = useState(false);
     const [snaps, setSnaps] = useState([]);
     const [hasPre, setHasPre] = useState(false);
+    const [backupEmail, setBackupEmail] = useState("");
+    const [backupEmailEnabled, setBackupEmailEnabled] = useState(false);
     const reload = useCallback(async () => {
-        setMeta(await nmBkLoadMeta());
+        const loadedMeta = await nmBkLoadMeta();
+        setMeta(loadedMeta);
+        setBackupEmail(loadedMeta.backupEmail || "");
+        setBackupEmailEnabled(!!loadedMeta.emailBackupEnabled);
         setSnaps((await nmIdbGet("snapshots")) || []);
         setHasPre(!!(await nmIdbGet("preRestore")));
     }, []);
@@ -5427,12 +5452,18 @@ function NmBackupCard({ showToast }) {
         return () => window.removeEventListener("namello-backup-changed", f);
     }, []);
     const saveMeta = async (patch) => { const m = { ...(await nmBkLoadMeta()), ...patch }; await nmBkSaveMeta(m); };
+    const saveBackupEmail = async () => {
+        const email = String(backupEmail || "").trim();
+        if (backupEmailEnabled && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { showToast("لطفاً یک آدرس ایمیل معتبر وارد کن."); return; }
+        await saveMeta({ backupEmail: email, emailBackupEnabled: backupEmailEnabled });
+        showToast("تنظیمات ارسال ایمیل پشتیبان ذخیره شد.");
+    };
     const onCreate = async () => {
         if (busy) return;
         setBusy(true);
         try {
             const r = await nmBkCreateManual();
-            if (r.ok) showToast("فایل پشتیبان ایجاد شد ← " + r.where);
+            if (r.ok) showToast(r.email && r.email.sent ? "فایل پشتیبان ایجاد و به ایمیل ارسال شد." : r.email && r.email.error ? "فایل پشتیبان ایجاد شد، اما ارسال ایمیل انجام نشد: " + r.email.error : "فایل پشتیبان ایجاد شد ← " + r.where);
         } catch (e) { showToast("ایجاد فایل پشتیبان ناموفق بود."); }
         setBusy(false);
     };
@@ -5485,6 +5516,14 @@ function NmBackupCard({ showToast }) {
     return RE(React.Fragment, null,
         RE(NmCollapsible, { title: "پشتیبان‌گیری و بازیابی داده‌ها", icon: "💾" },
             RE("p", { className: "text-[11px] leading-6 mb-3", style: { color: "var(--text-secondary)" } }, "پشتیبان‌گیری شامل تمامی داده‌های برنامه است: معاملات ژورنال، حساب‌ها، تنظیمات ظاهری و رویدادها، سطوح راهنما، ارزیابی بازار، یادداشت‌ها و عکس/صدای ثبت‌شده، پوسته و آیکون."),
+            RE("div", { className: "rounded-xl p-3 mb-3", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)" } },
+                RE("div", { className: "text-[12px] font-bold mb-2", style: { color: "var(--text-primary)" } }, "ارسال خودکار فایل پشتیبان به ایمیل کاربر"),
+                RE("div", { className: "flex items-center justify-between gap-2 mb-2" },
+                    RE("span", { className: "text-[11px]", style: { color: "var(--text-secondary)" } }, "ارسال ایمیل پس از هر پشتیبان‌گیری"),
+                    RE(NmToggle, { on: backupEmailEnabled, onChange: setBackupEmailEnabled, label: "ارسال خودکار ایمیل" })),
+                RE("input", { type: "email", dir: "ltr", value: backupEmail, onChange: e => setBackupEmail(e.target.value), placeholder: "name@example.com", className: "w-full rounded-lg px-3 py-2.5 text-[13px] outline-none mb-2", style: { background: "var(--bg-page)", color: "var(--text-primary)", border: "1px solid var(--border-2)", textAlign: "left" }, "aria-label": "Backup email address" }),
+                RE("button", { type: "button", onClick: saveBackupEmail, className: "w-full rounded-lg py-2.5 text-[12px] font-bold", style: { background: "var(--accent-gold)", color: "var(--bg-page)" } }, "ذخیره تنظیمات ایمیل"),
+                RE("p", { className: "text-[10px] leading-5 mt-2", style: { color: "var(--text-muted)" } }, "برای ارسال واقعی، اتصال به Namello Backend و تنظیم کلید سرویس ایمیل توسط مدیر سرور لازم است. فایل پشتیبان فقط پس از ساخته‌شدن موفق ارسال می‌شود.")),
             RE("div", { className: "flex gap-3 mb-3" },
                 bigBtn("☁️⬇️", "بازیابی فایل پشتیبان", "وارد کردن و بازنشانی", () => setRestoreOpen(true)),
                 bigBtn("☁️⬆️", "ایجاد فایل پشتیبان", "خروجی کل داده‌ها (.json)", onCreate)),
@@ -6345,7 +6384,7 @@ function NmStatementSyncCard({ statementTrades, journalTrades, persistTrades, ac
 }
 
 /* ---------------- چیدمان نمایش منوی لایه‌ها (افقی/عمودی) ---------------- */
-const NM_DEFAULT_NAV_ORDER = ["journal","live","news","dashboard","marketeval","calendar","finance","systems","vision","exportall","library","settings","about"]
+const NM_DEFAULT_NAV_ORDER = ["journal","live","news","dashboard","marketeval","calendar","systems","vision","exportall","library","settings","about"]
 
 function NmLayerHeading({ title, Icon, image, helpKey, hideHelp=false, action, style }) {
     const lang = document.documentElement.lang === "en" ? "en" : "fa";
@@ -6356,7 +6395,7 @@ function NmLayerHeading({ title, Icon, image, helpKey, hideHelp=false, action, s
             React.createElement("span", { className: "nm-layer-heading-title" }, title)),
         !hideHelp && React.createElement(NmHeaderDots, { title: helpKey || title }),
         action ? React.createElement("span", { className: "nm-layer-heading-action" }, action) : null,
-        React.createElement("button", { type: "button", className: "nm-layer-language-toggle", onClick: () => { try { if (typeof window.__nmToggleLanguage === "function") window.__nmToggleLanguage(); } catch (e) {} }, "aria-label": lang === "fa" ? "Switch to English" : "تغییر زبان به فارسی", title: lang === "fa" ? "English" : "فارسی", style: { position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", zIndex: 4, minWidth: 38, height: 28, borderRadius: 8, padding: "0 7px", background: "var(--bg-card2)", border: "1px solid var(--border-2)", color: "var(--accent-gold)", fontSize: 10, fontWeight: 800, letterSpacing: .3 } }, lang === "fa" ? "EN" : "FA")
+
     );
 }
 
@@ -6366,7 +6405,7 @@ function nmSwapNavItems(order, a, b) { const o = [...order], i = o.indexOf(a), j
 function nmNormalizeNavOrder(value){
  /* 1.0.1 upgrade: the layers strategy / goals / lifegoals / gratitude became one layer "vision" — it takes the place of the first of them in a saved order */
  let seen = false;
- const migrated = (Array.isArray(value) ? value : []).map(k => (k === "strategy" || k === "goals" || k === "lifegoals" || k === "gratitude") ? "vision" : k).filter(k => k !== "vision" || (!seen && (seen = true)));
+ const migrated = (Array.isArray(value) ? value : []).map(k => (k === "strategy" || k === "goals" || k === "lifegoals" || k === "gratitude") ? "vision" : k).filter(k => k !== "finance" && (k !== "vision" || (!seen && (seen = true))));
  return nmTdNormalizeNav(migrated, NM_DEFAULT_NAV_ORDER);
 }
 function NmNavOrderCard({value,onChange}){
@@ -10563,7 +10602,7 @@ function App() {
     const [tab, setTab] = useState("live");
     // Android deep links from the Namello website open the corresponding in-app layer.
     useEffect(() => {
-        const routes = { journal: "journal", dashboard: "dashboard", finance: "finance", sessions: "live" };
+        const routes = { journal: "journal", dashboard: "dashboard", finance: "dashboard", sessions: "live" };
         const openSection = (value) => {
             const key = String(value || "").trim().toLowerCase();
             if (Object.prototype.hasOwnProperty.call(routes, key)) setTab(routes[key]);
@@ -14320,7 +14359,6 @@ function App() {
                 React.createElement("span", { "aria-hidden": true, style: { color: "var(--text-muted)" } }, "\u00B7"),
                 React.createElement("span", { dir: "ltr", style: { unicodeBidi: "isolate", color: "var(--text-muted)" }, title: "تاریخ میلادی" }, now.d + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][now.m - 1] + " " + now.y))),
         RE(NmGlobalPlayer, { tab }),
-        tab === "dashboard" && (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (RE(NmDashboardRootBoundary, null, RE(NmDashboard, { trades: dashboardSelectedTrades, startingBalance: dashboardStartingBalance, todayStr: todayStr, activeAccount: activeAccount, accSettings: accSettings, onOpenAccountSettings: () => setShowAccSettings(true), onEditTrade: openEditTrade, onPersistTrades: persistTrades, plans: tradePlans, dayPlans: dayPlans, chartPlans: chartPlans, setPlans: persistTradePlans, setDayPlans: persistDayPlans, setChartPlans: persistChartPlans, statisticalAnalysisSection: nmStatisticalAnalysisSection, baseAccounts: accounts, selectedBaseAccounts: dashboardSelectedAccounts, onToggleBaseAccount: toggleStatsAccount, onSelectBaseType: selectStatsAccountsByType, onToggleAllBaseAccounts: toggleAllStatsAccounts, onOpenBasePicker: () => setShowStatsAccountPicker(v => !v), showBasePicker: showStatsAccountPicker, accountTypeOf: accTypeOf, onExportAdvancedExcel: exportDashboardAdvancedExcel, onExportAdvancedPdf: exportDashboardAdvancedPdf, onExportComprehensiveExcel: exportDashboardComprehensiveExcel, onExportComprehensivePdf: exportDashboardComprehensivePdf, dashboardDataSource: dashboardDataSource, onDashboardDataSourceChange: setDashboardDataSource, statementTrades: statementTrades, statementImporting: statementImporting, statementImportError: statementImportError, onImportDashboardStatementFiles: importStatementFiles, onClearDashboardStatement: clearStatementTrades, dashboardStatementTrades: dashboardStatementTrades, psychologyDataSource: psychologyDataSource, setPsychologyDataSource: setPsychologyDataSource, psychOptions: psychOptions, accountTradesMap: Object.fromEntries(accounts.map(c=>[c,c===activeAccount?trades:(multiAccountTradesCache[c]||[])])), accountTypes: accountTypes })))),
         riskStatus && riskStatus.level !== "ok" && RE(NmRiskBanner, { status: riskStatus, onOpen: () => setShowAccSettings(true) }),
         licenseOpen && RE(NmLicenseSheet, { onClose: () => setLicenseOpen(false) }),
         activeAccount && !showOpenForm && tab !== "settings" && tab !== "about" && RE(NmQuickLogFab, { onClick: openQuickTradeForm }),
@@ -14702,8 +14740,7 @@ function App() {
             todayDateStr: todayStr,
             lang: appLanguage,
         }))),
-        tab === "finance" && (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (React.createElement("div", { className: "px-4 mt-4" },
-            RE(NmLayerHeading,{title:(appLanguage === "en" ? "Financial Management" : "مدیریت مالی"),Icon:Wallet}),
+        tab === "dashboard" && React.createElement("details", { className: "mx-4 mt-4 mb-3 rounded-2xl overflow-hidden", style: { background: "var(--bg-card)", border: "1px solid var(--border-1)", boxShadow: "0 8px 24px rgba(0,0,0,.10)" } }, React.createElement("summary", { className: "flex items-center gap-2 px-4 py-3 cursor-pointer font-extrabold text-[14px]", style: { color: "var(--text-primary)", background: "linear-gradient(110deg, color-mix(in srgb, #F59E0B 16%, var(--bg-card)), var(--bg-card2))" } }, "💰 مدیریت مالی"), (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (React.createElement("div", { className: "px-4 mt-4" },
             React.createElement("button", { type: "button", onClick: () => setShowFinanceSourcePicker(v => !v), className: "w-full flex items-center justify-between rounded-xl px-3 py-2.5 mb-2", style: { background: "color-mix(in srgb, #F59E0B 7%, var(--bg-card2))", border: "1px solid color-mix(in srgb, #F59E0B 25%, var(--border-2))", color: "var(--text-primary)" }, "aria-expanded": showFinanceSourcePicker },
                 React.createElement("span", { className: "text-[12px] font-semibold" }, "منبع ارزیابی مالی"),
                 React.createElement("span", { className: "nm-settings-chevron nm-collapse-chevron", "aria-hidden": true }, showFinanceSourcePicker ? React.createElement(ChevronUp, { size: 14, color: "var(--accent-gold)" }) : React.createElement(ChevronDown, { size: 14, color: "var(--accent-gold)" }))),
@@ -14933,6 +14970,8 @@ function App() {
                     React.createElement("button", { onClick: exportFinancialPdf, className: "flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium nm-unified-export-btn", style: { background: "var(--bg-card)", color: "var(--accent-gold)", border: "1px solid var(--border-1)" } },
                         React.createElement(Download, { size: 16 }),
                         " PDF"))))))),
+        ),
+tab === "dashboard" && (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (RE(NmDashboardRootBoundary, null, RE(NmDashboard, { trades: dashboardSelectedTrades, startingBalance: dashboardStartingBalance, todayStr: todayStr, activeAccount: activeAccount, accSettings: accSettings, onOpenAccountSettings: () => setShowAccSettings(true), onEditTrade: openEditTrade, onPersistTrades: persistTrades, plans: tradePlans, dayPlans: dayPlans, chartPlans: chartPlans, setPlans: persistTradePlans, setDayPlans: persistDayPlans, setChartPlans: persistChartPlans, statisticalAnalysisSection: nmStatisticalAnalysisSection, baseAccounts: accounts, selectedBaseAccounts: dashboardSelectedAccounts, onToggleBaseAccount: toggleStatsAccount, onSelectBaseType: selectStatsAccountsByType, onToggleAllBaseAccounts: toggleAllStatsAccounts, onOpenBasePicker: () => setShowStatsAccountPicker(v => !v), showBasePicker: showStatsAccountPicker, accountTypeOf: accTypeOf, onExportAdvancedExcel: exportDashboardAdvancedExcel, onExportAdvancedPdf: exportDashboardAdvancedPdf, onExportComprehensiveExcel: exportDashboardComprehensiveExcel, onExportComprehensivePdf: exportDashboardComprehensivePdf, dashboardDataSource: dashboardDataSource, onDashboardDataSourceChange: setDashboardDataSource, statementTrades: statementTrades, statementImporting: statementImporting, statementImportError: statementImportError, onImportDashboardStatementFiles: importStatementFiles, onClearDashboardStatement: clearStatementTrades, dashboardStatementTrades: dashboardStatementTrades, psychologyDataSource: psychologyDataSource, setPsychologyDataSource: setPsychologyDataSource, psychOptions: psychOptions, accountTradesMap: Object.fromEntries(accounts.map(c=>[c,c===activeAccount?trades:(multiAccountTradesCache[c]||[])])), accountTypes: accountTypes })))),
         tab === "systems" && (React.createElement("div", { className: "px-4 mt-4" },
             RE(NmLayerHeading,{title:"سیستم‌های معاملاتی",Icon:BarChart3}),
             React.createElement("div", { className: "flex gap-2 mb-4" },

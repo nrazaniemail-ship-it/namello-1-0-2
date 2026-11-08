@@ -14,7 +14,7 @@ const AUTH_MODE = String(env.NAMELLO_AUTH_MODE || (NODE_ENV === 'production' ? '
 const DEV_USER_SUB = String(env.NAMELLO_DEV_USER_SUB || 'local-demo-user').trim();
 const SESSION_SECRET = String(env.NAMELLO_SESSION_SECRET || '').trim();
 const SESSION_TTL = Math.max(900, Number(env.SESSION_TTL_SECONDS || 43200));
-const MAX_BODY = Math.max(1024 * 64, Number(env.MAX_BODY_BYTES || 2097152));
+const MAX_BODY = Math.max(1024 * 64, Number(env.MAX_BODY_BYTES || 15 * 1024 * 1024));
 const CORS_ORIGINS = String(env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
 const NODE_ENV = String(env.NODE_ENV || 'development');
 const DB_PATH = path.resolve(__dirname, env.DB_PATH || './data/namello.sqlite');
@@ -214,6 +214,36 @@ app.post('/v1/llm/strategic', auth, async (req, res) => {
     if(!parsed) return res.status(502).json({error:'llm_invalid_response'});
     return res.json({...parsed,model});
   } catch(e) { return res.status(502).json({error:'llm_unreachable',detail:e?.message||'upstream_failed'}); }
+});
+const RESEND_API_KEY = String(env.RESEND_API_KEY || '').trim();
+const NAMELLO_BACKUP_FROM = String(env.NAMELLO_BACKUP_FROM || '').trim();
+app.post('/v1/backup/email', auth, async (req, res) => {
+  if (!RESEND_API_KEY || !NAMELLO_BACKUP_FROM) return res.status(503).json({ error: 'backup_email_not_configured' });
+  const email = String(req.body?.email || '').trim();
+  const filename = path.basename(String(req.body?.filename || 'Namello-backup.json')).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
+  const fileBase64 = String(req.body?.fileBase64 || '');
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({ error: 'invalid_email' });
+  if (!fileBase64 || fileBase64.length > 14 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(fileBase64)) return res.status(400).json({ error: 'invalid_backup_attachment' });
+  if (!rateLimit('backup-email:' + req.auth.userId, 6, 60 * 60_000)) return res.status(429).json({ error: 'backup_email_rate_limited' });
+  try {
+    const upstream = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + RESEND_API_KEY },
+      body: JSON.stringify({
+        from: NAMELLO_BACKUP_FROM,
+        to: [email],
+        subject: 'Namello — فایل پشتیبان اطلاعات',
+        text: 'فایل پشتیبان Namello به این ایمیل پیوست شده است. این پیام به‌صورت خودکار پس از ایجاد نسخه پشتیبان ارسال شده است.',
+        attachments: [{ filename, content: fileBase64 }]
+      })
+    });
+    const responseText = await upstream.text();
+    let payload = null; try { payload = JSON.parse(responseText); } catch {}
+    if (!upstream.ok) return res.status(502).json({ error: 'backup_email_provider_error', status: upstream.status, detail: payload?.message || payload?.error || 'email_provider_rejected_request' });
+    return res.json({ sent: true, id: payload?.id || null });
+  } catch (e) {
+    return res.status(502).json({ error: 'backup_email_delivery_failed', detail: e?.message || 'provider_unreachable' });
+  }
 });
 app.get('/v1/me', auth, (req, res) => res.json({ user: req.auth.user }));
 app.post('/v1/pro/trial', auth, (req, res) => {
