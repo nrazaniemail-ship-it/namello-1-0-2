@@ -49,7 +49,15 @@ function extractFn(src, name) {
   }
   throw new Error("unterminated function: " + name);
 }
-const constLine = (name) => { const m = html.match(new RegExp("const " + name + " = [^;]*;")); assert.ok(m, name); return m[0]; };
+const constLine = (name) => {
+  const prefix = "const " + name + " = ";
+  const i = html.indexOf(prefix);
+  assert.ok(i >= 0, name);
+  const end = html.indexOf("\n", i);
+  let line = html.slice(i, end < 0 ? html.length : end).trim();
+  if (!line.endsWith(";")) line += ";";
+  return line;
+};
 
 /* ---------- news box: ±30 minutes, New York time, all events, "No" otherwise ---------- */
 const newsCode = [constLine("KNOWN_CURRENCIES"), "currenciesInPair", "nyWallTimeToUTC", "nmNewsEventMs", "nmNewsTitlesForTrade", "findNewsForTrade"]
