@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: namello-personal-unlocked-apk
@@ -194,13 +195,31 @@ jobs:
           echo "SIGNED_APK=$SIGNED_APK" >> "$GITHUB_ENV"
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
 
+      - name: Free space by pruning previous personal APK artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts"
+          ids="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API?per_page=100" | jq -r '.artifacts[] | select((.name | startswith("Namello-") and endswith("-Personal-Unlocked-APK")) or .name == "Namello-personal-unlocked-build-reports") | .id')"
+          if [ -n "$ids" ]; then
+            while IFS= read -r id; do
+              [ -n "$id" ] || continue
+              echo "Deleting superseded personal artifact $id"
+              curl -fsSL -X DELETE -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API/$id"
+            done <<< "$ids"
+          else
+            echo "No previous personal artifacts to prune."
+          fi
+
       - name: Upload personal unlocked APK
         uses: actions/upload-artifact@v6
         with:
           name: Namello-${{ env.APP_VERSION }}-Personal-Unlocked-APK
           path: ${{ env.SIGNED_APK }}
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
 
       - name: Upload build reports on failure
         if: failure()
@@ -212,4 +231,4 @@ jobs:
             android/app/src/main/AndroidManifest.xml
             android/app/src/main/java
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 3
