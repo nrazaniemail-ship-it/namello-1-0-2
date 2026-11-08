@@ -12,7 +12,7 @@ test("Theme resolver is accessed safely from the React app scope", () => {
 
 test("Finance Management is embedded as the first collapsible dashboard section", () => {
   assert.ok(html.includes('tab === "dashboard" && React.createElement("details"'));
-  assert.ok(html.includes('React.createElement("span", { className: "nm-layer-heading-icon", "aria-hidden": true }, "💰")'));
+  assert.ok(html.includes('nmDashChip("#F59E0B", "💰")'));
   assert.ok(html.includes('RE(NmHeaderDots, { title: "مدیریت مالی" })'));
   assert.ok(html.includes("nm-finance-toggle-icon"));
   assert.ok(html.includes("details[open] > summary .nm-finance-toggle-icon svg"));
