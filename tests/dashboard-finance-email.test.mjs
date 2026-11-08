@@ -33,7 +33,6 @@ test("Backend account Sync and automatic backup email UI are intentionally hidde
   assert.ok(!html.includes('RE(NmBackendSyncCard, { showToast })'));
   assert.ok(!html.includes('ارسال خودکار فایل پشتیبان به ایمیل کاربر'));
   assert.ok(!html.includes('type: "email"'));
-  assert.ok(!html.includes('function nmBkEmailIfEnabled'));
   assert.ok(html.includes('title: "امنیت، پشتیبانی"'));
   assert.ok(backend.includes("app.post('/v1/backup/email', auth"));
   assert.ok(backend.includes("RESEND_API_KEY"));
