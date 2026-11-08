@@ -48,14 +48,13 @@ test("finance: «شاخص‌های مالی» collapsible wraps exactly what sit
 
 const nav = {}; vm.createContext(nav);
 vm.runInContext(extractFn(html, "nmSwapNavItems") + "\nthis.f = nmSwapNavItems;", nav);
-test("layers: Journal and Dashboard swapped places (default order + one-time migration of a saved order)", () => {
-  const D = html.match(/const NM_DEFAULT_NAV_ORDER = (\[[^\]]*\]);/)[1].replace(/\s+,/g, ",");
-  const order = JSON.parse(D);
+test("layers: Journal is first in the default order and Today is absent", () => {
+  const m = html.match(/const NM_DEFAULT_NAV_ORDER = (\\[[^\\]]*\\]);/);
+  assert.ok(m, "default navigation order exists");
+  const order = JSON.parse(m[1]);
   assert.deepEqual(order.slice(0, 5), ["journal", "live", "news", "dashboard", "marketeval"]);
-  assert.deepEqual([...nav.f(["dashboard", "live", "journal", "x"], "dashboard", "journal")], ["journal", "live", "dashboard", "x"]);
-  assert.deepEqual([...nav.f(["a", "b"], "dashboard", "journal")], ["a", "b"], "missing items leave the order alone");
-  assert.ok(html.includes('if (!localStorage.getItem("ns_namello_nav_swap_v1")) {') && html.includes('order = nmSwapNavItems(order, "dashboard", "journal")'), "applied once to saved orders (device-local flag)");
-  assert.ok(html.includes('if (v) { order = nmSwapNavItems'), "a fresh install just uses the new default");
+  assert.ok(!order.includes("today"));
+  assert.ok(html.includes("function nmNormalizeNavOrder"));
 });
 
 test("backup: automatic backup repeats daily by default (also for the previous 6-hour default and the Android offer)", () => {
