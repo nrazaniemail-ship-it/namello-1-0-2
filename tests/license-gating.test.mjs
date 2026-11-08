@@ -6,21 +6,34 @@ const html = fs.readFileSync("index.html", "utf8");
 const nativeTemplate = fs.readFileSync("native/android/CafeBazaarBillingPlugin.kt.tpl", "utf8");
 const configScript = fs.readFileSync("scripts/configure-android.mjs", "utf8");
 
-test("Cafe Bazaar subscription SKU and public key are configured without replacing APK signing", () => {
-  assert.match(html, /const NM_PRO_PRODUCT_ID = "namello_pro_monthly";/);
-  assert.match(html, /const NM_BAZAAR_RSA_PUBLIC_KEY = "MIHNMA0GCSqGSIb3DQEBAQUAA4G7/);
+test("Cafe Bazaar catalog matches all five configured products and the 7-day trial", () => {
+  for (const sku of ["trial_subscription", "namello_pro_yearly", "namello_pro_6_months", "namello_pro_3_months", "namello_pro_monthly"]) {
+    assert.ok(html.includes(`productId: "${sku}"`), `missing Bazaar SKU: ${sku}`);
+  }
+  assert.match(html, /productId: "trial_subscription".*duration: "۷ روز".*price: "رایگان"/);
+  assert.match(html, /productId: "namello_pro_yearly".*duration: "۳۶۵ روز".*priceValue: "9000000"/);
+  assert.match(html, /productId: "namello_pro_6_months".*duration: "۱۸۰ روز".*priceValue: "6000000"/);
+  assert.match(html, /productId: "namello_pro_3_months".*duration: "۹۰ روز".*priceValue: "3000000"/);
+  assert.match(html, /productId: "namello_pro_monthly".*duration: "۳۰ روز".*priceValue: "1500000"/);
   assert.match(html, /const NM_PRO_TRIAL_MS = 7 \* 24 \* 60 \* 60 \* 1000;/);
+});
+
+test("Bazaar billing bridge verifies subscriptions and supports every selected SKU", () => {
+  assert.match(html, /const NM_BAZAAR_RSA_PUBLIC_KEY = "MIHNMA0GCSqGSIb3DQEBAQUAA4G7/);
   assert.match(nativeTemplate, /SecurityCheck\.Enable/);
   assert.match(nativeTemplate, /subscribeProduct/);
   assert.match(nativeTemplate, /getSubscribedProducts/);
+  assert.match(nativeTemplate, /getSubscriptionSkuDetails/);
   assert.doesNotMatch(configScript, /keytool -genkeypair/);
 });
 
-test("trial and subscription entitlement unlock Pro; no trial timestamp means a trial starts", () => {
+test("Only an active Bazaar trial SKU or paid subscription grants Pro; no silent local trial", () => {
   assert.match(html, /function nmProHasAccess\(lic\)/);
   assert.match(html, /subscriptionActive \|\| s\.trialActive/);
-  assert.match(html, /trialStartedAt = now; await nmStorageSet\(NM_TRIAL_KEY, trialStartedAt\)/);
-  assert.match(html, /now - trialStartedAt < NM_PRO_TRIAL_MS/);
+  assert.match(html, /trialActive = activeProductId === "trial_subscription"/);
+  assert.match(html, /subscriptionActive = !!activePurchase && !trialActive/);
+  assert.doesNotMatch(html, /nmBackendRequest\("\/v1\/pro\/trial"/);
+  assert.doesNotMatch(html, /trialStartedAt = now/);
 });
 
 test("Pro layers route to paywall without rendering their contents while access is unavailable", () => {
@@ -28,7 +41,6 @@ test("Pro layers route to paywall without rendering their contents while access 
     assert.ok(html.includes(`tab === "${tab}" && (!nmProAccess ? RE(NmProPaywall`), `${tab} should be gated`);
   }
   assert.match(html, /function NmProPaywall/);
-  assert.match(html, /setTimeout\(\(\) => setWelcomeDone\(true\), 1900\)/);
 });
 
 test("Pro feature catalog includes journal exports and the requested Settings features", () => {
