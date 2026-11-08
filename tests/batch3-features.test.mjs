@@ -5,11 +5,45 @@ import { execFileSync } from "node:child_process";
 
 const html = fs.readFileSync("index.html", "utf8");
 function extractFn(src, name) {
-  const i = src.indexOf("function " + name + "(");
+  const marker = "function " + name + "(";
+  const i = src.indexOf(marker);
   assert.ok(i >= 0, "missing function " + name);
-  let d = 0, j = src.indexOf("{", i);
-  for (; j < src.length; j++) { if (src[j] === "{") d++; else if (src[j] === "}") { d--; if (d === 0) break; } }
-  return src.slice(i, j + 1);
+  let p = i + marker.length - 1, parens = 0, quote = "", escaped = false;
+  // Find the end of the parameter list before looking for the function body.
+  for (; p < src.length; p++) {
+    const ch = src[p];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\\\") escaped = true;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") { quote = ch; continue; }
+    if (ch === "(") parens++;
+    else if (ch === ")" && --parens === 0) { p++; break; }
+  }
+  let j = p;
+  while (j < src.length && /\\s/.test(src[j])) j++;
+  assert.equal(src[j], "{", "function body not found: " + name);
+  let depth = 0, lineComment = false, blockComment = false;
+  quote = ""; escaped = false;
+  for (let k = j; k < src.length; k++) {
+    const ch = src[k], next = src[k + 1];
+    if (lineComment) { if (ch === "\\n") lineComment = false; continue; }
+    if (blockComment) { if (ch === "*" && next === "/") { blockComment = false; k++; } continue; }
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\\\") escaped = true;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === "/" && next === "/") { lineComment = true; k++; continue; }
+    if (ch === "/" && next === "*") { blockComment = true; k++; continue; }
+    if (ch === "'" || ch === '"' || ch === "`") { quote = ch; continue; }
+    if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) return src.slice(i, k + 1);
+  }
+  throw new Error("unterminated function: " + name);
 }
 const constLine = (name) => { const m = html.match(new RegExp("const " + name + " = [^;]*;")); assert.ok(m, name); return m[0]; };
 function runVmJson(source, expression) {
