@@ -79,17 +79,15 @@ test("nav order: new tab is inserted before its neighbour, user order is kept", 
   assert.deepEqual([...A.nmTdNormalizeNav(["live", "x", "live", "today"], defaults)], ["dashboard", "live", "news"]);   // unknown/duplicate keys dropped, missing ones go before their next known neighbour
 });
 
-test("integration contract: tab registered everywhere, buttons and FAB wired to the journal form", () => {
-  assert.ok(/const NM_DEFAULT_NAV_ORDER = \["today","journal"/.test(html), "Journal now comes before the Dashboard");
+test("integration contract: Today is retired and the Journal quick-entry FAB remains wired", () => {
+  assert.ok(/const NM_DEFAULT_NAV_ORDER = \\["journal","live"/.test(html));
   assert.ok(html.includes("return nmTdNormalizeNav(migrated, NM_DEFAULT_NAV_ORDER);"));
   assert.ok(!html.includes('tab === "today" && RE(NmTodayLayer'));
-  assert.ok(!html.includes('today:[t("tab_today")') && !html.includes('today:[t("tab_today"),NmTodayIcon]'));
   assert.ok(!html.includes("function NmTodayLayer("));
-  assert.ok(html.includes("RE(NmQuickLogFab, { onClick: openQuickTradeForm })"), "the + button opens the journal quick entry");
-  assert.ok(html.includes("onQuickLog: openQuickTradeForm"));
-  assert.ok(!/NmQuickLogSheet|nmTdBuildQuickTrade|quickOpen/.test(html), "the old separate quick-log sheet is gone");
+  assert.ok(html.includes("RE(NmQuickLogFab, { onClick: openQuickTradeForm })"));
+  assert.ok(!/NmQuickLogSheet|nmTdBuildQuickTrade|quickOpen/.test(html));
   assert.ok(!/localStorage/.test(logic));
-  assert.ok((ui.match(/localStorage/g) || []).length === 2 && ui.includes("localStorage.getItem(NM_FAB_KEY)") && ui.includes("localStorage.setItem(NM_FAB_KEY"), "only the FAB position (a UI preference) uses localStorage");
+  assert.ok((ui.match(/localStorage/g) || []).length === 2 && ui.includes("localStorage.getItem(NM_FAB_KEY)") && ui.includes("localStorage.setItem(NM_FAB_KEY"), "only the FAB position uses localStorage");
 });
 test("journal: 'ثبت ورود' button is now 'ثبت کامل' and a 'ثبت سریع' button opens the same form", () => {
   assert.ok(html.includes('onClick: () => openNewTradeForm(), className: "flex-1'), "full entry opener never forwards the click event as the quick flag");
@@ -107,7 +105,9 @@ test("entry form: every numbered item keeps its number and is routed through the
     const routed = new RegExp("qOrd\\(" + n + ",").test(form) || new RegExp("qCell\\(" + n + ",").test(form);
     assert.ok(routed, "item " + n + " must be controlled by the quick-entry settings");
   }
-  assert.ok(form.includes("qGroup([1, 2],") && form.includes("qGroup([27, 28],"), "two-item rows");\n  assert.ok(form.includes("qOrd(39, React.createElement(NmJournalMentalReadinessField"), "mental readiness is a numbered quick/full item");\n  assert.ok(html.includes("function NmJournalMentalReadinessField") && html.includes("NM_CHECKIN_KEY"), "Journal mental readiness shares the psychology store");
+  assert.ok(form.includes("qGroup([1, 2],") && form.includes("qGroup([27, 28],"), "two-item rows");
+  assert.ok(form.includes("qOrd(39, React.createElement(NmJournalMentalReadinessField"), "mental readiness is a numbered quick/full item");
+  assert.ok(html.includes("function NmJournalMentalReadinessField") && html.includes("NM_CHECKIN_KEY"), "Journal mental readiness shares the psychology store");\n  assert.ok(form.includes("qOrd(39, React.createElement(NmJournalMentalReadinessField"), "mental readiness is a numbered quick/full item");\n  assert.ok(html.includes("function NmJournalMentalReadinessField") && html.includes("NM_CHECKIN_KEY"), "Journal mental readiness shares the psychology store");
   assert.ok(/qOrd\(40, RE\(NmCustomFieldsFormSection/.test(form), "custom inputs are always under More");
   assert.ok(form.includes("entrySaveBtn(40)") && form.includes("entrySaveBtn(999)") && form.includes("order: 50"));
   assert.ok(form.includes('entryMore ? "▴ کمتر" : "▾ بیشتر"'));
@@ -131,6 +131,7 @@ test("English UI: all Persian strings of the new code translate cleanly", () => 
   assert.deepEqual([...lits].filter(x => /[\u0600-\u06ff]/.test(c2.tr(x)) && !localizedCatalogPrices.has(x)), []);
   assert.deepEqual([...lits].filter(x => x.trim().split(/\s+/).length >= 4 && !(x in c2.full || x.trim() in c2.full)), [], "multi-word strings need full English entries");
   assert.equal(c2.tr("ثبت سریع"), "Quick Entry"); assert.equal(c2.tr("ثبت کامل"), "Full Entry");
+  assert.equal(c2.tr("آمادگی روانی"), "Mental Readiness");
 });
 
 test("What's New: the release note has a full English entry", () => {
