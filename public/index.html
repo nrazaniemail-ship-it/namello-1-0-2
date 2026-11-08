@@ -1085,7 +1085,14 @@ function nmEnglishTranslateText(input) {
   nmEnCache.set(orig, s);
   return s;
 }
-Object.assign(EN_UI_FULL, { "آمادگی روانی": "Mental Readiness" });
+Object.assign(EN_UI_FULL, {
+  "آمادگی روانی": "Mental Readiness",
+  "از نظر ذهنی آرام و بدون عجله هستم": "I am mentally calm and not rushing",
+  "تمرکز کافی برای اجرای برنامه دارم": "I have enough focus to follow my plan",
+  "به ستاپ و تصمیم معاملاتی اعتماد دارم": "I trust the setup and my trading decision",
+  "آماده‌ام ریسک از پیش تعیین‌شده را بپذیرم": "I am ready to accept the predefined risk",
+  "بدون ترس از جا ماندن یا جبران زیان وارد می‌شوم": "I enter without fear of missing out or recovering losses"
+});
 /* در حالت English، پیام‌های alert/confirm/prompt هم ترجمه می‌شوند */
 (function nmPatchDialogs() {
   try {
@@ -3781,7 +3788,7 @@ const nmTint = (pct) => `color-mix(in srgb, var(--accent-gold) ${pct}%, transpar
 // طراحی یکپارچه‌ی باکس‌های داشبورد: هر بخش یک رنگ تأکیدی ملایم (هم‌روشنایی) دارد؛ بدنه تقریباً خنثی،
 // هدر با گرادیان محو، نوار رنگی باریک سمت راست و چیپ آیکون هم‌رنگ.
 const NM_DASH_ACCENT = { stats: "#60A5FA", adv: "#A78BFA", psych: "#2DD4BF", port: "#FBBF24", exp: "#34D399" };
-const nmDashBoxStyle = (a) => ({ background: `color-mix(in srgb, ${a} 4%, var(--bg-card))`, border: `1px solid color-mix(in srgb, ${a} 24%, var(--border-1))`, borderRight: `4px solid ${a}`, overflow: "hidden" });
+const nmDashBoxStyle = (a) => ({ background: `linear-gradient(145deg, color-mix(in srgb, ${a} 9%, var(--bg-card)) 0%, color-mix(in srgb, ${a} 3%, var(--bg-card)) 58%, var(--bg-card) 100%)`, border: `1px solid color-mix(in srgb, ${a} 30%, var(--border-1))`, borderRight: `4px solid ${a}`, boxShadow: `0 8px 22px color-mix(in srgb, ${a} 5%, transparent)`, overflow: "hidden" });
 const nmDashHeadStyle = (a, open) => ({ background: `linear-gradient(270deg, color-mix(in srgb, ${a} 15%, var(--bg-card)) 0%, color-mix(in srgb, ${a} 3%, var(--bg-card)) 100%)`, borderBottom: open ? `1px solid color-mix(in srgb, ${a} 22%, var(--border-1))` : "none" });
 const nmDashChip = (a, icon) => React.createElement("span", { "aria-hidden": true, style: { width: 32, height: 32, minWidth: 32, borderRadius: 10, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 16, background: `color-mix(in srgb, ${a} 16%, var(--bg-card2))`, border: `1px solid color-mix(in srgb, ${a} 38%, var(--border-2))` } }, icon);
 const nmFmtKB = (bytes) => Math.max(1, Math.round((bytes || 0) / 1024)) + " KB";
@@ -9458,11 +9465,18 @@ function NmV102MoodEntry({ checkins, saveCheckins, date: fixedDate, showDate, lo
       checkins[date] ? RE("button", { type: "button", onClick: doDelete, className: "px-3 py-2 rounded-xl text-[11px]", style: { background: "var(--bg-card2)", color: "#F87171", border: "1px solid var(--border-1)" } }, "حذف") : null,
       msg ? RE("span", { role: "status", className: "text-[10px]", style: { color: msg.startsWith("ذخیره") ? "#34D399" : "#F87171" } }, msg) : null));
 }
-function NmJournalMentalReadinessField({ date, label }) {
-  const [checkins, saveCheckins] = nmV102UseStored(NM_CHECKIN_KEY, {});
-  return RE("div", { className: "rounded-xl p-3 mb-2", style: NM_V102_CARD },
-    RE("div", { className: "text-[11px] font-semibold mb-2", style: { color: "var(--accent-gold)" } }, label || "🧭 آمادگی روانی"),
-    RE(NmV102MoodEntry, { checkins, saveCheckins, date: date || nmV102Today(), showDate: false }));
+const NM_MENTAL_PLAN_KEY = "namello_mental_readiness_plan_v1";
+const NM_DEFAULT_MENTAL_PLAN = { id:"core-mental-plan", name:"آمادگی روانی", scope:"mental", conditions:[
+  {id:"mental_calm",type:"checkbox",label:"از نظر ذهنی آرام و بدون عجله هستم"},
+  {id:"mental_focus",type:"checkbox",label:"تمرکز کافی برای اجرای برنامه دارم"},
+  {id:"mental_confidence",type:"checkbox",label:"به ستاپ و تصمیم معاملاتی اعتماد دارم"},
+  {id:"mental_risk",type:"checkbox",label:"آماده‌ام ریسک از پیش تعیین‌شده را بپذیرم"},
+  {id:"mental_no_revenge",type:"checkbox",label:"بدون ترس از جا ماندن یا جبران زیان وارد می‌شوم"}
+]};
+function NmJournalMentalReadinessField({ answers, onChange, label }) {
+  const [storedPlan, savePlan] = nmV102UseStored(NM_MENTAL_PLAN_KEY, NM_DEFAULT_MENTAL_PLAN);
+  const plan = storedPlan && Array.isArray(storedPlan.conditions) ? storedPlan : NM_DEFAULT_MENTAL_PLAN;
+  return RE(NmJournalPlanChecklistField, { plan, answers: answers || {}, onChange, onPlanChange: savePlan, label: label || "🧭 آمادگی روانی", tickOnly: true });
 }
 function NmV102MoodCard({ trades }) {
   const [checkins, saveCheckins] = nmV102UseStored(NM_CHECKIN_KEY, {});
@@ -9535,17 +9549,17 @@ function NmV102ReviewCard({ trades, todayStr }) {
 /* NM-V102-UI-END */
 /* NM-TODAY-LOGIC-BEGIN — Quick Entry + Today page (pure logic, unit-tested in tests/today-quicklog.test.mjs) */
 /* Quick entry ("ثبت سریع") shows only these numbered items of the full entry form. Numbers never change; every other item sits under "بیشتر". */
-const NM_QUICK_ENTRY_ITEMS = [1, 2, 3, 4, 5, 6, 39, 7, 8, 9, 10, 11, 15, 25, 33, 34, 35, 37];
+const NM_QUICK_ENTRY_ITEMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 26, 34, 35, 36, 38];
 const NM_QUICKFORM_KEY = "namello_quick_form_v1";
 const NM_ENTRY_ITEM_COUNT = 39;
 /* Fixed names of the 39 numbered items of the full entry form (numbers never change). */
 const NM_ENTRY_ITEM_LABELS = {
-  1: "تاریخ (میلادی)", 2: "ساعت (NY)", 3: "جفت‌ارز", 4: "نشست‌ها و رویدادهای بازار", 5: "خبر", 6: "آمادگی برنامه روزانه", 7: "ارزیابی نمودار", 8: "فراکتال",
-  9: "جهت روند روزانه", 10: "جهت شمع روزانه", 11: "جهت روند اصلی", 12: "سیستم‌های معاملاتی بازه زمانی اصلی", 13: "سطوح راهنمای بازه زمانی اصلی", 14: "واگرایی بازه زمانی اصلی",
-  15: "جهت روند بازه زمانی ورود", 16: "بازار بازه زمانی ورود", 17: "شماره موج بازه زمانی ورود", 18: "سیستم‌های معاملاتی بازه زمانی ورود", 19: "سطوح راهنمای بازه زمانی ورود",
-  20: "واگرایی بازه زمانی ورود", 21: "الگوی شمع برگشتی بازه زمانی ورود", 22: "نقطه ورود", 23: "حد سود (TP)", 24: "حد ضرر (SL)", 25: "R-multiple", 26: "ریسک معامله ($)",
-  27: "قیمت ورود (اختیاری)", 28: "حجم (Lot)", 29: "روانشناسی", 30: "احتمال موفقیت ذهنی (%)", 31: "احتمال موفقیت محاسباتی (%)", 32: "آمادگی الگو", 33: "خرید/فروش",
-  34: "سفارش شرطی", 35: "هم‌راستایی معامله با روند اصلی", 36: "هم‌راستایی معامله با روند ورود", 37: "تصویر نمودار قبل از معامله", 38: "ارزیابی صوتی نمودار قبل از معامله", 39: "آمادگی روانی",
+  1: "تاریخ (میلادی)", 2: "ساعت (NY)", 3: "جفت‌ارز", 4: "نشست‌ها و رویدادهای بازار", 5: "خبر", 6: "آمادگی برنامه روزانه", 7: "آمادگی روانی", 8: "ارزیابی نمودار",
+  9: "فراکتال", 10: "جهت روند روزانه", 11: "جهت شمع روزانه", 12: "جهت روند اصلی", 13: "سیستم‌های معاملاتی بازه زمانی اصلی", 14: "سطوح راهنمای بازه زمانی اصلی", 15: "واگرایی بازه زمانی اصلی",
+  16: "جهت روند بازه زمانی ورود", 17: "بازار بازه زمانی ورود", 18: "شماره موج بازه زمانی ورود", 19: "سیستم‌های معاملاتی بازه زمانی ورود", 20: "سطوح راهنمای بازه زمانی ورود",
+  21: "واگرایی بازه زمانی ورود", 22: "الگوی شمع برگشتی بازه زمانی ورود", 23: "نقطه ورود", 24: "حد سود (TP)", 25: "حد ضرر (SL)", 26: "R-multiple", 27: "ریسک معامله ($)",
+  28: "قیمت ورود (اختیاری)", 29: "حجم (Lot)", 30: "روانشناسی", 31: "احتمال موفقیت ذهنی (%)", 32: "احتمال موفقیت محاسباتی (%)", 33: "آمادگی الگو", 34: "خرید/فروش",
+  35: "سفارش شرطی", 36: "هم‌راستایی معامله با روند اصلی", 37: "هم‌راستایی معامله با روند ورود", 38: "تصویر نمودار قبل از معامله", 39: "ارزیابی صوتی نمودار قبل از معامله",
 };
 /* "show" = visible in place, "extra" = revealed under «بیشتر», "hide" = hidden. `items` = the active quick-entry item set (default or custom profile). */
 function nmQuickEntryState(n, quick, more, items) { return !quick ? "show" : (items || NM_QUICK_ENTRY_ITEMS).includes(n) ? "show" : more ? "extra" : "hide"; }
@@ -9621,8 +9635,19 @@ function NmDirBoxGroup({ value, options, onChange }) {
   }));
 }
 /* ---- Journal settings: «فرم فعال ثبت سریع» (which numbered items of the full entry form the quick entry shows) ---- */
-async function nmQfLoad() { try { const r = await window.storage.get(NM_QUICKFORM_KEY); const o = JSON.parse(r.value); return { active: o.active || "namello", lastCustom: o.lastCustom || "", profiles: o.profiles && typeof o.profiles === "object" ? o.profiles : {} }; } catch (e) { return { active: "namello", lastCustom: "", profiles: {} }; } }
-async function nmQfSave(st) { try { await window.storage.set(NM_QUICKFORM_KEY, JSON.stringify(st)); } catch (e) { } window.dispatchEvent(new Event("namello-quickform-changed")); }
+async function nmQfLoad() {
+  try {
+    const r = await window.storage.get(NM_QUICKFORM_KEY), o = JSON.parse(r.value);
+    const profiles = o.profiles && typeof o.profiles === "object" ? o.profiles : {};
+    if (o.numberingVersion !== 2) {
+      Object.keys(profiles).forEach(k => { const p = profiles[k]; if (p && Array.isArray(p.items)) p.items = p.items.map(n => Number(n) === 39 ? 7 : (Number(n) >= 7 && Number(n) <= 38 ? Number(n) + 1 : Number(n))); });
+      const migrated = { active:o.active || "namello", lastCustom:o.lastCustom || "", profiles, numberingVersion:2 };
+      await window.storage.set(NM_QUICKFORM_KEY, JSON.stringify(migrated)); return migrated;
+    }
+    return { active:o.active || "namello", lastCustom:o.lastCustom || "", profiles, numberingVersion:2 };
+  } catch (e) { return { active:"namello", lastCustom:"", profiles:{}, numberingVersion:2 }; }
+}
+async function nmQfSave(st) { try { await window.storage.set(NM_QUICKFORM_KEY, JSON.stringify({ ...st, numberingVersion: 2 })); } catch (e) { } window.dispatchEvent(new Event("namello-quickform-changed")); }
 function nmQuickItemsSummary(items) {
   const a = nmQuickItemsClean(items), out = [];
   for (let i = 0; i < a.length;) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j - i >= 2 ? a[i] + "–" + a[j] : a.slice(i, j + 1).join(", ")); i = j + 1; }
@@ -10103,9 +10128,10 @@ function NmQuickLogFab({ onClick }) {
 
 
 
-function NmDashboard({trades,startingBalance,todayStr,onEditTrade,onPersistTrades,activeAccount,plans,dayPlans,chartPlans,setPlans,setDayPlans,setChartPlans,statisticalAnalysisSection,baseAccounts,selectedBaseAccounts,onToggleBaseAccount,onSelectBaseType,onToggleAllBaseAccounts,onOpenBasePicker,showBasePicker,accountTypeOf,onExportAdvancedExcel,onExportAdvancedPdf,onExportComprehensiveExcel,onExportComprehensivePdf,dashboardDataSource,onDashboardDataSourceChange,statementTrades,statementImporting,statementImportError,onImportDashboardStatementFiles,onClearDashboardStatement,dashboardStatementTrades,psychologyDataSource,setPsychologyDataSource,psychOptions,accountTradesMap,accountTypes}){
+function NmDashboard({trades,startingBalance,todayStr,onEditTrade,onPersistTrades,activeAccount,accSettings,onOpenAccountSettings,plans,dayPlans,chartPlans,setPlans,setDayPlans,setChartPlans,statisticalAnalysisSection,baseAccounts,selectedBaseAccounts,onToggleBaseAccount,onSelectBaseType,onToggleAllBaseAccounts,onOpenBasePicker,showBasePicker,accountTypeOf,onExportAdvancedExcel,onExportAdvancedPdf,onExportComprehensiveExcel,onExportComprehensivePdf,dashboardDataSource,onDashboardDataSourceChange,statementTrades,statementImporting,statementImportError,onImportDashboardStatementFiles,onClearDashboardStatement,dashboardStatementTrades,psychologyDataSource,setPsychologyDataSource,psychOptions,accountTradesMap,accountTypes}){
  const nmLic = useNmLicense();
  const [filters,setFilters]=React.useState(()=>{try{return {...{range:"all",session:"all",setup:"all",direction:"all"},...JSON.parse(localStorage.getItem(NM_DASH_FILTER_KEY)||"{}")} }catch(e){return{range:"all",session:"all",setup:"all",direction:"all"}}});
+ const [showFinance,setShowFinance]=React.useState(false);
  const [showAdvanced,setShowAdvanced]=React.useState(false);
  const [showPsychology,setShowPsychology]=React.useState(false);
  const [showComprehensive,setShowComprehensive]=React.useState(false);
@@ -10186,6 +10212,13 @@ function NmDashboard({trades,startingBalance,todayStr,onEditTrade,onPersistTrade
  const excursionModal=excursion&&React.createElement(NmExcursionModal,{trade:excursion,onClose:()=>setExcursion(null),onSave:saveExc}); const replayModal=replay&&React.createElement(NmReplayModal,{trade:replay,onClose:()=>setReplay(null)});
  return React.createElement("div",{className:"nm-dashboard px-4 mt-4 pb-24"},
    React.createElement("div",{className:"mb-3"},RE(NmLayerHeading,{title:"داشبورد عملکرد",image:"./icon-dashboard-logo.png"}),React.createElement("div",{className:"text-[10px] mt-1",style:{color:"var(--text-muted)"}},`${filtered.length} معامله در فیلتر`)),
+   React.createElement("section",{className:"rounded-2xl mb-3",style:nmDashBoxStyle(NM_DASH_ACCENT.port)},
+     React.createElement("button",{type:"button",onClick:()=>setShowFinance(v=>!v),className:"w-full flex items-center justify-between rounded-t-2xl px-4 py-3",style:nmDashHeadStyle(NM_DASH_ACCENT.port,showFinance),"aria-expanded":showFinance},
+       React.createElement("div",{className:"flex items-center gap-2 min-w-0"},nmDashChip(NM_DASH_ACCENT.port,"💰"),React.createElement("div",{className:"text-[15px] font-extrabold",style:{color:"var(--text-primary)"}},"مدیریت مالی"),RE(NmHeaderDots,{title:"مدیریت مالی"})),
+       React.createElement("span",{className:"nm-settings-chevron nm-collapse-chevron shrink-0","aria-hidden":true},showFinance?React.createElement(ChevronUp,{size:14,color:"var(--accent-gold)"}):React.createElement(ChevronDown,{size:14,color:"var(--accent-gold)"}))),
+     showFinance&&React.createElement("div",{className:"p-3"},
+       activeAccount ? RE(NmCashFlowSection,{accounts:baseAccounts,accountTypes,activeAccount,accSettings:accSettings||{startingBalance},trades,onOpenSettings:onOpenAccountSettings||(()=>{})}) : React.createElement("div",{className:"rounded-xl p-3 text-center text-[11px]",style:{background:"var(--bg-card)",color:"var(--text-muted)"}},"برای نمایش جریان نقدینگی ابتدا یک حساب ایجاد کنید."),
+       RE(NmFinanceOverview,{trades,startingBalance:accSettings?.startingBalance ?? startingBalance,accountSettings:accSettings}))),
    statisticalAnalysisSection,
    React.createElement("section",{className:"rounded-2xl mb-3",style:nmDashBoxStyle(NM_DASH_ACCENT.adv)},
      React.createElement("button",{type:"button",onClick:()=>setShowAdvanced(v=>!v),className:"w-full flex items-center justify-between rounded-t-2xl px-4 py-3",style:nmDashHeadStyle(NM_DASH_ACCENT.adv, showAdvanced),"aria-expanded":showAdvanced},
@@ -12773,7 +12806,7 @@ function App() {
             marketBias: d.marketBias, marketCondition: d.marketCondition, wave: d.wave, trigs: d.trigs || [], targets: d.targets || [], stops: d.stops || [],
             reversalPatterns: d.reversalPatterns || [],
             divergenceMain: d.divergenceMain || [], divergenceEntry: d.divergenceEntry || [],
-            successProb: "", psychology: [], plannedTargetPrice: "", plannedStopPrice: "", planAnswers: d.planAnswers || {}, chartAnswers: d.chartAnswers || {}, dayPlanAnswers: d.dayPlanAnswers || {}, setupReadinessPct: null, chartReadinessPct: null, dayPlanReadinessPct: null,
+            successProb: "", psychology: [], plannedTargetPrice: "", plannedStopPrice: "", planAnswers: d.planAnswers || {}, chartAnswers: d.chartAnswers || {}, dayPlanAnswers: d.dayPlanAnswers || {}, mentalAnswers: {}, setupReadinessPct: null, chartReadinessPct: null, dayPlanReadinessPct: null,
             chartImageMain: "", chartImageEntryStart: "", voiceNoteBefore: "",
         });
         setShowOpenForm(true);
@@ -12837,7 +12870,7 @@ function App() {
             successProb: openForm.successProb === "" ? null : parseFloat(openForm.successProb),
             calcSuccessProb: calcSuccessProbResult,
             psychology: openForm.psychology || [],
-            review: (plan || chartPlan) ? { ...(plan ? { planAnswers: { templateId: plan.id || null, answers: planAnswers }, ruleViolations: ruleViolationsAtEntry, entryChecklistScore: nmPlanChecklistScore(plan, planAnswers) } : {}), ...(chartPlan ? { chartAnswers: { templateId: chartPlan.id || null, answers: chartAnswers }, chartRuleViolations: chartRuleViolationsAtEntry, chartChecklistScore: nmPlanChecklistScore(chartPlan, chartAnswers) } : {}), ...(dayPlan ? { dayPlanAnswers: { templateId: dayPlan.id || null, answers: dayPlanAnswers }, dayPlanRuleViolations: dayPlanRuleViolationsAtEntry, dayPlanChecklistScore: nmPlanChecklistScore(dayPlan, dayPlanAnswers) } : {}) } : null,
+            review: { ...(plan ? { planAnswers: { templateId: plan.id || null, answers: planAnswers }, ruleViolations: ruleViolationsAtEntry, entryChecklistScore: nmPlanChecklistScore(plan, planAnswers) } : {}), ...(chartPlan ? { chartAnswers: { templateId: chartPlan.id || null, answers: chartAnswers }, chartRuleViolations: chartRuleViolationsAtEntry, chartChecklistScore: nmPlanChecklistScore(chartPlan, chartAnswers) } : {}), ...(dayPlan ? { dayPlanAnswers: { templateId: dayPlan.id || null, answers: dayPlanAnswers }, dayPlanRuleViolations: dayPlanRuleViolationsAtEntry, dayPlanChecklistScore: nmPlanChecklistScore(dayPlan, dayPlanAnswers) } : {}), mentalAnswers: { templateId: "core-mental-plan", answers: openForm.mentalAnswers || {} } },
             chartImageMain: openForm.chartImageMain || "", chartImageEntryStart: openForm.chartImageEntryStart || "", voiceNoteBefore: openForm.voiceNoteBefore || "",
             chartImageAfter: "", voiceNoteAfter: "",
             newsName: findNewsForTrade(newsEvents, openForm.pair, openForm.date, openForm.time),
@@ -12958,7 +12991,7 @@ function App() {
             pnlAbs: t.pnl === null || t.pnl === undefined ? "" : String(Math.abs(t.pnl)),
             pnlSign: (t.pnl !== null && t.pnl !== undefined && t.pnl < 0) ? "loss" : "profit",
             pips: t.pips === null || t.pips === undefined ? "" : String(t.pips),
-            closeType: t.closeType === "manual" ? "دستی" : t.closeType === "tp" ? "حد سود (TP)" : t.closeType === "sl" ? "حد ضرر (SL)" : t.closeType || "دستی", manualExitReason: t.manualExitReason || "", tradeManagement: t.tradeManagement || [], note: t.note || "", planAnswers: t.review?.planAnswers?.answers || {},
+            closeType: t.closeType === "manual" ? "دستی" : t.closeType === "tp" ? "حد سود (TP)" : t.closeType === "sl" ? "حد ضرر (SL)" : t.closeType || "دستی", manualExitReason: t.manualExitReason || "", tradeManagement: t.tradeManagement || [], note: t.note || "", planAnswers: t.review?.planAnswers?.answers || {}, mentalAnswers: t.review?.mentalAnswers?.answers || {},
         });
     }
     function onEditFieldChange(field, val) {
@@ -13024,7 +13057,7 @@ function App() {
                 pnl: signedPnl,
                 pips: editForm.pips === "" ? null : parseFloat(editForm.pips),
                 closeType: editForm.closeType, manualExitReason: editForm.manualExitReason, tradeManagement: editForm.tradeManagement || [], note: editForm.note,
-                review: { ...(t.review || {}), planAnswers: { templateId: (tradePlans[0]||{}).id || null, answers: editForm.planAnswers || {} }, chartAnswers: { templateId: (chartPlans[0]||{}).id || null, answers: editForm.chartAnswers || {} }, dayPlanAnswers: { templateId: (dayPlans[0]||{}).id || null, answers: editForm.dayPlanAnswers || {} }, ruleViolations: (tradePlans[0]?.conditions||[]).filter(c=>c.type==="checkbox" && editForm.planAnswers?.[c.id]===false).map(c=>c.id), chartRuleViolations: (chartPlans[0]?.conditions||[]).filter(c=>c.type==="checkbox" && editForm.chartAnswers?.[c.id]===false).map(c=>c.id), dayPlanRuleViolations: (dayPlans[0]?.conditions||[]).filter(c=>c.type==="checkbox" && editForm.dayPlanAnswers?.[c.id]===false).map(c=>c.id) }, disciplineMistakes: editForm.disciplineMistakes || [],
+                review: { ...(t.review || {}), planAnswers: { templateId: (tradePlans[0]||{}).id || null, answers: editForm.planAnswers || {} }, chartAnswers: { templateId: (chartPlans[0]||{}).id || null, answers: editForm.chartAnswers || {} }, dayPlanAnswers: { templateId: (dayPlans[0]||{}).id || null, answers: editForm.dayPlanAnswers || {} }, mentalAnswers: { templateId: "core-mental-plan", answers: editForm.mentalAnswers || {} }, ruleViolations: (tradePlans[0]?.conditions||[]).filter(c=>c.type==="checkbox" && editForm.planAnswers?.[c.id]===false).map(c=>c.id), chartRuleViolations: (chartPlans[0]?.conditions||[]).filter(c=>c.type==="checkbox" && editForm.chartAnswers?.[c.id]===false).map(c=>c.id), dayPlanRuleViolations: (dayPlans[0]?.conditions||[]).filter(c=>c.type==="checkbox" && editForm.dayPlanAnswers?.[c.id]===false).map(c=>c.id) }, disciplineMistakes: editForm.disciplineMistakes || [],
             };
             next.durationMinutes = tradeDurationMinutes(next);
             return next;
@@ -14256,6 +14289,7 @@ function App() {
                     React.createElement("span", { dir: "ltr", style: { unicodeBidi: "isolate", whiteSpace: "nowrap" } }, NM_APP_NAME, React.createElement("sup", { "aria-label": "نسخه " + NM_VERSION_NAME, style: { fontSize: 6, fontWeight: 600, lineHeight: 0, marginLeft: 1, verticalAlign: "super", color: "var(--text-muted)" } }, NM_VERSION_NAME))),
                 React.createElement("div", { className: "flex items-center gap-2" },
                     React.createElement("span", { "aria-hidden": true, className: "w-8 h-8 inline-block" }),
+                    React.createElement("button", { id: "nm-language-toggle", type: "button", onClick: () => persistAppLanguage(appLanguage === "fa" ? "en" : "fa"), className: "h-8 px-2 rounded-full flex items-center justify-center text-[10px] font-bold", style: { position: "absolute", left: "12px", top: "max(24px, calc(var(--nm-safe-top, env(safe-area-inset-top, 0px)) + 14px))", zIndex: 5, background: "var(--bg-card2)", border: "1px solid var(--border-2)", color: "var(--accent-gold)" }, "aria-label": "Switch language", title: appLanguage === "fa" ? "English" : "فارسی" }, "En/Fa"),
                     React.createElement("button", { id: "nm-theme-toggle", type: "button", onClick: () => persistThemeMode(themeMode === "dark" ? "light" : "dark"), className: "w-8 h-8 rounded-full flex items-center justify-center", style: { position: "absolute", left: "50%", transform: "translateX(-50%)", top: "max(24px, calc(var(--nm-safe-top, env(safe-area-inset-top, 0px)) + 14px))", zIndex: 5, background: "var(--bg-card2)", border: "1px solid var(--border-2)" }, "aria-label": themeMode === "dark" ? "Switch to light theme" : "Switch to dark theme", title: themeMode === "dark" ? "روشن" : "تیره" },
                         themeMode === "dark" ? React.createElement(Sun, { size: 14, color: "var(--accent-gold)" }) : React.createElement(Moon, { size: 14, color: "var(--accent-gold)" })),
                     React.createElement("span", { id: "nm-player-mini-slot", className: "inline-flex" }),
@@ -14276,7 +14310,7 @@ function App() {
                 React.createElement("span", { "aria-hidden": true, style: { color: "var(--text-muted)" } }, "\u00B7"),
                 React.createElement("span", { dir: "ltr", style: { unicodeBidi: "isolate", color: "var(--text-muted)" }, title: "تاریخ میلادی" }, now.d + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][now.m - 1] + " " + now.y))),
         RE(NmGlobalPlayer, { tab }),
-        tab === "dashboard" && (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (RE(NmDashboardRootBoundary, null, RE(NmDashboard, { trades: dashboardSelectedTrades, startingBalance: dashboardStartingBalance, todayStr: todayStr, activeAccount: activeAccount, onEditTrade: openEditTrade, onPersistTrades: persistTrades, plans: tradePlans, dayPlans: dayPlans, chartPlans: chartPlans, setPlans: persistTradePlans, setDayPlans: persistDayPlans, setChartPlans: persistChartPlans, statisticalAnalysisSection: nmStatisticalAnalysisSection, baseAccounts: accounts, selectedBaseAccounts: dashboardSelectedAccounts, onToggleBaseAccount: toggleStatsAccount, onSelectBaseType: selectStatsAccountsByType, onToggleAllBaseAccounts: toggleAllStatsAccounts, onOpenBasePicker: () => setShowStatsAccountPicker(v => !v), showBasePicker: showStatsAccountPicker, accountTypeOf: accTypeOf, onExportAdvancedExcel: exportDashboardAdvancedExcel, onExportAdvancedPdf: exportDashboardAdvancedPdf, onExportComprehensiveExcel: exportDashboardComprehensiveExcel, onExportComprehensivePdf: exportDashboardComprehensivePdf, dashboardDataSource: dashboardDataSource, onDashboardDataSourceChange: setDashboardDataSource, statementTrades: statementTrades, statementImporting: statementImporting, statementImportError: statementImportError, onImportDashboardStatementFiles: importStatementFiles, onClearDashboardStatement: clearStatementTrades, dashboardStatementTrades: dashboardStatementTrades, psychologyDataSource: psychologyDataSource, setPsychologyDataSource: setPsychologyDataSource, psychOptions: psychOptions, accountTradesMap: Object.fromEntries(accounts.map(c=>[c,c===activeAccount?trades:(multiAccountTradesCache[c]||[])])), accountTypes: accountTypes })))),
+        tab === "dashboard" && (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (RE(NmDashboardRootBoundary, null, RE(NmDashboard, { trades: dashboardSelectedTrades, startingBalance: dashboardStartingBalance, todayStr: todayStr, activeAccount: activeAccount, accSettings: accSettings, onOpenAccountSettings: () => setShowAccSettings(true), onEditTrade: openEditTrade, onPersistTrades: persistTrades, plans: tradePlans, dayPlans: dayPlans, chartPlans: chartPlans, setPlans: persistTradePlans, setDayPlans: persistDayPlans, setChartPlans: persistChartPlans, statisticalAnalysisSection: nmStatisticalAnalysisSection, baseAccounts: accounts, selectedBaseAccounts: dashboardSelectedAccounts, onToggleBaseAccount: toggleStatsAccount, onSelectBaseType: selectStatsAccountsByType, onToggleAllBaseAccounts: toggleAllStatsAccounts, onOpenBasePicker: () => setShowStatsAccountPicker(v => !v), showBasePicker: showStatsAccountPicker, accountTypeOf: accTypeOf, onExportAdvancedExcel: exportDashboardAdvancedExcel, onExportAdvancedPdf: exportDashboardAdvancedPdf, onExportComprehensiveExcel: exportDashboardComprehensiveExcel, onExportComprehensivePdf: exportDashboardComprehensivePdf, dashboardDataSource: dashboardDataSource, onDashboardDataSourceChange: setDashboardDataSource, statementTrades: statementTrades, statementImporting: statementImporting, statementImportError: statementImportError, onImportDashboardStatementFiles: importStatementFiles, onClearDashboardStatement: clearStatementTrades, dashboardStatementTrades: dashboardStatementTrades, psychologyDataSource: psychologyDataSource, setPsychologyDataSource: setPsychologyDataSource, psychOptions: psychOptions, accountTradesMap: Object.fromEntries(accounts.map(c=>[c,c===activeAccount?trades:(multiAccountTradesCache[c]||[])])), accountTypes: accountTypes })))),
         riskStatus && riskStatus.level !== "ok" && RE(NmRiskBanner, { status: riskStatus, onOpen: () => setShowAccSettings(true) }),
         licenseOpen && RE(NmLicenseSheet, { onClose: () => setLicenseOpen(false) }),
         activeAccount && !showOpenForm && tab !== "settings" && tab !== "about" && RE(NmQuickLogFab, { onClick: openQuickTradeForm }),
@@ -15259,8 +15293,8 @@ function App() {
                 React.createElement("a", { href: "./widget.html", target: "_blank", rel: "noopener", className: "w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[12px] font-medium", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } }, "باز کردن widget.html"))) : RE(NmLockedCard, { feature: "settings_session_timer" })),
             React.createElement("section", { className: "rounded-xl p-3 mb-3", style: { background: "var(--bg-card)", border: "1px solid var(--border-1)" } },
                 React.createElement("h3", { className: "text-sm font-semibold mb-2", style: { color: "var(--text-primary)" } }, appLanguage === "en" ? "Contact support" : "تماس با پشتیبان"),
-                React.createElement("a", { href: "mailto:namellotradingjournal@gmail.com", className: "text-sm underline", style: { color: "var(--accent-gold)", overflowWrap: "anywhere" } }, "namellotradingjournal@gmail.com"),
-                React.createElement("a", { href: "https://nrazaniemail-ship-it.github.io/namello-website/", target: "_blank", rel: "noopener noreferrer", className: "block mt-2 text-sm underline", style: { color: "var(--accent-gold)", overflowWrap: "anywhere", direction: "ltr", textAlign: "start" } }, "https://nrazaniemail-ship-it.github.io/namello-website/")),
+                React.createElement("a", { href: "mailto:namellotradingjournal@gmail.com", className: "text-sm underline", style: { color: "var(--accent-gold)", overflowWrap: "anywhere", direction: "ltr", textAlign: "left" } }, "namellotradingjournal@gmail.com"),
+                React.createElement("a", { href: "https://nrazaniemail-ship-it.github.io/namello-website/", target: "_blank", rel: "noopener noreferrer", className: "block mt-2 text-sm underline", style: { color: "var(--accent-gold)", overflowWrap: "anywhere", direction: "ltr", textAlign: "left" } }, "https://nrazaniemail-ship-it.github.io/namello-website/")),
             React.createElement("section", { className: "rounded-xl p-3 mb-3", style: { background: "var(--bg-card)", border: "1px solid var(--border-1)" } },
                 React.createElement("button", { type: "button", onClick: () => toggleSettingsSection("privacyPolicy"), className: "w-full flex items-center justify-between gap-2", style: { color: "var(--text-primary)" }, "aria-expanded": !!openSettingsSection.privacyPolicy },
                     React.createElement("h3", { className: "text-sm font-semibold", style: { textAlign: "start" } }, appLanguage === "en" ? "Privacy policy" : "سیاست حفظ حریم خصوصی"),
@@ -15471,9 +15505,9 @@ function App() {
                             : React.createElement("span", { className: "text-[12px]", style: { color: "var(--text-secondary)" } }, "خیر", (newsEvents || []).length ? null : React.createElement("span", { className: "text-[9px]", style: { color: "var(--text-muted)" } }, " · تقویم اخبار هنوز بارگذاری نشده است"));
                     })()))),
                 qOrd(6, dayPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:dayPlans[0],answers:openForm.dayPlanAnswers||{},onChange:v=>setOpenForm(f=>({...f,dayPlanAnswers:v,dayPlanReadinessPct:nmReadinessScore(dayPlans[0],v)})),onPlanChange:p=>persistDayPlans([p]),label:numLabel(6,"آمادگی برنامه روزانه"),tickOnly:true})),
-                qOrd(39, React.createElement(NmJournalMentalReadinessField, { date: openForm.date, label: numLabel(39, "آمادگی روانی") })),
-                qOrd(7, chartPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:chartPlans[0],answers:openForm.chartAnswers||{},onChange:v=>setOpenForm(f=>({...f,chartAnswers:v,chartReadinessPct:nmReadinessScore(chartPlans[0],v)})),onPlanChange:p=>persistChartPlans([p]),label:numLabel(7,"ارزیابی نمودار"),tickOnly:true})),
-                qOrd(8, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(8, appLanguage === "en" ? "Fractal" : "فراکتال"), JournalEditToggle({ editMode: fractalEditMode, onToggle: () => setFractalEditMode(m => !m) })) },
+                qOrd(7, React.createElement(NmJournalMentalReadinessField, { answers: openForm.mentalAnswers || {}, onChange: v => setOpenForm(f => ({ ...f, mentalAnswers: v })), label: numLabel(7, "آمادگی روانی") })),
+                qOrd(8, chartPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:chartPlans[0],answers:openForm.chartAnswers||{},onChange:v=>setOpenForm(f=>({...f,chartAnswers:v,chartReadinessPct:nmReadinessScore(chartPlans[0],v)})),onPlanChange:p=>persistChartPlans([p]),label:numLabel(8,"ارزیابی نمودار"),tickOnly:true})),
+                qOrd(9, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(9, appLanguage === "en" ? "Fractal" : "فراکتال"), JournalEditToggle({ editMode: fractalEditMode, onToggle: () => setFractalEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, fractalOptions.map(opt => (React.createElement("span", { key: opt, className: "flex items-center gap-1 px-3 py-2 rounded-lg text-[12px] mono", style: { background: openForm.fractal === opt ? "#A855F722" : "var(--bg-card2)", color: openForm.fractal === opt ? "#A855F7" : "var(--text-muted)", fontFamily: "JetBrains Mono, monospace" } },
@@ -15485,15 +15519,15 @@ function App() {
                             React.createElement("input", { type: "text", value: newFractalText, onChange: e => setNewFractalText(e.target.value), onKeyDown: e => e.key === "Enter" && addFractalOptionInline(), placeholder: "فراکتال جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addFractalOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "#A855F7" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(9, React.createElement(Field, { label: numLabel(9, hlLabel(appLanguage === "en" ? "Daily Trend Direction" : "جهت روند روزانه")) },
+                qOrd(10, React.createElement(Field, { label: numLabel(10, hlLabel(appLanguage === "en" ? "Daily Trend Direction" : "جهت روند روزانه")) },
                     RE(NmDirBoxGroup, { value: openForm.dailyTrendDirection, options: DAILY_DIRECTION_OPTIONS, onChange: v => setOpenForm({ ...openForm, dailyTrendDirection: v }) }))),
-                qOrd(10, React.createElement(Field, { label: numLabel(10, hlLabel(appLanguage === "en" ? "Daily Candle Direction" : "جهت شمع روزانه")) },
+                qOrd(11, React.createElement(Field, { label: numLabel(11, hlLabel(appLanguage === "en" ? "Daily Candle Direction" : "جهت شمع روزانه")) },
                     RE(NmDirBoxGroup, { value: openForm.dailyCandleDirection, options: DAILY_DIRECTION_OPTIONS, onChange: v => setOpenForm({ ...openForm, dailyCandleDirection: v }) }))),
-                qOrd(11, React.createElement(Field, { label: numLabel(11, hlLabel(appLanguage === "en" ? "Main Trend Direction" : "جهت روند اصلی")) },
+                qOrd(12, React.createElement(Field, { label: numLabel(12, hlLabel(appLanguage === "en" ? "Main Trend Direction" : "جهت روند اصلی")) },
                     React.createElement("div", { className: "flex gap-2" },
                         React.createElement("button", { onClick: () => setOpenForm(f => ({ ...f, mainTrendDirection: "bullish", tradeDirectionRel: relFromTrend("bullish", f.direction) })), className: "flex-1 py-2 rounded-lg text-sm", style: { border: "1px solid " + (openForm.mainTrendDirection === "bullish" ? "#34D399" : "var(--border-2)"), background: openForm.mainTrendDirection === "bullish" ? "#34D39922" : "var(--bg-card2)", color: openForm.mainTrendDirection === "bullish" ? "#34D399" : "var(--text-muted)" } }, "صعودی"),
                         React.createElement("button", { onClick: () => setOpenForm(f => ({ ...f, mainTrendDirection: "bearish", tradeDirectionRel: relFromTrend("bearish", f.direction) })), className: "flex-1 py-2 rounded-lg text-sm", style: { border: "1px solid " + (openForm.mainTrendDirection === "bearish" ? "#F87171" : "var(--border-2)"), background: openForm.mainTrendDirection === "bearish" ? "#F8717122" : "var(--bg-card2)", color: openForm.mainTrendDirection === "bearish" ? "#F87171" : "var(--text-muted)" } }, "نزولی")))),
-                qOrd(12, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(12, hlLabel(appLanguage === "en" ? "Main Timeframe Trading Systems (multi-select)" : "سیستم‌های معاملاتی بازه زمانی اصلی (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: systemsEditMode, onToggle: () => setSystemsEditMode(m => !m) })) },
+                qOrd(13, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(13, hlLabel(appLanguage === "en" ? "Main Timeframe Trading Systems (multi-select)" : "سیستم‌های معاملاتی بازه زمانی اصلی (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: systemsEditMode, onToggle: () => setSystemsEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, systems.map((s, i) => {
@@ -15516,9 +15550,9 @@ function App() {
                             React.createElement("input", { type: "text", value: newSystemText, onChange: e => setNewSystemText(e.target.value), onKeyDown: e => e.key === "Enter" && addSystemOptionInline(), placeholder: "سیستم جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addSystemOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(13, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(13, hlLabel(appLanguage === "en" ? "Main Timeframe Guide Levels (multi-select)" : "سطوح راهنمای بازه زمانی اصلی (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: mainGuideEditMode, onToggle: () => setMainGuideEditMode(m => !m) })) },
+                qOrd(14, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(14, hlLabel(appLanguage === "en" ? "Main Timeframe Guide Levels (multi-select)" : "سطوح راهنمای بازه زمانی اصلی (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: mainGuideEditMode, onToggle: () => setMainGuideEditMode(m => !m) })) },
                     React.createElement(NmGuideLevelsField, { kind: "main", value: openForm.mainGuideLevels, editMode: mainGuideEditMode, onChange: v => setOpenForm(f => ({ ...f, mainGuideLevels: v })) }))),
-                qOrd(14, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(14, hlLabel(appLanguage === "en" ? "Main Timeframe Divergence (multi-select)" : "واگرایی بازه زمانی اصلی (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: divergenceMainEditMode, onToggle: () => setDivergenceMainEditMode(m => !m) })) },
+                qOrd(15, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(15, hlLabel(appLanguage === "en" ? "Main Timeframe Divergence (multi-select)" : "واگرایی بازه زمانی اصلی (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: divergenceMainEditMode, onToggle: () => setDivergenceMainEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, divergenceMainOptions.map((opt, i) => divergenceMainEditMode ? (React.createElement("span", { key: i, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12px] mono", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)", fontFamily: "JetBrains Mono, monospace" } },
@@ -15538,13 +15572,13 @@ function App() {
                             React.createElement("input", { type: "text", value: newDivergenceMainText, onChange: e => setNewDivergenceMainText(e.target.value), onKeyDown: e => e.key === "Enter" && addDivergenceMainOptionInline(), placeholder: "واگرایی جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addDivergenceMainOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "#A855F7" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(15, React.createElement(Field, { label: numLabel(15, hlLabel(appLanguage === "en" ? "Entry Timeframe Trend Direction" : "جهت روند بازه زمانی ورود")) },
+                qOrd(16, React.createElement(Field, { label: numLabel(16, hlLabel(appLanguage === "en" ? "Entry Timeframe Trend Direction" : "جهت روند بازه زمانی ورود")) },
                     React.createElement("div", { className: "flex gap-2" },
                         React.createElement("button", { onClick: () => setOpenForm({ ...openForm, marketBias: "bullish" }), className: "flex-1 py-2 rounded-lg text-sm", style: { background: openForm.marketBias === "bullish" ? "#34D39922" : "var(--bg-card2)", color: openForm.marketBias === "bullish" ? "#34D399" : "var(--text-muted)" } }, "صعودی"),
                         React.createElement("button", { onClick: () => setOpenForm({ ...openForm, marketBias: "bearish" }), className: "flex-1 py-2 rounded-lg text-sm", style: { background: openForm.marketBias === "bearish" ? "#F8717122" : "var(--bg-card2)", color: openForm.marketBias === "bearish" ? "#F87171" : "var(--text-muted)" } }, "نزولی")))),
-                qOrd(16, React.createElement(Field, { label: numLabel(16, hlLabel(appLanguage === "en" ? "Entry Timeframe Market" : "بازار بازه زمانی ورود")) },
+                qOrd(17, React.createElement(Field, { label: numLabel(17, hlLabel(appLanguage === "en" ? "Entry Timeframe Market" : "بازار بازه زمانی ورود")) },
                     React.createElement("div", { className: "flex gap-2" }, [["trend", "رونددار"], ["range", "بدون روند"], ["volatile", "پرنوسان"]].map(([val, label]) => (React.createElement("button", { key: val, onClick: () => setOpenForm({ ...openForm, marketCondition: val }), className: "flex-1 py-2 rounded-lg text-[13px]", style: { background: openForm.marketCondition === val ? "color-mix(in srgb, var(--accent-gold) 13%, transparent)" : "var(--bg-card2)", color: openForm.marketCondition === val ? "var(--accent-gold)" : "var(--text-muted)" } }, label)))))),
-                qOrd(17, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(17, hlLabel(appLanguage === "en" ? "Entry Timeframe Wave Number" : "شماره موج بازه زمانی ورود")), JournalEditToggle({ editMode: waveEditMode, onToggle: () => setWaveEditMode(m => !m) })) },
+                qOrd(18, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(18, hlLabel(appLanguage === "en" ? "Entry Timeframe Wave Number" : "شماره موج بازه زمانی ورود")), JournalEditToggle({ editMode: waveEditMode, onToggle: () => setWaveEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, waveOptions.map((opt, i) => waveEditMode ? (React.createElement("span", { key: i, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)" } },
@@ -15561,7 +15595,7 @@ function App() {
                             React.createElement("input", { type: "text", value: newWaveText, onChange: e => setNewWaveText(e.target.value), onKeyDown: e => e.key === "Enter" && addWaveOptionInline(), placeholder: "موج جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addWaveOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(18, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(18, hlLabel(appLanguage === "en" ? "Entry Timeframe Trading Systems (multi-select)" : "سیستم‌های معاملاتی بازه زمانی ورود (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: entryTimeSystemsEditMode, onToggle: () => setEntryTimeSystemsEditMode(m => !m) })) },
+                qOrd(19, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(19, hlLabel(appLanguage === "en" ? "Entry Timeframe Trading Systems (multi-select)" : "سیستم‌های معاملاتی بازه زمانی ورود (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: entryTimeSystemsEditMode, onToggle: () => setEntryTimeSystemsEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, systems.map((s, i) => {
@@ -15584,9 +15618,9 @@ function App() {
                             React.createElement("input", { type: "text", value: newEntryTimeSystemText, onChange: e => setNewEntryTimeSystemText(e.target.value), onKeyDown: e => e.key === "Enter" && addEntryTimeSystemOptionInline(), placeholder: "سیستم جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addEntryTimeSystemOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(19, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(19, hlLabel(appLanguage === "en" ? "Entry Timeframe Guide Levels (multi-select)" : "سطوح راهنمای بازه زمانی ورود (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: entryGuideEditMode, onToggle: () => setEntryGuideEditMode(m => !m) })) },
+                qOrd(20, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(20, hlLabel(appLanguage === "en" ? "Entry Timeframe Guide Levels (multi-select)" : "سطوح راهنمای بازه زمانی ورود (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: entryGuideEditMode, onToggle: () => setEntryGuideEditMode(m => !m) })) },
                     React.createElement(NmGuideLevelsField, { kind: "entry", value: openForm.entryGuideLevels, editMode: entryGuideEditMode, onChange: v => setOpenForm(f => ({ ...f, entryGuideLevels: v })) }))),
-                qOrd(20, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(20, hlLabel(appLanguage === "en" ? "Entry Timeframe Divergence (multi-select)" : "واگرایی بازه زمانی ورود (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: divergenceEntryEditMode, onToggle: () => setDivergenceEntryEditMode(m => !m) })) },
+                qOrd(21, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(21, hlLabel(appLanguage === "en" ? "Entry Timeframe Divergence (multi-select)" : "واگرایی بازه زمانی ورود (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: divergenceEntryEditMode, onToggle: () => setDivergenceEntryEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, divergenceEntryOptions.map((opt, i) => divergenceEntryEditMode ? (React.createElement("span", { key: i, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12px] mono", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)", fontFamily: "JetBrains Mono, monospace" } },
@@ -15606,7 +15640,7 @@ function App() {
                             React.createElement("input", { type: "text", value: newDivergenceEntryText, onChange: e => setNewDivergenceEntryText(e.target.value), onKeyDown: e => e.key === "Enter" && addDivergenceEntryOptionInline(), placeholder: "واگرایی جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addDivergenceEntryOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "#A855F7" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(21, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(21, hlLabel(appLanguage === "en" ? "Entry Timeframe Reversal Candle Pattern (multi-select)" : "الگوی شمع برگشتی بازه زمانی ورود (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: reversalPatternEditMode, onToggle: () => setReversalPatternEditMode(m => !m) })) },
+                qOrd(22, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(22, hlLabel(appLanguage === "en" ? "Entry Timeframe Reversal Candle Pattern (multi-select)" : "الگوی شمع برگشتی بازه زمانی ورود (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: reversalPatternEditMode, onToggle: () => setReversalPatternEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, reversalPatternOptions.map((opt, i) => reversalPatternEditMode ? (React.createElement("span", { key: i, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)" } },
@@ -15626,7 +15660,7 @@ function App() {
                             React.createElement("input", { type: "text", value: newReversalPatternText, onChange: e => setNewReversalPatternText(e.target.value), onKeyDown: e => e.key === "Enter" && addReversalPatternOptionInline(), placeholder: "الگوی جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addReversalPatternOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "#A855F7" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(22, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(22, hlLabel(appLanguage === "en" ? "Entry Point (multi-select) (mind default stochastic saturation)" : "نقطه ورود (چند تا هم می‌تونی انتخاب کنی) (به اشباع استوکاستیک با تنظیم پیش‌فرض توجه شود.)")), JournalEditToggle({ editMode: trigEditMode, onToggle: () => setTrigEditMode(m => !m) })) },
+                qOrd(23, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(23, hlLabel(appLanguage === "en" ? "Entry Point (multi-select) (mind default stochastic saturation)" : "نقطه ورود (چند تا هم می‌تونی انتخاب کنی) (به اشباع استوکاستیک با تنظیم پیش‌فرض توجه شود.)")), JournalEditToggle({ editMode: trigEditMode, onToggle: () => setTrigEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, trigOptions.map((opt, i) => trigEditMode ? (React.createElement("span", { key: i, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12px] mono", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)", fontFamily: "JetBrains Mono, monospace" } },
@@ -15646,7 +15680,7 @@ function App() {
                             React.createElement("input", { type: "text", value: newTrigText, onChange: e => setNewTrigText(e.target.value), onKeyDown: e => e.key === "Enter" && addTrigOptionInline(), placeholder: "Trig جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addTrigOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "#60A5FA" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(23, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(23, hlLabel(appLanguage === "en" ? "Take Profit (TP) (multi-select)" : "حد سود (TP) (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: targetEditMode, onToggle: () => setTargetEditMode(m => !m) })) },
+                qOrd(24, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(24, hlLabel(appLanguage === "en" ? "Take Profit (TP) (multi-select)" : "حد سود (TP) (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: targetEditMode, onToggle: () => setTargetEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, targetOptions.map((opt, i) => targetEditMode ? (React.createElement("span", { key: i, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12px] mono", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)", fontFamily: "JetBrains Mono, monospace" } },
@@ -15666,7 +15700,7 @@ function App() {
                             React.createElement("input", { type: "text", value: newTargetText, onChange: e => setNewTargetText(e.target.value), onKeyDown: e => e.key === "Enter" && addTargetOptionInline(), placeholder: "Target جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addTargetOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "#34D399" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(24, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(24, hlLabel(appLanguage === "en" ? "Stop Loss (SL) (multi-select) (factor in spread or ATR*(1-1.5))" : "حد ضرر (SL) (چند تا هم می‌تونی انتخاب کنی) (میزان اختلاف خرید و فروش یا ATR*(1-1.5) لحاظ گردد.)")), JournalEditToggle({ editMode: stopEditMode, onToggle: () => setStopEditMode(m => !m) })) },
+                qOrd(25, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(25, hlLabel(appLanguage === "en" ? "Stop Loss (SL) (multi-select) (factor in spread or ATR*(1-1.5))" : "حد ضرر (SL) (چند تا هم می‌تونی انتخاب کنی) (میزان اختلاف خرید و فروش یا ATR*(1-1.5) لحاظ گردد.)")), JournalEditToggle({ editMode: stopEditMode, onToggle: () => setStopEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, stopOptions.map((opt, i) => stopEditMode ? (React.createElement("span", { key: i, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12px] mono", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)", fontFamily: "JetBrains Mono, monospace" } },
@@ -15686,7 +15720,7 @@ function App() {
                             React.createElement("input", { type: "text", value: newStopText, onChange: e => setNewStopText(e.target.value), onKeyDown: e => e.key === "Enter" && addStopOptionInline(), placeholder: "Stop جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addStopOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "#F87171" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(25, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(25, hlLabel("R-multiple")), JournalEditToggle({ editMode: rrEditMode, onToggle: () => setRrEditMode(m => !m) })) },
+                qOrd(26, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(26, hlLabel("R-multiple")), JournalEditToggle({ editMode: rrEditMode, onToggle: () => setRrEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, rrOptions.map(opt => (React.createElement("span", { key: opt, className: "flex items-center gap-1 px-3 py-2 rounded-lg text-[12px] mono", style: { background: openForm.rrReward === opt ? "color-mix(in srgb, var(--accent-gold) 13%, transparent)" : "var(--bg-card2)", color: openForm.rrReward === opt ? "var(--accent-gold)" : "var(--text-muted)", fontFamily: "JetBrains Mono, monospace" } },
@@ -15698,7 +15732,7 @@ function App() {
                             React.createElement("input", { type: "text", inputMode: "decimal", value: newRrText, onChange: e => setNewRrText(e.target.value), onKeyDown: e => e.key === "Enter" && addRrOptionInline(), placeholder: "مقدار جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addRrOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(26, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(26, hlLabel(appLanguage === "en" ? "Trade Risk ($)" : "ریسک معامله ($)")), JournalEditToggle({ editMode: riskEditMode, onToggle: () => setRiskEditMode(m => !m) })) },
+                qOrd(27, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(27, hlLabel(appLanguage === "en" ? "Trade Risk ($)" : "ریسک معامله ($)")), JournalEditToggle({ editMode: riskEditMode, onToggle: () => setRiskEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 mb-2" }, riskOptions.map((opt, i) => riskEditMode ? (React.createElement("span", { key: i, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[12px] mono", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)", fontFamily: "JetBrains Mono, monospace" } },
@@ -15713,7 +15747,7 @@ function App() {
                             React.createElement("input", { type: "text", inputMode: "decimal", value: openForm.riskDollar === undefined || openForm.riskDollar === null ? "" : openForm.riskDollar, onChange: e => { const v = e.target.value; setNewRiskText(v); setOpenForm(fm => ({ ...fm, riskDollar: v })); }, onKeyDown: e => e.key === "Enter" && addRiskOptionInline(), placeholder: "مقدار جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addRiskOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(26, openForm.riskDollar !== "" && !isNaN(parseFloat(openForm.riskDollar)) && derived.currentBalance > 0 && (React.createElement("p", { className: "text-[11px] mb-2", style: { color: "var(--text-muted)" } },
+                qOrd(27, openForm.riskDollar !== "" && !isNaN(parseFloat(openForm.riskDollar)) && derived.currentBalance > 0 && (React.createElement("p", { className: "text-[11px] mb-2", style: { color: "var(--text-muted)" } },
                     "= ",
                     React.createElement("b", { style: { color: "var(--accent-gold)" } },
                         (parseFloat(openForm.riskDollar) / derived.currentBalance * 100).toFixed(2),
@@ -15721,12 +15755,12 @@ function App() {
                     " از موجودی فعلی (",
                     derived.currentBalance.toFixed(2),
                     ")"))),
-                qGroup([27, 28], React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-2" },
-                    qCell(27, React.createElement(Field, { label: numLabel(27, hlLabel(appLanguage === "en" ? "Entry Price (optional)" : "قیمت ورود (اختیاری)")) },
+                qGroup([28, 29], React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-2" },
+                    qCell(28, React.createElement(Field, { label: numLabel(28, hlLabel(appLanguage === "en" ? "Entry Price (optional)" : "قیمت ورود (اختیاری)")) },
                         React.createElement("input", { type: "number", inputMode: "decimal", value: openForm.entry, onChange: e => setOpenForm({ ...openForm, entry: e.target.value }), className: "w-full bg-transparent outline-none text-sm mono", style: { color: "var(--text-primary)", fontFamily: "JetBrains Mono, monospace" } }))),
-                    qCell(28, React.createElement(Field, { label: numLabel(28, appLanguage === "en" ? `Volume (Lot) — suggested: ${derived.nextLot}` : `حجم — پیشنهادی: ${derived.nextLot}`) },
+                    qCell(29, React.createElement(Field, { label: numLabel(29, appLanguage === "en" ? `Volume (Lot) — suggested: ${derived.nextLot}` : `حجم — پیشنهادی: ${derived.nextLot}`) },
                         React.createElement("input", { type: "text", inputMode: "decimal", value: openForm.lot, onChange: e => setOpenForm({ ...openForm, lot: e.target.value }), className: "w-full bg-transparent outline-none text-sm mono", style: { color: "var(--text-primary)", fontFamily: "JetBrains Mono, monospace" } }))))),
-                qOrd(29, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(29, hlLabel(appLanguage === "en" ? "Psychology (multi-select)" : "روانشناسی (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: psychEditMode, onToggle: () => setPsychEditMode(m => !m) })) },
+                qOrd(30, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(30, hlLabel(appLanguage === "en" ? "Psychology (multi-select)" : "روانشناسی (چند تا هم می‌تونی انتخاب کنی)")), JournalEditToggle({ editMode: psychEditMode, onToggle: () => setPsychEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, psychOptions.map((opt, i) => {
@@ -15751,7 +15785,7 @@ function App() {
                             React.createElement("input", { type: "text", value: newPsychText, onChange: e => setNewPsychText(e.target.value), onKeyDown: e => e.key === "Enter" && addPsychOptionInline(), placeholder: "حالت روانی جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addPsychOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "#F87171" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(30, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(30, hlLabel(appLanguage === "en" ? "Subjective Success Probability (%)" : "احتمال موفقیت ذهنی (%)")), JournalEditToggle({ editMode: successProbEditMode, onToggle: () => setSuccessProbEditMode(m => !m) })) },
+                qOrd(31, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(31, hlLabel(appLanguage === "en" ? "Subjective Success Probability (%)" : "احتمال موفقیت ذهنی (%)")), JournalEditToggle({ editMode: successProbEditMode, onToggle: () => setSuccessProbEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
                         
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, successProbOptions.map(opt => (React.createElement("span", { key: opt, className: "flex items-center gap-1 px-3 py-2 rounded-lg text-[12px] mono", style: { background: openForm.successProb === opt ? "color-mix(in srgb, var(--accent-gold) 13%, transparent)" : "var(--bg-card2)", color: openForm.successProb === opt ? "var(--accent-gold)" : "var(--text-muted)", fontFamily: "JetBrains Mono, monospace" } },
@@ -15763,8 +15797,8 @@ function App() {
                             React.createElement("input", { type: "text", inputMode: "decimal", value: newSuccessProbText, onChange: e => setNewSuccessProbText(e.target.value), onKeyDown: e => e.key === "Enter" && addSuccessProbOptionInline(), placeholder: "مقدار جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addSuccessProbOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } },
                                 React.createElement(Plus, { size: 12 })))))),
-                qOrd(31, React.createElement("div", { className: "mb-2" },
-                    React.createElement("label", { className: "text-[11px] block mb-1", style: { color: "var(--text-muted)" } }, numLabel(31, hlLabel(appLanguage === "en" ? "Calculated Success Probability (%)" : "احتمال موفقیت محاسباتی (%)"))),
+                qOrd(32, React.createElement("div", { className: "mb-2" },
+                    React.createElement("label", { className: "text-[11px] block mb-1", style: { color: "var(--text-muted)" } }, numLabel(32, hlLabel(appLanguage === "en" ? "Calculated Success Probability (%)" : "احتمال موفقیت محاسباتی (%)"))),
                     React.createElement("div", { className: "rounded-lg px-3 py-3 flex items-center justify-between", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)", position: "relative" } },
                         React.createElement("button", { type: "button", onClick: () => setShowCalcProbWeights(true), style: { position: "absolute", top: -6, left: -6, background: "var(--bg-card2)", border: "1px solid var(--border-2)", borderRadius: 8, padding: 4 }, "aria-label": "سفارشی‌سازی وزن‌دهی" },
                             React.createElement(Edit3, { size: 11, color: "var(--text-muted)" })),
@@ -15779,9 +15813,9 @@ function App() {
                                     "٪"),
                                 React.createElement("span", { className: "text-[10px]", style: { color: "var(--text-muted)" } }, "بر اساس سودآورترین شرایط معامله‌ی ثبت‌شده")));
                         })()))),
-                qOrd(33, React.createElement("div", { className: "mb-2 mt-2" },
+                qOrd(34, React.createElement("div", { className: "mb-2 mt-2" },
                     React.createElement("div", { className: "rounded-xl p-3 mb-2", style: { background: "#FBBF2414", border: "1px solid #FBBF2455" } },
-                React.createElement("label", { className: "text-[12px] block mb-2 font-extrabold", style: { color: "#FBBF24" } }, numLabel(33, appLanguage === "en" ? "Buy/Sell" : "خرید/فروش")),
+                React.createElement("label", { className: "text-[12px] block mb-2 font-extrabold", style: { color: "#FBBF24" } }, numLabel(34, appLanguage === "en" ? "Buy/Sell" : "خرید/فروش")),
                     React.createElement("div", { className: "flex gap-2" },
                         React.createElement("button", { onClick: () => setOpenForm(f => ({ ...f, direction: "buy", tradeDirectionRel: relFromTrend(f.mainTrendDirection, "buy") })), className: "flex-1 py-2 rounded-lg text-sm flex items-center justify-center gap-1", style: { border: "1.5px solid #34D399", background: openForm.direction === "buy" ? "#34D39922" : "var(--bg-card2)", color: openForm.direction === "buy" ? "#34D399" : "var(--text-muted)" } },
                             React.createElement(TrendingUp, { size: 14 }),
@@ -15791,8 +15825,8 @@ function App() {
                             React.createElement(TrendingDown, { size: 14 }),
                             " ",
                             React.createElement("b", { className: "font-extrabold" }, "فروش")))))),
-                qOrd(32, tradePlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:tradePlans[0],answers:openForm.planAnswers||{},onChange:v=>setOpenForm(f=>({...f,planAnswers:v,setupReadinessPct:nmReadinessScore(tradePlans[0],v)})),onPlanChange:p=>persistTradePlans([p]),label:numLabel(32,"آمادگی الگو"),tickOnly:true})),
-                qOrd(34, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(34, hlLabel(appLanguage === "en" ? "Pending Order" : "سفارش شرطی")), JournalEditToggle({ editMode: condOrderEditMode, onToggle: () => setCondOrderEditMode(m => !m) })) },
+                qOrd(33, tradePlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:tradePlans[0],answers:openForm.planAnswers||{},onChange:v=>setOpenForm(f=>({...f,planAnswers:v,setupReadinessPct:nmReadinessScore(tradePlans[0],v)})),onPlanChange:p=>persistTradePlans([p]),label:numLabel(33,"آمادگی الگو"),tickOnly:true})),
+                qOrd(35, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(35, hlLabel(appLanguage === "en" ? "Pending Order" : "سفارش شرطی")), JournalEditToggle({ editMode: condOrderEditMode, onToggle: () => setCondOrderEditMode(m => !m) })) },
                     React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, direction: "rtl" } },
                         [["buy", "#34D399"], ["sell", "#F87171"]].map(([side, col]) => React.createElement("div", { key: side, style: { display: "flex", flexDirection: "column", gap: 8, minWidth: 0 } },
                             (condOrderOptions[side] || []).map(opt => React.createElement("div", { key: opt, style: { display: "flex", alignItems: "center", gap: 4, padding: "0 6px", borderRadius: 8, border: "1.5px solid " + col, background: openForm.conditionalOrder === opt ? col + "22" : "var(--bg-card2)" } },
@@ -15803,20 +15837,20 @@ function App() {
                                 React.createElement("input", { type: "text", value: newCondText[side] || "", onChange: e => setNewCondText(s => ({ ...s, [side]: e.target.value })), onKeyDown: e => e.key === "Enter" && addCondOrderOptionInline(side), placeholder: "سفارش جدید...", className: "flex-1 min-w-0 rounded-lg px-2 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                                 React.createElement("button", { type: "button", onClick: () => addCondOrderOptionInline(side), className: "flex items-center px-2.5 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: col } },
                                     React.createElement(Plus, { size: 12 }))))))))),
-                qOrd(35, React.createElement(Field, { label: numLabel(35, hlLabel(appLanguage === "en" ? "Trade Alignment with Main Trend" : "هم راستایی معامله با روند اصلی")) },
+                qOrd(36, React.createElement(Field, { label: numLabel(36, hlLabel(appLanguage === "en" ? "Trade Alignment with Main Trend" : "هم راستایی معامله با روند اصلی")) },
                     React.createElement("div", { className: "flex gap-2" },
                         React.createElement("button", { onClick: () => setOpenForm({ ...openForm, tradeDirectionRel: "with" }), className: "flex-1 py-2 rounded-lg text-sm", style: { background: openForm.tradeDirectionRel === "with" ? "#60A5FA22" : "var(--bg-card2)", color: openForm.tradeDirectionRel === "with" ? "#60A5FA" : "var(--text-muted)" } }, "هم جهت با روند اصلی"),
                         React.createElement("button", { onClick: () => setOpenForm({ ...openForm, tradeDirectionRel: "against" }), className: "flex-1 py-2 rounded-lg text-sm", style: { background: openForm.tradeDirectionRel === "against" ? "#FBBF2422" : "var(--bg-card2)", color: openForm.tradeDirectionRel === "against" ? "#FBBF24" : "var(--text-muted)" } }, "خلاف جهت روند اصلی")),
                     React.createElement("p", { className: "text-[10px] mt-1", style: { color: "var(--text-muted)" } }, "بر اساس «جهت روند اصلی» و «خرید/فروش» خودکار انتخاب می‌شه؛ اگه لازم بود دستی هم می‌تونی عوضش کنی."))),
-                qOrd(36, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(36, appLanguage === "en" ? "Trade Alignment with Entry Trend" : RE("span", null, "هم راستایی معامله با روند ", RE("span", { style: { color: "#FBBF24" } }, "ورود")))) },
+                qOrd(37, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(37, appLanguage === "en" ? "Trade Alignment with Entry Trend" : RE("span", null, "هم راستایی معامله با روند ", RE("span", { style: { color: "#FBBF24" } }, "ورود")))) },
                     React.createElement("div", { className: "flex gap-2" },
                         React.createElement("button", { onClick: () => setOpenForm({ ...openForm, tradeEntryTrendRel: "with" }), className: "flex-1 py-2 rounded-lg text-sm", style: { background: openForm.tradeEntryTrendRel === "with" ? "#60A5FA22" : "var(--bg-card2)", color: openForm.tradeEntryTrendRel === "with" ? "#60A5FA" : "var(--text-muted)" } }, "هم جهت با روند ورود"),
                         React.createElement("button", { onClick: () => setOpenForm({ ...openForm, tradeEntryTrendRel: "against" }), className: "flex-1 py-2 rounded-lg text-sm", style: { background: openForm.tradeEntryTrendRel === "against" ? "#FBBF2422" : "var(--bg-card2)", color: openForm.tradeEntryTrendRel === "against" ? "#FBBF24" : "var(--text-muted)" } }, "خلاف جهت روند ورود")),
                     React.createElement("p", { className: "text-[10px] mt-1", style: { color: "var(--text-muted)" } }, "انتخاب خودکار بر اساس «شماره موج بازه زمانی ومانی ورود»: موج اول، سوم یا پنجم = هم جهت؛ سایر حالت‌ها = خلاف جهت."))),
-                qOrd(37, React.createElement(Field, { label: numLabel(37, hlLabel(appLanguage === "en" ? "Pre-Trade Chart Image" : "تصویر نمودار قبل از معامله")) },
+                qOrd(38, React.createElement(Field, { label: numLabel(38, hlLabel(appLanguage === "en" ? "Pre-Trade Chart Image" : "تصویر نمودار قبل از معامله")) },
                     React.createElement(ChartImageField, { label: "نمودار بازه زمانی اصلی", value: openForm.chartImageMain || "", onChange: v => setOpenForm({ ...openForm, chartImageMain: v }) }),
                     React.createElement(ChartImageField, { label: "نمودار بازه زمانی ورود - شروع", value: openForm.chartImageEntryStart || "", onChange: v => setOpenForm({ ...openForm, chartImageEntryStart: v }), vision: { getCtx: () => ({ pair: openForm.pair, lot: openForm.lot, direction: openForm.direction, pipSize: pipSize, pipValue: pipValuePerLot }), onApply: applyChartVision } }))),
-                qOrd(38, React.createElement(Field, { label: numLabel(38, hlLabel(appLanguage === "en" ? "Pre-Trade Voice Chart Review" : "ارزیابی صوتی نمودار قبل از معامله")) },
+                qOrd(39, React.createElement(Field, { label: numLabel(39, hlLabel(appLanguage === "en" ? "Pre-Trade Voice Chart Review" : "ارزیابی صوتی نمودار قبل از معامله")) },
                     React.createElement(VoiceNoteField, { label: "ضبط روایت صوتی از وضعیت نمودار", value: openForm.voiceNoteBefore || "", onChange: v => setOpenForm({ ...openForm, voiceNoteBefore: v }), onError: showToast }))),
                 qOrd(40, RE(NmCustomFieldsFormSection, { values: openForm.customFields, onChange: v => setOpenForm({ ...openForm, customFields: v }) })),
                 entrySaveBtn(40),
@@ -15897,7 +15931,7 @@ function App() {
                             React.createElement("input", { type: "text", value: newTradeManagementText, onChange: e => setNewTradeManagementText(e.target.value), onKeyDown: e => e.key === "Enter" && addTradeManagementOptionInline(), placeholder: (appLanguage === "en" ? "New item..." : "حالت جدید..."), className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addTradeManagementOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } },
                                 React.createElement(Plus, { size: 12 }))))),
-                React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5 font-semibold" }, numLabel(7, hlLabel(appLanguage === "en" ? "Discipline / Mistakes" : "انضباط/اشتباهات")), RE("button", { type: "button", onClick: () => setDisciplineEditMode(m => !m), className: "px-1.5 py-0.5 rounded", style: { background: "var(--bg-card2)", color: "var(--accent-gold)", border: "1px solid var(--border-2)", marginInlineStart: "auto" } }, disciplineEditMode ? "انصراف" : "ویرایش")) },
+                React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5 font-semibold" }, numLabel(8, hlLabel(appLanguage === "en" ? "Discipline / Mistakes" : "انضباط/اشتباهات")), RE("button", { type: "button", onClick: () => setDisciplineEditMode(m => !m), className: "px-1.5 py-0.5 rounded", style: { background: "var(--bg-card2)", color: "var(--accent-gold)", border: "1px solid var(--border-2)", marginInlineStart: "auto" } }, disciplineEditMode ? "انصراف" : "ویرایش")) },
                     React.createElement(React.Fragment, null,
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, disciplineOptions.map(([key,label], i) => disciplineEditMode ? React.createElement("span", { key, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px]", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)" } },
                             React.createElement("button", { type: "button", onClick: () => moveDisciplineOption(i, -1), disabled: i === 0, style: { opacity: i === 0 ? .3 : 1, color: "var(--text-muted)" } }, "▲"),
@@ -15910,11 +15944,11 @@ function App() {
                         disciplineEditMode && React.createElement("div", { className: "flex gap-1.5 mt-1.5" },
                             React.createElement("input", { type: "text", value: newDisciplineText, onChange: e => setNewDisciplineText(e.target.value), onKeyDown: e => e.key === "Enter" && addDisciplineOptionInline(), placeholder: appLanguage === "en" ? "New item..." : "حالت جدید...", className: "flex-1 rounded-lg px-2.5 py-1.5 text-[12px] bg-transparent outline-none", style: { color: "var(--text-primary)", border: "1px solid var(--border-2)" } }),
                             React.createElement("button", { type: "button", onClick: addDisciplineOptionInline, className: "flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px]", style: { background: "var(--bg-card2)", color: "var(--accent-gold)" } }, RE(Plus, { size: 12 }))))),
-                React.createElement(Field, { label: numLabel(8, appLanguage === "en" ? "Note" : "یادداشت") },
+                React.createElement(Field, { label: numLabel(9, appLanguage === "en" ? "Note" : "یادداشت") },
                     React.createElement("textarea", { rows: 2, value: closeForm.note, onChange: e => onCloseFieldChange("note", e.target.value), className: "w-full bg-transparent outline-none text-sm resize-none", style: { color: "var(--text-primary)" } })),
-                React.createElement(Field, { label: numLabel(9, hlLabel(appLanguage === "en" ? "Post-Trade Chart Image" : "تصویر نمودار بعد از معامله")) },
+                React.createElement(Field, { label: numLabel(10, hlLabel(appLanguage === "en" ? "Post-Trade Chart Image" : "تصویر نمودار بعد از معامله")) },
                     React.createElement(ChartImageField, { label: (appLanguage === "en" ? "Entry Timeframe Chart - End" : "نمودار بازه زمانی ورود - پایان"), value: closeForm.chartImageAfter || "", onChange: v => onCloseFieldChange("chartImageAfter", v) })),
-                React.createElement(Field, { label: numLabel(10, hlLabel(appLanguage === "en" ? "Post-Trade Voice Chart Review" : "ارزیابی صوتی نمودار بعد از معامله")) },
+                React.createElement(Field, { label: numLabel(11, hlLabel(appLanguage === "en" ? "Post-Trade Voice Chart Review" : "ارزیابی صوتی نمودار بعد از معامله")) },
                     React.createElement(VoiceNoteField, { label: (appLanguage === "en" ? "Record voice review of chart after the trade" : "ضبط روایت صوتی از وضعیت نمودار بعد از معامله"), value: closeForm.voiceNoteAfter || "", onChange: v => onCloseFieldChange("voiceNoteAfter", v), onError: showToast })),
                 React.createElement("button", { onClick: finalizeClose, className: "w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium mt-2 mb-2 nm-unified-export-btn nm-final-save-btn", style: { background: "#FEF3C7", color: "#92400E", border: "1px solid #FDE68A" } },
                     React.createElement(Check, { size: 16 }),
@@ -15935,8 +15969,8 @@ function App() {
                 React.createElement(Field, { label: "جفت‌ارز" },
                     React.createElement("select", { value: editForm.pair, onChange: e => onEditFieldChange("pair", e.target.value), className: "w-full bg-transparent outline-none text-sm", style: { color: "var(--text-primary)" } }, pairs.map(p => (React.createElement("option", { key: p, value: p, style: { background: "var(--bg-card2)" } }, p))))),
                 dayPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:dayPlans[0],answers:editForm.dayPlanAnswers||{},onChange:v=>onEditFieldChange("dayPlanAnswers",v),onPlanChange:p=>persistDayPlans([p]),label:numLabel(6,"آمادگی برنامه روزانه"),tickOnly:true}),
-                React.createElement(NmJournalMentalReadinessField, { date: editForm.date, label: numLabel(39, "آمادگی روانی") }),
-                chartPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:chartPlans[0],answers:editForm.chartAnswers||{},onChange:v=>onEditFieldChange("chartAnswers",v),onPlanChange:p=>persistChartPlans([p]),label:numLabel(7,"ارزیابی نمودار"),tickOnly:true}),
+                React.createElement(NmJournalMentalReadinessField, { answers: editForm.mentalAnswers || {}, onChange: v => onEditFieldChange("mentalAnswers", v), label: numLabel(7, "آمادگی روانی") }),
+                chartPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:chartPlans[0],answers:editForm.chartAnswers||{},onChange:v=>onEditFieldChange("chartAnswers",v),onPlanChange:p=>persistChartPlans([p]),label:numLabel(8,"ارزیابی نمودار"),tickOnly:true}),
                 React.createElement(Field, { label: "سیستم‌های معاملاتی بازه زمانی اصلی (چند تا هم می‌تونی انتخاب کنی)" },
                     React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, systems.map(s => {
                         const active = (editForm.systems || []).includes(s);
@@ -16032,7 +16066,7 @@ function App() {
                             active ? "✓ " : "",
                             opt));
                     }))),
-                tradePlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:tradePlans[0],answers:editForm.planAnswers||{},onChange:v=>onEditFieldChange("planAnswers",v),onPlanChange:p=>persistTradePlans([p]),label:numLabel(32,"آمادگی الگو"),tickOnly:true}),
+                tradePlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:tradePlans[0],answers:editForm.planAnswers||{},onChange:v=>onEditFieldChange("planAnswers",v),onPlanChange:p=>persistTradePlans([p]),label:numLabel(33,"آمادگی الگو"),tickOnly:true}),
                 React.createElement("div", { className: "mb-2 mt-3 pt-3", style: { borderTop: "1px solid var(--border-1)" } },
                     React.createElement("h4", { className: "text-[12px] font-semibold mb-2", style: { color: "var(--accent-gold)" } }, "نتیجه‌ی معامله")),
                 React.createElement("div", { className: "mb-2" },
@@ -16057,7 +16091,7 @@ function App() {
                                 onEditFieldChange("tradeManagement", next);
                             }, className: "px-3 py-2 rounded-lg text-[12px]", style: { background: active ? "color-mix(in srgb, var(--accent-gold) 13%, transparent)" : "var(--bg-card2)", color: active ? "var(--accent-gold)" : "var(--text-muted)" } }, opt));
                     }))),
-React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5 font-semibold" }, numLabel(7, hlLabel(appLanguage === "en" ? "Discipline / Mistakes" : "انضباط/اشتباهات")), RE("button", { type: "button", onClick: () => setEditDisciplineEditMode(m => !m), className: "px-1.5 py-0.5 rounded", style: { background: "var(--bg-card2)", color: "var(--accent-gold)", border: "1px solid var(--border-2)", marginInlineStart: "auto" } }, editDisciplineEditMode ? "انصراف" : "ویرایش")) },
+React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5 font-semibold" }, numLabel(8, hlLabel(appLanguage === "en" ? "Discipline / Mistakes" : "انضباط/اشتباهات")), RE("button", { type: "button", onClick: () => setEditDisciplineEditMode(m => !m), className: "px-1.5 py-0.5 rounded", style: { background: "var(--bg-card2)", color: "var(--accent-gold)", border: "1px solid var(--border-2)", marginInlineStart: "auto" } }, editDisciplineEditMode ? "انصراف" : "ویرایش")) },
                     React.createElement(React.Fragment, null,
                         React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, disciplineOptions.map(([key,label], i) => editDisciplineEditMode ? React.createElement("span", { key, className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px]", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)" } },
                             React.createElement("button", { type: "button", onClick: () => moveDisciplineOption(i, -1), disabled: i === 0, style: { opacity: i === 0 ? .3 : 1, color: "var(--text-muted)" } }, "▲"),
