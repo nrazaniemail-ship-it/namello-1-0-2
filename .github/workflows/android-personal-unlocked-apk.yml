@@ -202,7 +202,7 @@ jobs:
         run: |
           set -euo pipefail
           API="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts"
-          ids="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API?per_page=100" | jq -r '.artifacts[] | select((.name | startswith("Namello-") and endswith("-Personal-Unlocked-APK")) or .name == "Namello-personal-unlocked-build-reports") | .id')"
+          ids="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API?per_page=100" | jq -r '.artifacts[] | select(.name | startswith("Namello-")) | .id')"
           if [ -n "$ids" ]; then
             while IFS= read -r id; do
               [ -n "$id" ] || continue
@@ -221,14 +221,4 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-      - name: Upload build reports on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Namello-personal-unlocked-build-reports
-          path: |
-            android/app/build/reports
-            android/app/src/main/AndroidManifest.xml
-            android/app/src/main/java
-          if-no-files-found: ignore
-          retention-days: 3
+
