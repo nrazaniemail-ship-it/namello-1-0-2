@@ -5452,7 +5452,7 @@ function NmBackupCard({ showToast }) {
     const saveMeta = async (patch) => { const m = { ...(await nmBkLoadMeta()), ...patch }; await nmBkSaveMeta(m); };
     const saveBackupEmail = async () => {
         const email = String(backupEmail || "").trim();
-        if (backupEmailEnabled && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { showToast("لطفاً یک آدرس ایمیل معتبر وارد کن."); return; }
+        if (backupEmailEnabled && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast("لطفاً یک آدرس ایمیل معتبر وارد کن."); return; }
         await saveMeta({ backupEmail: email, emailBackupEnabled: backupEmailEnabled });
         showToast("تنظیمات ارسال ایمیل پشتیبان ذخیره شد.");
     };
