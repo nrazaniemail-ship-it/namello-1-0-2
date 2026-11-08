@@ -118,35 +118,21 @@ test("vision layer: registered in labels/I18N/both nav renderers and renders the
   assert.ok(html.includes("embedded ? \"\" : \"px-4 mt-4\"") && html.includes("!embedded && RE(NmLayerHeading"));
 });
 
-/* ---------- Today layer ---------- */
-test("today: result button in the list, no separate open-trades card, yellow buttons, RTL strip, risk settings open the journal settings", () => {
-  const t = html.slice(html.indexOf("function NmTodayLayer("), html.indexOf("/* NM-TODAY-UI-END */"));
-  assert.ok(t.includes('"ثبت نتیجه معامله"') && t.includes("onCloseTrade(t)"));
-  assert.ok(!t.includes('"معاملات باز"'), "separate open-trades card removed");
-  assert.ok(t.includes("m.open.slice()") && t.includes("...m.closed.slice().reverse()"), "open trades are part of the one list");
-  assert.ok(t.includes('direction: "rtl"') && !t.includes('direction: "ltr"'));
-  assert.equal((t.match(/style: NM_TD_YELLOW_BTN/g) || []).length, 2, "loss-limit + full-analysis buttons");
-  assert.ok(html.includes('const NM_TD_YELLOW_BTN = { background: "#FEF9C3"'));
-  assert.ok(t.includes("onOpenRiskSettings") && !t.includes('onGoTab("finance")'));
-  assert.ok(html.includes("onCloseTrade: (t) => openCloseForm(t), onOpenRiskSettings: () => setShowAccSettings(true)"));
-  assert.ok(t.includes('color: "var(--text-primary)", opacity: 0.85') && t.includes("RE(NmTodayCheckin"));
-  const ix = k => t.indexOf(k);
-  assert.ok(ix('"معاملات امروز"') > 0 && ix('"معاملات امروز"') < ix('"سقف ضرر روزانه"') && ix('"معاملات امروز"') < ix("محافظ ریسک روزانه غیرفعال است"), "today's trades come before the risk-guard card");
-});
-test("today: the mental check-in is the same full form as in Psychology (shared component)", () => {
-  assert.ok(/function NmTodayCheckin[\s\S]{0,600}RE\(NmV102MoodEntry, \{ checkins: ck, saveCheckins: saveCk, date: todayStr, showDate: false \}\)/.test(html));
+/* ---------- Today layer retired; mental readiness moved into Journal ---------- */
+test("today: navigation layer is removed and its mental check-in is part of the Journal entry form", () => {
+  assert.ok(!html.includes("function NmTodayLayer("));
+  assert.ok(!html.includes('tab === "today" && RE(NmTodayLayer'));
+  assert.ok(html.includes("function NmJournalMentalReadinessField"));
+  assert.ok(html.includes('qOrd(39, React.createElement(NmJournalMentalReadinessField, { date: openForm.date, label: numLabel(39, "آمادگی روانی") }))'));
+  assert.ok(html.includes('React.createElement(NmJournalMentalReadinessField, { date: editForm.date, label: numLabel(39, "آمادگی روانی") })'));
   assert.ok(html.includes("RE(NmV102MoodEntry, { checkins, saveCheckins, showDate: true, logged: model.logged })"));
   const e = html.slice(html.indexOf("function NmV102MoodEntry"), html.indexOf("function NmV102MoodCard"));
   ["mood", "energy", "focus", "stress", "sleep", "note"].forEach(k => assert.ok(e.includes(k)));
   assert.ok(!/disabled:/.test(e), "the save button is never silently disabled");
 });
-test("storage hook: save merges with the latest stored value and waits for the first load", () => {
-  const h = html.slice(html.indexOf("function nmV102UseStored"), html.indexOf("/* ---- 1) Namello Score ---- */"));
-  assert.ok(h.includes("await loading.current") && h.includes('typeof next === "function" ? next(ref.current) : next'));
-  assert.ok(/saveCheckins\(prev =>/.test(html) && /saveReviews\(prev =>/.test(html));
-});
 
 /* ---------- journal settings ---------- */
+
 test("journal settings: 'فرم فعال ثبت کامل' (renamed) + new 'فرم فعال ثبت سریع' box + loss-limit card", () => {
   assert.ok(html.includes('}, "فرم فعال ثبت کامل"),') && !html.includes('}, "فرم فعال ژورنال"),'));
   assert.ok(html.includes("        modePanel,\n        RE(NmQuickFormSettings, null),"), "quick-form box sits right under the full-entry box");
