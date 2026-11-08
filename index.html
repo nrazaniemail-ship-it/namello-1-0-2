@@ -1085,7 +1085,14 @@ function nmEnglishTranslateText(input) {
   nmEnCache.set(orig, s);
   return s;
 }
-Object.assign(EN_UI_FULL, { "آمادگی روانی": "Mental Readiness" });
+Object.assign(EN_UI_FULL, {
+  "آمادگی روانی": "Mental Readiness",
+  "از نظر ذهنی آرام و بدون عجله هستم": "I am mentally calm and not rushing",
+  "تمرکز کافی برای اجرای برنامه دارم": "I have enough focus to follow my plan",
+  "به ستاپ و تصمیم معاملاتی اعتماد دارم": "I trust the setup and my trading decision",
+  "آماده‌ام ریسک از پیش تعیین‌شده را بپذیرم": "I am ready to accept the predefined risk",
+  "بدون ترس از جا ماندن یا جبران زیان وارد می‌شوم": "I enter without fear of missing out or recovering losses"
+});
 /* در حالت English، پیام‌های alert/confirm/prompt هم ترجمه می‌شوند */
 (function nmPatchDialogs() {
   try {
