@@ -9806,7 +9806,25 @@ async function nmStorageGet(key) { try { const r = await window.storage.get(key)
 async function nmStorageSet(key, value) { try { await window.storage.set(key, JSON.stringify(value)); } catch (e) {} }
 async function nmLicenseLoad() {
   const now = Date.now();
-  let subscriptionActive = false, trialActive = false, activeProductId = null, reason = null;
+  let trialStartedAt = Number((await nmStorageGet(NM_TRIAL_KEY)) || 0);
+  if (!Number.isFinite(trialStartedAt) || trialStartedAt <= 0) {
+    trialStartedAt = now;
+    await nmStorageSet(NM_TRIAL_KEY, trialStartedAt);
+  }
+  let trialServerBound = false;
+  try {
+    const backendSession = typeof nmBackendSession === "function" ? nmBackendSession() : null;
+    if (backendSession && backendSession.token && typeof nmBackendRequest === "function") {
+      const serverTrial = await nmBackendRequest("/v1/pro/trial", { method: "POST", body: "{}" });
+      const serverStartedAt = Date.parse(serverTrial && serverTrial.startedAt || "");
+      if (Number.isFinite(serverStartedAt) && serverStartedAt > 0) {
+        trialStartedAt = Math.min(trialStartedAt, serverStartedAt);
+        await nmStorageSet(NM_TRIAL_KEY, trialStartedAt);
+        trialServerBound = true;
+      }
+    }
+  } catch (e) { /* Offline or unauthenticated: retain device-local trial timestamp. */ }
+  let subscriptionActive = false, bazaarTrialActive = false, activeProductId = null, reason = null;
   const billing = nmBazaarBilling();
   if (billing && typeof billing.connect === "function") {
     try {
@@ -9814,21 +9832,22 @@ async function nmLicenseLoad() {
       const result = await billing.getSubscribedProducts();
       const list = result && (result.subscriptions || result.purchases || result.products) || [];
       const paidPurchase = list.find(x => x && NM_PRO_PAID_PRODUCT_IDS.includes(x.productId || x.sku));
-      const trialPurchase = list.find(x => x && (x.productId || x.sku) === "trial_subscription");
+      const trialPurchase = list.find(x => x && (x.productId || x.sku) === NM_TRIAL_PRODUCT_ID);
       const activePurchase = paidPurchase || trialPurchase;
       activeProductId = activePurchase ? (activePurchase.productId || activePurchase.sku) : null;
-      trialActive = activeProductId === "trial_subscription";
-      subscriptionActive = !!activePurchase && !trialActive;
+      bazaarTrialActive = !!trialPurchase && !paidPurchase;
+      subscriptionActive = !!paidPurchase;
       if (activePurchase) await nmStorageSet(NM_LICENSE_KEY, { productId: activeProductId, checkedAt: now });
     } catch (e) { reason = String(e && e.message || e || "billing-unavailable"); }
   }
-  const state = { loaded: true, valid: subscriptionActive || trialActive, subscriptionActive, activeProductId, trialActive, trialStartedAt: null, trialEndsAt: null, trialServerBound: false, reason };
+  const trialActive = bazaarTrialActive || (now >= trialStartedAt && now - trialStartedAt < NM_PRO_TRIAL_MS);
+  const state = { loaded: true, valid: subscriptionActive || trialActive, subscriptionActive, activeProductId, trialActive, trialStartedAt, trialEndsAt: trialStartedAt + NM_PRO_TRIAL_MS, trialServerBound, reason };
   nmLicenseStore.set(state);
   return state;
-}
 async function nmLicenseActivate() { return nmProPurchase(); }
 async function nmProPurchase(productId) {
-  const selected = nmProProduct(productId);
+  const selected = NM_PRO_PRODUCTS.find(p => p.productId === productId);
+  if (!selected) return { ok: false, reason: "invalid-product" };
   const billing = nmBazaarBilling();
   if (!billing || typeof billing.subscribeProduct !== "function") return { ok: false, reason: "bazaar-only" };
   try {
@@ -9841,7 +9860,7 @@ async function nmProPurchase(productId) {
 async function nmProRestore() { return nmLicenseLoad(); }
 async function nmLicenseClear() { return nmProRestore(); }
 function useNmLicense() { return React.useSyncExternalStore(nmLicenseStore.subscribe, nmLicenseStore.get); }
-const NM_LICENSE_ERRORS = { "bazaar-only": "خرید اشتراک فقط در نسخه اندرویدی نصب‌شده از کافه‌بازار امکان‌پذیر است.", "purchase-failed": "خرید اشتراک انجام نشد. اتصال به کافه‌بازار را بررسی کنید.", "PURCHASE_CANCELLED": "پرداخت لغو شد." };
+const NM_LICENSE_ERRORS = { "invalid-product": "شناسه محصول اشتراک معتبر نیست.", "bazaar-only": "خرید اشتراک فقط در نسخه اندرویدی نصب‌شده از کافه‌بازار امکان‌پذیر است.", "purchase-failed": "خرید اشتراک انجام نشد. اتصال به کافه‌بازار را بررسی کنید.", "PURCHASE_CANCELLED": "پرداخت لغو شد." };
 function NmLockedCard({ feature }) {
   const f = NM_FEATURES[feature] || { label: feature };
   return RE("div", { className: "rounded-xl p-4 text-center", style: { ...NM_V102_CARD, border: "1px dashed var(--border-2)" } },

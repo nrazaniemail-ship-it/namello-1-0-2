@@ -27,13 +27,14 @@ test("Bazaar billing bridge verifies subscriptions and supports every selected S
   assert.doesNotMatch(configScript, /keytool -genkeypair/);
 });
 
-test("Only an active Bazaar trial SKU or paid subscription grants Pro; no silent local trial", () => {
+test("Bazaar trial SKU and account-bound Namello trial both grant Pro for at most seven days", () => {
   assert.match(html, /function nmProHasAccess\(lic\)/);
   assert.match(html, /subscriptionActive \|\| s\.trialActive/);
-  assert.match(html, /trialActive = activeProductId === "trial_subscription"/);
-  assert.match(html, /subscriptionActive = !!activePurchase && !trialActive/);
-  assert.doesNotMatch(html, /nmBackendRequest\("\/v1\/pro\/trial"/);
-  assert.doesNotMatch(html, /trialStartedAt = now/);
+  assert.match(html, /trialActive = bazaarTrialActive \|\| \(now >= trialStartedAt && now - trialStartedAt < NM_PRO_TRIAL_MS\)/);
+  assert.match(html, /nmBackendRequest\("\/v1\/pro\/trial"/);
+  assert.match(html, /trialServerBound/);
+  assert.match(html, /trialStartedAt = Math\.min\(trialStartedAt, serverStartedAt\)/);
+  assert.match(html, /NM_PRO_TRIAL_MS = 7 \* 24 \* 60 \* 60 \* 1000/);
 });
 
 test("Pro layers route to paywall without rendering their contents while access is unavailable", () => {
