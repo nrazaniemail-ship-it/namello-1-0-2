@@ -9845,6 +9845,7 @@ async function nmLicenseLoad() {
   const state = { loaded: true, valid: subscriptionActive || trialActive, subscriptionActive, activeProductId, trialActive, trialStartedAt, trialEndsAt: trialStartedAt + NM_PRO_TRIAL_MS, trialServerBound, reason };
   nmLicenseStore.set(state);
   return state;
+}
 async function nmLicenseActivate() { return nmProPurchase(); }
 async function nmProPurchase(productId) {
   const selected = NM_PRO_PRODUCTS.find(p => p.productId === productId);
