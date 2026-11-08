@@ -22,9 +22,14 @@ function extractFn(src, name) {
     if (ch === "(") parens++;
     else if (ch === ")" && --parens === 0) { p++; break; }
   }
-  let j = p;
-  while (j < src.length && /\\s/.test(src[j])) j++;
-  assert.equal(src[j], "{", "function body not found: " + name);
+  let j = p, seekingBody = true;
+  while (j < src.length && seekingBody) {
+    if (/\\s/.test(src[j])) { j++; continue; }
+    if (src.startsWith("//", j)) { const nl = src.indexOf("\\n", j + 2); j = nl < 0 ? src.length : nl + 1; continue; }
+    if (src.startsWith("/*", j)) { const close = src.indexOf("*/", j + 2); j = close < 0 ? src.length : close + 2; continue; }
+    seekingBody = false;
+  }
+  assert.equal(src[j], "{", "function body not found: " + name + " near " + src.slice(j, j + 80));
   let depth = 0, lineComment = false, blockComment = false;
   quote = ""; escaped = false;
   for (let k = j; k < src.length; k++) {
