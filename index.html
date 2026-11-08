@@ -3831,6 +3831,14 @@ const NM_ICON_THEMES = [
 /* Screen theme has three modes: dark, light and "system" (follows the Android/OS dark-mode setting). data-theme always holds the RESOLVED dark|light value. */
 const NM_THEME_MODES = ["dark", "light"];
 function nmNormalizeThemeMode(v) { return NM_THEME_MODES.includes(v) ? v : null; }
+function nmResolveTheme(mode) {
+    const normalized = nmNormalizeThemeMode(mode);
+    if (normalized) return normalized;
+    try {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    catch (e) { return "dark"; }
+}
 function nmApplyAppTheme(themeKey, mode) {
     const root = document.documentElement;
     if (!themeKey || themeKey === "classic") root.removeAttribute("data-app-theme");
