@@ -236,31 +236,38 @@ jobs:
           import vm from 'node:vm';
 
           const html = fs.readFileSync('index.html', 'utf8');
-          const tags = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
-          let match;
+          const lower = html.toLowerCase();
+          let cursor = 0;
           let checked = 0;
 
-          while ((match = tags.exec(html)) !== null) {
-            const attrs = match[1] || '';
-            const code = match[2] || '';
-            if (/\\bsrc\\s*=/i.test(attrs)) continue;
-            const type = (attrs.match(/\\btype\\s*=\\s*["']?([^\\s"' >]+)/i) || [])[1] || 'text/javascript';
-            if (!/^(text|application)\\/(javascript|ecmascript)$|^module$/i.test(type)) continue;
+          while (true) {
+            const open = lower.indexOf('<script', cursor);
+            if (open < 0) break;
+            const tagEnd = lower.indexOf('>', open);
+            if (tagEnd < 0) break;
+            const attrs = html.slice(open + 7, tagEnd);
+            const close = lower.indexOf('</script', tagEnd + 1);
+            if (close < 0) break;
+            const code = html.slice(tagEnd + 1, close);
+            cursor = close + 8;
+
+            if (attrs.toLowerCase().includes('src=')) continue;
+            const typeMatch = attrs.match(/\btype\s*=\s*["']?([^\s"' >]+)/i);
+            const type = typeMatch ? typeMatch[1] : 'text/javascript';
+            if (!(/^(text|application)\/(javascript|ecmascript)$/i.test(type) || type.toLowerCase() === 'module')) continue;
             if (!code.trim()) continue;
 
             try {
-              new vm.Script(code, { filename: `index.html:inline-script-${checked + 1}` });
+              new vm.Script(code, { filename: 'index.html:inline-script-' + (checked + 1) });
             } catch (error) {
-              const before = html.slice(0, match.index);
-              const lineOffset = (before.match(/\\n/g) || []).length;
-              error.message = `Inline script ${checked + 1}, HTML line offset ${lineOffset}: ${error.message}`;
-              throw error;
+              const lineOffset = html.slice(0, open).split('\n').length;
+              throw new Error('Inline script ' + (checked + 1) + ', HTML line ' + lineOffset + ': ' + error.message);
             }
             checked++;
           }
 
           if (checked === 0) throw new Error('No inline JavaScript blocks found in index.html');
-          console.log(`Validated ${checked} inline JavaScript blocks in index.html.`);
+          console.log('Validated ' + checked + ' inline JavaScript blocks in index.html.');
           NODE
 
       # 11. بررسی TypeScript
