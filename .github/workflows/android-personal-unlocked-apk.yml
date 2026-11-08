@@ -121,7 +121,7 @@ jobs:
           from pathlib import Path
           wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
           content = wrapper.read_text()
-          old = "distributionUrl=https\\://downloads.gradle.org/distributions/gradle-8.11.1-bin.zip"
+          old = "distributionUrl=https\\://services.gradle.org/distributions/gradle-8.11.1-bin.zip"
           new = "distributionUrl=https\\://mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-bin.zip\\ndistributionSha256Sum=f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6"
           if old not in content:
               raise SystemExit("Expected Gradle 8.11.1 wrapper URL not found; refusing to patch.")
