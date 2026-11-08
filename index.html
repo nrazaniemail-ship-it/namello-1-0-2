@@ -9756,11 +9756,11 @@ async function nmExtraExportSections(trades, ctx) {
 const NM_LICENSE_KEY = "namello_bazaar_subscription_v1";
 const NM_PRO_PRODUCT_ID = "namello_pro_monthly";
 const NM_PRO_PRODUCTS = [
-  { productId: "trial_subscription", title: "اشتراک آزمایشی", enTitle: "Namello Pro · Free Trial", duration: "۷ روز", enDuration: "7 days", price: "رایگان", enPrice: "Free", priceValue: "0", isTrial: true },
-  { productId: "namello_pro_yearly", title: "اشتراک یک‌ساله نملو پرو", enTitle: "Namello Pro · 1 Year", duration: "۳۶۵ روزه", enDuration: "365 days", price: "۹٬۰۰۰٬۰۰۰ ریال", enPrice: "IRR 9,000,000", priceValue: "9000000" },
-  { productId: "namello_pro_6_months", title: "اشتراک شش‌ماهه نملو پرو", enTitle: "Namello Pro · 6 Months", duration: "۱۸۰ روزه", enDuration: "180 days", price: "۶٬۰۰۰٬۰۰۰ ریال", enPrice: "IRR 6,000,000", priceValue: "6000000" },
-  { productId: "namello_pro_3_months", title: "اشتراک سه‌ماهه نملو پرو", enTitle: "Namello Pro · 3 Months", duration: "۹۰ روزه", enDuration: "90 days", price: "۳٬۰۰۰٬۰۰۰ ریال", enPrice: "IRR 3,000,000", priceValue: "3000000" },
-  { productId: "namello_pro_monthly", title: "اشتراک ماهانه نملو پرو", enTitle: "Namello Pro · 1 Month", duration: "۳۰ روزه", enDuration: "30 days", price: "۱٬۵۰۰٬۰۰۰ ریال", enPrice: "IRR 1,500,000", priceValue: "1500000" }
+  { productId: "trial_subscription", title: "اشتراک آزمایشی", typeLabel: "اشتراک آزمایشی", enType: "Trial subscription", enTitle: "Namello Pro · Free Trial", duration: "۷ روز", enDuration: "7 days", price: "رایگان", enPrice: "Free", priceValue: "0", isTrial: true },
+  { productId: "namello_pro_yearly", title: "اشتراک یک‌ساله نملو پرو", typeLabel: "اشتراکی", enType: "Subscription", enTitle: "Namello Pro · 1 Year", duration: "۳۶۵ روزه", enDuration: "365 days", price: "۹٬۰۰۰٬۰۰۰ ریال", enPrice: "IRR 9,000,000", priceValue: "9000000" },
+  { productId: "namello_pro_6_months", title: "اشتراک شش‌ماهه نملو پرو", typeLabel: "اشتراکی", enType: "Subscription", enTitle: "Namello Pro · 6 Months", duration: "۱۸۰ روزه", enDuration: "180 days", price: "۶٬۰۰۰٬۰۰۰ ریال", enPrice: "IRR 6,000,000", priceValue: "6000000" },
+  { productId: "namello_pro_3_months", title: "اشتراک سه‌ماهه نملو پرو", typeLabel: "اشتراکی", enType: "Subscription", enTitle: "Namello Pro · 3 Months", duration: "۹۰ روزه", enDuration: "90 days", price: "۳٬۰۰۰٬۰۰۰ ریال", enPrice: "IRR 3,000,000", priceValue: "3000000" },
+  { productId: "namello_pro_monthly", title: "اشتراک ماهانه نملو پرو", typeLabel: "اشتراکی", enType: "Subscription", enTitle: "Namello Pro · 1 Month", duration: "۳۰ روزه", enDuration: "30 days", price: "۱٬۵۰۰٬۰۰۰ ریال", enPrice: "IRR 1,500,000", priceValue: "1500000" }
 ];
 const NM_PRO_PRODUCT_IDS = NM_PRO_PRODUCTS.map(p => p.productId);
 const NM_PRO_PAID_PRODUCT_IDS = NM_PRO_PRODUCTS.filter(p => !p.isTrial).map(p => p.productId);
@@ -9910,12 +9910,14 @@ function NmLicensePanel({ showPrices = true } = {}) {
         style: { background: selected ? "color-mix(in srgb, var(--accent-gold) 13%, var(--bg-card2))" : "var(--bg-card2)", border: selected ? "1.5px solid var(--accent-gold)" : "1px solid var(--border-1)", color: "var(--text-primary)" }
       },
         RE("div", { className: "text-[12px] font-bold" }, isEnglish ? plan.enTitle : plan.title),
+        RE("div", { className: "text-[10px] mt-1", style: { color: "var(--text-muted)" } }, isEnglish ? plan.enType : plan.typeLabel),
         RE("div", { className: "text-[10px] mt-1", style: { color: "var(--text-muted)" } }, isEnglish ? plan.enDuration : plan.duration),
         showPrices ? RE("div", { className: "text-[11px] font-bold mt-2", style: { color: "var(--accent-gold)" } }, (plan.isTrial ? (isEnglish ? plan.enPrice : plan.price) : (prices[plan.productId] || (isEnglish ? plan.enPrice : plan.price)))) : null);
     })),
     RE("div", { className: "rounded-xl p-3 mb-3", style: { background: "var(--bg-card2)" } },
       RE("div", { className: "text-[12px] font-bold", style: { color: "var(--text-primary)" } }, isEnglish ? selectedPlan.enTitle : selectedPlan.title),
-      RE("div", { className: "text-[10px] mt-1", style: { color: "var(--text-secondary)" } }, isEnglish ? selectedPlan.enDuration : selectedPlan.duration),
+      RE("div", { className: "text-[10px] mt-1", style: { color: "var(--text-secondary)" } }, isEnglish ? selectedPlan.enType : selectedPlan.typeLabel),
+       RE("div", { className: "text-[10px] mt-1", style: { color: "var(--text-secondary)" } }, isEnglish ? selectedPlan.enDuration : selectedPlan.duration),
       showPrices ? RE("div", { className: "text-[12px] font-bold mt-1", style: { color: "var(--accent-gold)" } }, (selectedPlan.isTrial ? (isEnglish ? selectedPlan.enPrice : selectedPlan.price) : (prices[selectedPlan.productId] || (isEnglish ? selectedPlan.enPrice : selectedPlan.price)))) : null,
       RE("div", { className: "text-[10px] leading-5 mt-2", style: { color: "var(--text-muted)" } }, "اشتراک از طریق کافه‌بازار خریداری و همان‌جا مدیریت می‌شود.")),
     err ? RE("div", { role: "alert", className: "text-[10px] leading-5 mb-2", style: { color: "#F87171" } }, err) : null,

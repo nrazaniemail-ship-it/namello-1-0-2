@@ -6,15 +6,15 @@ const html = fs.readFileSync("index.html", "utf8");
 const nativeTemplate = fs.readFileSync("native/android/CafeBazaarBillingPlugin.kt.tpl", "utf8");
 const configScript = fs.readFileSync("scripts/configure-android.mjs", "utf8");
 
-test("Cafe Bazaar catalog matches all five configured products and the 7-day trial", () => {
+test("Cafe Bazaar catalog matches all five configured products, terms and Rial prices", () => {
   for (const sku of ["trial_subscription", "namello_pro_yearly", "namello_pro_6_months", "namello_pro_3_months", "namello_pro_monthly"]) {
     assert.ok(html.includes(`productId: "${sku}"`), `missing Bazaar SKU: ${sku}`);
   }
-  assert.match(html, /productId: "trial_subscription".*duration: "۷ روز".*price: "رایگان"/);
-  assert.match(html, /productId: "namello_pro_yearly".*duration: "۳۶۵ روز".*priceValue: "9000000"/);
-  assert.match(html, /productId: "namello_pro_6_months".*duration: "۱۸۰ روز".*priceValue: "6000000"/);
-  assert.match(html, /productId: "namello_pro_3_months".*duration: "۹۰ روز".*priceValue: "3000000"/);
-  assert.match(html, /productId: "namello_pro_monthly".*duration: "۳۰ روز".*priceValue: "1500000"/);
+  assert.match(html, /productId: "trial_subscription".*title: "اشتراک آزمایشی".*typeLabel: "اشتراک آزمایشی".*duration: "۷ روز".*price: "رایگان"/);
+  assert.match(html, /productId: "namello_pro_yearly".*title: "اشتراک یک‌ساله نملو پرو".*typeLabel: "اشتراکی".*duration: "۳۶۵ روزه".*price: "۹٬۰۰۰٬۰۰۰ ریال".*priceValue: "9000000"/);
+  assert.match(html, /productId: "namello_pro_6_months".*title: "اشتراک شش‌ماهه نملو پرو".*typeLabel: "اشتراکی".*duration: "۱۸۰ روزه".*price: "۶٬۰۰۰٬۰۰۰ ریال".*priceValue: "6000000"/);
+  assert.match(html, /productId: "namello_pro_3_months".*title: "اشتراک سه‌ماهه نملو پرو".*typeLabel: "اشتراکی".*duration: "۹۰ روزه".*price: "۳٬۰۰۰٬۰۰۰ ریال".*priceValue: "3000000"/);
+  assert.match(html, /productId: "namello_pro_monthly".*title: "اشتراک ماهانه نملو پرو".*typeLabel: "اشتراکی".*duration: "۳۰ روزه".*price: "۱٬۵۰۰٬۰۰۰ ریال".*priceValue: "1500000"/);
   assert.match(html, /const NM_PRO_TRIAL_MS = 7 \* 24 \* 60 \* 60 \* 1000;/);
 });
 

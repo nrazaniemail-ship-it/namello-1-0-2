@@ -1,16 +1,16 @@
 # Namello Pro / Cafe Bazaar integration
 
-## Product catalog — must match Pishkhan exactly
+## Product catalog — exact Pishkhan mapping
 
-| SKU | Bazaar title | Type / term | Price |
-|---|---|---|---:|
-| `trial_subscription` | اشتراک آزمایشی | اشتراک آزمایشی · ۷ روز | رایگان |
-| `namello_pro_yearly` | اشتراک یک‌ساله نملو پرو | اشتراکی · ۳۶۵ روز | ۹٬۰۰۰٬۰۰۰ ریال |
-| `namello_pro_6_months` | اشتراک شش‌ماهه نملو پرو | اشتراکی · ۱۸۰ روز | ۶٬۰۰۰٬۰۰۰ ریال |
-| `namello_pro_3_months` | اشتراک سه‌ماهه نملو پرو | اشتراکی · ۹۰ روز | ۳٬۰۰۰٬۰۰۰ ریال |
-| `namello_pro_monthly` | اشتراک ماهانه نملو پرو | اشتراکی · ۳۰ روز | ۱٬۵۰۰٬۰۰۰ ریال |
+| SKU | Bazaar title | Type | Duration | Price |
+|---|---|---|---:|---:|
+| `trial_subscription` | اشتراک آزمایشی | اشتراک آزمایشی | ۷ روز | رایگان |
+| `namello_pro_yearly` | اشتراک یک‌ساله نملو پرو | اشتراکی | ۳۶۵ روز | ۹٬۰۰۰٬۰۰۰ ریال |
+| `namello_pro_6_months` | اشتراک شش‌ماهه نملو پرو | اشتراکی | ۱۸۰ روز | ۶٬۰۰۰٬۰۰۰ ریال |
+| `namello_pro_3_months` | اشتراک سه‌ماهه نملو پرو | اشتراکی | ۹۰ روز | ۳٬۰۰۰٬۰۰۰ ریال |
+| `namello_pro_monthly` | اشتراک ماهانه نملو پرو | اشتراکی | ۳۰ روز | ۱٬۵۰۰٬۰۰۰ ریال |
 
-The app catalog uses the exact five product IDs above. Paid prices are displayed as their Rial-equivalent Toman values when Bazaar SKU details are unavailable (e.g. 1,500,000 Rial = 150,000 Toman); when Bazaar returns SKU details, its localized price is preferred.
+The app UI now carries the exact five SKUs, Persian titles, product types, terms and Rial fallback prices. When Bazaar returns localized SKU details for a paid subscription, that live price is displayed instead of the fallback. The trial is always labeled رایگان / Free.
 
 ## Entitlement rules
 
