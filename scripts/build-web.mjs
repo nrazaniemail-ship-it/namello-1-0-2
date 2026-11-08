@@ -48,6 +48,10 @@ for (const f of required) {
   if (!existsSync(`dist/${f}`) || (await stat(`dist/${f}`)).size === 0) throw new Error(`dist/${f} is missing or empty`);
 }
 const html = await readFile("dist/index.html", "utf8");
+// Catch malformed inline navigation metadata before producing an Android/PWA bundle.
+if (/const meta\\s*=\\s*\\{\\s*,/.test(html)) {
+  throw new Error("Malformed navigation metadata in index.html: an object literal starts with an empty property.");
+}
 if (!html.includes(`<title>Namello ${version}</title>`)) throw new Error("dist/index.html title does not match version.json");
 if (!html.includes("./native-bridge.js")) throw new Error("dist/index.html does not load native-bridge.js");
 
