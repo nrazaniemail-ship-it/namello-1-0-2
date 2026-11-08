@@ -11710,7 +11710,7 @@ function App() {
     // چه رنگ زمینه (تیره/روشن) و چه فونت انتخابی رو روی خودِ <html> اعمال می‌کنیم؛ چون همه‌ی
     // رنگ‌های اصلیِ اپ از var(--bg-page) و مشابه‌ها استفاده می‌کنن (به‌جای هگزِ ثابت)، همین یک
     // خط کل اپ رو بازرنگ‌آمیزی می‌کنه. رنگ نوار وضعیتِ گوشی (meta theme-color) هم هماهنگ می‌شه.
-    const resolvedTheme = nmResolveTheme(themeMode);
+    const resolvedTheme = typeof window.nmResolveTheme === "function" ? window.nmResolveTheme(themeMode) : "dark";
     useEffect(() => {
         document.documentElement.dataset.theme = resolvedTheme;
         nmApplyAppTheme(appTheme, resolvedTheme);
