@@ -13,55 +13,36 @@ function extractFn(src, name) {
   return src.slice(i, j + 1);
 }
 
-/* ---------- theme: dark / light / system ---------- */
+/* ---------- theme: direct dark / light toggle only ---------- */
 const th = {}; vm.createContext(th);
-th.window = { matchMedia: q => ({ matches: th.__dark }) };
-vm.runInContext(["nmNormalizeThemeMode", "nmSystemPrefersDark", "nmResolveTheme"].map(n => extractFn(html, n)).join("\n")
-  + "\nthis.NM_THEME_MODES = [\"dark\", \"light\", \"system\"]; this.api = { nmNormalizeThemeMode, nmSystemPrefersDark, nmResolveTheme };", th);
-test("theme: three modes; 'system' resolves from the OS preference, explicit modes ignore it", () => {
+vm.runInContext(["nmNormalizeThemeMode", "nmResolveTheme"].map(n => extractFn(html, n)).join("\n")
+  + "\nthis.NM_THEME_MODES = [\"dark\", \"light\"]; this.api = { nmNormalizeThemeMode, nmResolveTheme };", th);
+test("theme: only dark and light are supported; legacy system preference falls back safely", () => {
   const T = th.api;
-  assert.equal(T.nmNormalizeThemeMode("system"), "system"); assert.equal(T.nmNormalizeThemeMode("dark"), "dark"); assert.equal(T.nmNormalizeThemeMode("auto"), null);
-  assert.equal(T.nmResolveTheme("system", true), "dark"); assert.equal(T.nmResolveTheme("system", false), "light");
-  assert.equal(T.nmResolveTheme("dark", false), "dark"); assert.equal(T.nmResolveTheme("light", true), "light");
-  assert.equal(T.nmResolveTheme(undefined, false), "dark", "unknown value falls back to dark like before");
-  th.__dark = true; assert.equal(T.nmSystemPrefersDark(), true); th.__dark = false; assert.equal(T.nmSystemPrefersDark(), false);
-  th.window = { matchMedia() { throw new Error("no matchMedia"); } }; assert.equal(T.nmSystemPrefersDark(), true);
-  // Android app: the phone's real setting (NamelloAndroid.isSystemDarkMode) wins over a WebView that always reports "light"
-  th.window = { matchMedia: () => ({ matches: false }), NamelloAndroid: { isSystemDarkMode: () => true } }; assert.equal(T.nmSystemPrefersDark(), true);
-  th.window = { matchMedia: () => ({ matches: true }), NamelloAndroid: { isSystemDarkMode: () => false } }; assert.equal(T.nmSystemPrefersDark(), false);
-  th.window = { matchMedia: () => ({ matches: true }), NamelloAndroid: { isSystemDarkMode() { throw new Error("bridge error"); } } }; assert.equal(T.nmSystemPrefersDark(), true, "bridge failure falls back to the media query");
+  assert.equal(T.nmNormalizeThemeMode("system"), null);
+  assert.equal(T.nmNormalizeThemeMode("dark"), "dark");
+  assert.equal(T.nmNormalizeThemeMode("light"), "light");
+  assert.equal(T.nmResolveTheme("system"), "dark");
+  assert.equal(T.nmResolveTheme("dark"), "dark");
+  assert.equal(T.nmResolveTheme("light"), "light");
 });
-test("theme (Android): MainActivity exposes the phone's dark mode, pushes changes to the page, and is not recreated on uiMode changes", () => {
-  const java = fs.readFileSync("native/android/MainActivity.java.tpl", "utf8");
-  assert.ok(java.includes("import android.content.res.Configuration;"));
-  assert.ok(/public boolean isSystemDarkMode\(\) \{\s*return systemIsDark\(\);/.test(java) && java.includes("@JavascriptInterface"));
-  assert.ok(java.includes("UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES"));
-  assert.ok(java.includes("public void onConfigurationChanged(Configuration newConfig)") && java.includes("window.__nmSystemTheme&&window.__nmSystemTheme("));
-  assert.ok(/public void onResume\(\) \{\s*super\.onResume\(\);\s*pushSystemThemeToPage\(\);/.test(java));
-  const cfg = fs.readFileSync("scripts/configure-android.mjs", "utf8");
-  assert.ok(cfg.includes('includes("uiMode")') && cfg.includes("|uiMode"));
-  assert.ok(html.includes("window.__nmSystemTheme = dark => setSystemDark(!!dark);"));
-  assert.ok(html.includes("window.NamelloAndroid.isSystemDarkMode()"), "early boot script and runtime both ask the phone first");
+test("theme: header button switches directly and system option/menu are removed", () => {
+  assert.ok(html.includes('onClick: () => persistThemeMode(themeMode === "dark" ? "light" : "dark")'));
+  assert.ok(!html.includes("nm-theme-menu") && !html.includes("themeMenuOpen"));
+  assert.ok(!html.includes('persistThemeMode("system")') && !html.includes('themeMode === "system"'));
+  assert.ok(!html.includes("NmSystemThemeIcon") && !html.includes("systemDark"));
+  assert.ok(html.includes('onClick: () => persistThemeMode("dark")') && html.includes('onClick: () => persistThemeMode("light")'));
+  assert.ok(!html.includes("m === 'system'"), "early boot no longer follows OS theme");
 });
-test("theme: the menu and settings show what 'System' currently resolves to", () => {
-  assert.ok(html.includes('k === "system" ? " (" + t(systemDark ? "settings_theme_dark" : "settings_theme_light") + ")" : ""'));
-  assert.ok(html.includes('t("settings_theme_system") + " (" + t(systemDark ? "settings_theme_dark" : "settings_theme_light") + ")"'));
-});
-test("theme: data-theme always gets the resolved value; menu with three options; settings has a third button; early boot script understands 'system'", () => {
-  assert.ok(html.includes("document.documentElement.dataset.theme = resolvedTheme;") && html.includes("nmApplyAppTheme(appTheme, resolvedTheme);"));
-  assert.ok(html.includes('mq.addEventListener("change", on)') && html.includes('document.addEventListener("visibilitychange", on)'), "follows the phone live");
-  assert.ok(html.includes("if (r && nmNormalizeThemeMode(r.value))"), "'system' is restored from storage");
-  assert.ok(html.includes('onClick: () => setThemeMenuOpen(v => !v)') && !html.includes('persistThemeMode(themeMode === "dark" ? "light" : "dark")'), "the icon opens a menu instead of toggling");
-  assert.ok(html.includes('[["dark", "settings_theme_dark", Moon], ["light", "settings_theme_light", Sun], ["system", "settings_theme_system", NmSystemThemeIcon]]'));
-  assert.ok(html.includes('role: "menuitemradio"') && html.includes('closest("#nm-theme-menu, #nm-theme-toggle")'));
-  assert.ok(html.includes('persistThemeMode("system")'));
-  assert.ok(html.includes('settings_theme_system: "سیستم"') && html.includes('settings_theme_system: "System"'));
-  assert.ok(html.includes("if (m === 'system') { try { m = (window.NamelloAndroid && typeof window.NamelloAndroid.isSystemDarkMode === 'function' ? window.NamelloAndroid.isSystemDarkMode() : window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }"));
+test("every layer heading has a top-left En/Fa language switch", () => {
+  assert.ok(html.includes("nm-layer-language-toggle"));
+  assert.ok(html.includes("window.__nmToggleLanguage"));
+  assert.ok(html.includes('persistAppLanguage(appLanguage === "fa" ? "en" : "fa")'));
 });
 
 /* ---------- floating + : light-green circle with a mathematically centred plus ---------- */
 test("floating +: pencil-lead grey circle with an orange, mathematically centred plus; same drag behaviour", () => {
-  const f = html.slice(html.indexOf("function NmQuickLogFab"), html.indexOf("function NmTodayCheckin"));
+  const f = html.slice(html.indexOf("function NmQuickLogFab"), html.indexOf("function NmDashboard("));
   assert.ok(f.includes('background: "#4B5159"') && f.includes('color: "#F97316"') && f.includes('border: "1.5px solid #6B7280"'));
   assert.ok(f.includes('stroke: "currentColor"'), "the plus takes the orange from `color`");
   assert.ok(f.includes('display: "flex", alignItems: "center", justifyContent: "center"') && f.includes("padding: 0") && f.includes('borderRadius: "50%"'));
