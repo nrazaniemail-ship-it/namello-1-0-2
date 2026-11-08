@@ -261,7 +261,7 @@ jobs:
               new vm.Script(code, { filename: 'index.html:inline-script-' + (checked + 1) });
             } catch (error) {
               const lineOffset = html.slice(0, open).split('\n').length;
-              throw new Error('Inline script ' + (checked + 1) + ', HTML line ' + lineOffset + ': ' + error.message);
+              throw new Error('Inline script ' + (checked + 1) + ', HTML line ' + lineOffset + ': ' + error.message + '\\n' + (error.stack || ""));
             }
             checked++;
           }
