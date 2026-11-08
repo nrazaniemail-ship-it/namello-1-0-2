@@ -16,8 +16,8 @@ function extractFn(src, name) {
 /* ---------- theme: direct dark / light toggle only ---------- */
 const th = {}; vm.createContext(th);
 vm.runInContext(extractFn(html, "nmNormalizeThemeMode")
-  + "\\nconst nmResolveTheme = mode => nmNormalizeThemeMode(mode) || \\"dark\\";"
-  + "\\nthis.NM_THEME_MODES = [\\"dark\\", \\"light\\"]; this.api = { nmNormalizeThemeMode, nmResolveTheme };", th);
+  + "\nconst nmResolveTheme = mode => nmNormalizeThemeMode(mode) || 'dark';"
+  + "\nthis.NM_THEME_MODES = ['dark', 'light']; this.api = { nmNormalizeThemeMode, nmResolveTheme };", th);
 test("theme: only dark and light are supported; legacy system preference falls back safely", () => {
   const T = th.api;
   assert.equal(T.nmNormalizeThemeMode("system"), null);
