@@ -12,7 +12,7 @@ test("Android deep links map supported Namello layers to app tabs", () => {
   assert.match(app, /namello-open-section/);
   assert.match(app, /journal:\s*"journal"/);
   assert.match(app, /dashboard:\s*"dashboard"/);
-  assert.match(app, /finance:\s*"finance"/);
+  assert.match(app, /finance:\s*"dashboard"/);
   assert.match(app, /sessions:\s*"live"/);
 });
 

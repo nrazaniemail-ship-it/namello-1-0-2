@@ -24,7 +24,7 @@ test("trial and subscription entitlement unlock Pro; no trial timestamp means a 
 });
 
 test("Pro layers route to paywall without rendering their contents while access is unavailable", () => {
-  for (const tab of ["dashboard", "live", "finance", "exportall"]) {
+  for (const tab of ["dashboard", "live", "exportall"]) {
     assert.ok(html.includes(`tab === "${tab}" && (!nmProAccess ? RE(NmProPaywall`), `${tab} should be gated`);
   }
   assert.match(html, /function NmProPaywall/);

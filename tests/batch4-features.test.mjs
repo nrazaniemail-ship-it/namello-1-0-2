@@ -35,10 +35,11 @@ test("theme: header button switches directly and system option/menu are removed"
   assert.ok(html.includes('onClick: () => persistThemeMode("dark")') && html.includes('onClick: () => persistThemeMode("light")'));
   assert.ok(!html.includes("m === 'system'"), "early boot no longer follows OS theme");
 });
-test("every layer heading has a top-left En/Fa language switch", () => {
-  assert.ok(html.includes("nm-layer-language-toggle"));
-  assert.ok(html.includes("window.__nmToggleLanguage"));
+test("only the page header keeps the En/Fa language switch", () => {
+  assert.ok(html.includes('"aria-label": "Switch language"'));
+  assert.ok(html.includes('id: "nm-theme-toggle"'));
   assert.ok(html.includes('persistAppLanguage(appLanguage === "fa" ? "en" : "fa")'));
+  assert.ok(!html.includes("nm-layer-language-toggle"));
 });
 
 /* ---------- floating + : light-green circle with a mathematically centred plus ---------- */
