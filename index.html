@@ -220,7 +220,6 @@ input[type="time"]::-webkit-calendar-picker-indicator { width: 18px; height: 18p
       var d = document.documentElement;
       var m = localStorage.getItem('ns_namello_theme_mode_v1');
       var t = localStorage.getItem('ns_namello_app_theme_v1');
-      if (m === 'system') { try { m = (window.NamelloAndroid && typeof window.NamelloAndroid.isSystemDarkMode === 'function' ? window.NamelloAndroid.isSystemDarkMode() : window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch (e) { m = 'dark'; } }
       if (m === 'light' || m === 'dark') d.setAttribute('data-theme', m);
       if (t && t !== 'classic') d.setAttribute('data-app-theme', t);
       if (localStorage.getItem('ns_namello_app_language_v1') === 'en') { d.setAttribute('lang', 'en'); d.setAttribute('dir', 'ltr'); }   // Persian is the default; only an explicit English choice switches it
@@ -1086,6 +1085,7 @@ function nmEnglishTranslateText(input) {
   nmEnCache.set(orig, s);
   return s;
 }
+Object.assign(EN_UI_FULL, { "آمادگی روانی": "Mental Readiness" });
 /* در حالت English، پیام‌های alert/confirm/prompt هم ترجمه می‌شوند */
 (function nmPatchDialogs() {
   try {
@@ -3762,8 +3762,9 @@ const NM_APP_NAME = "Namello";
 const NM_VERSION_NAME = "1.0.2";
 const NM_VERSION_CODE = 76;
 const NM_VERSION_LABEL = NM_APP_NAME + " " + NM_VERSION_NAME;
-const NM_VERSION_DATE = "ارتقاء بدون تغییر نسخه — 2026-10-31";
+const NM_VERSION_DATE = "نسخه 1.0.2 — 2026-11-08";
 const NM_CHANGELOG = [
+    "نسخه 1.0.2: سه پنل عملکرد حساب، سود و زیان روزانه و سلامت ریسک بعد از جریان نقدینگی لایه مالی اضافه شد و نمودارها از معاملات واقعی ژورنال تغذیه می‌شوند. لایه امروز حذف شد و آیتم قابل ویرایش «آمادگی روانی» به‌عنوان آیتم ۳۹ بعد از آمادگی برنامه روزانه در ثبت کامل و سریع ژورنال قرار گرفت؛ ارزیابی روانشناسی از همان داده مشترک استفاده می‌کند. کلید EN/Fa در سمت چپ عنوان همه لایه‌ها قرار گرفت و تم سیستم حذف شد؛ کلید تم اکنون مستقیماً بین تیره و روشن جابه‌جا می‌شود.",
     "ارتقاء بدون تغییر نسخه: یکپارچه‌سازی اولیه اشتراک ماهانه کافه‌بازار با Poolakey، دوره آزمایشی ۷ روزه، بررسی و بازیابی اشتراک و کنترل دسترسی به بخش‌های Pro اضافه شد. پیش از انتشار عمومی، ساخت APK و آزمون خرید/بازیابی روی دستگاه واقعی الزامی است.",
     "نسخه 1.0.1: آیکون‌های اعلان‌های متنی به مسیر صحیح assets متصل شدند و خطای Script error ناشی از assetهای گمشده رفع شد؛ ساعت‌های ساعت‌شمار نشست‌ها کمی کوچک‌تر و در پوسته تیره سفید و در پوسته روشن تیره و خوانا شدند؛ تحلیل هوش مصنوعی به یک بخش مستقل پس از نمای پرتفوی و چندحسابی منتقل شد و از تحلیل آماری، ارزیابی پیشرفته و روانشناسی معامله‌گری حذف شد؛ کارت «توصیه» منبع مستقیم اعلان‌های ارزیابی پیشرفته و روانشناسی است؛ انتخاب فرم سفارشی ژورنال اکنون واقعاً ظاهر ثبت ورود و ثبت نتیجه را تغییر می‌دهد و ورودی‌های سفارشی نتیجه نیز ذخیره می‌شوند. اعلان خبر اقتصادی و اعلان‌های توصیه (ارزیابی پیشرفته و روانشناسی) و پیام‌های انگیزشی اصلاح شدند: زنگ خبرهای پراهمیت به‌صورت پیش‌فرض فعال است و با به‌روزرسانی خبرها از بین نمی‌رود، توصیه‌ها در بازه‌های تصادفی (حتی در پس‌زمینهٔ APK) اعلام می‌شوند و کنترل مجوز اعلان به تنظیمات اضافه شد. متن‌های توضیحی قدیمی تنظیمات حذف و به راهنمای هر بخش منتقل شدند. ساعت نشست‌ها بزرگ‌تر و قطورتر شد و ارقام ساعت به داخل صفحه منتقل شدند تا با دقیقه‌ها تداخل نداشته باشند؛ فعال‌سازی پیکربندی ورودی‌های سفارشی واضح‌تر شد؛ عنوان توصیه‌ها در هر دو بخش یکسان شد. اعلان اخبار ۳۰ ثانیه پیش از رویداد، پنج آیکون دسته‌بندی و کلیدهای مستقل اعلان‌ها برای وب و APK حفظ و بررسی شدند. ثبت Service Worker با مسیر و scope صریح انجام می‌شود؛ فراخوانی دستی update روی رجیستری قدیمی حذف شد تا خطای Unhandled promise rejection رخ ندهد. نسخه‌بندی برنامه همگام‌سازی شد؛ اصلاحات موجود مربوط به پشتیبان اندروید، دکمه بازگشت، نمایه‌های ورودی سفارشی، اعلان‌ها و آیکون‌های هفتگی حفظ شدند. آزمون‌های خودکار و typecheck اجرا شدند؛ آزمایش APK روی دستگاه واقعی جداگانه لازم است.",
     "ارتقاء بدون تغییر نسخه: شش قابلیت جدید بر پایه ارزیابی TradeZella، Edgewonk، Tradervue، StonkJournal و Notion/Sheets اضافه شد. در داشبورد (ارزیابی پیشرفته ← ابزارک‌ها): «Namello Score» (امتیاز ترکیبی ۰ تا ۱۰۰ با نمودار رادار)، «Period Compare» (مقایسه این هفته/ماه/۳۰ روز با دوره قبل)، «Exit What-if» (شبیه‌سازی هدف سود ۰٫۵R تا ۵R روی معاملات با مسیر OHLC یا MFE/MAE) و «Costs · Gross vs Net» (سود ناخالص و خالص، سهم کمیسیون و سواپ). در روانشناسی معامله‌گری: «ثبت حال ذهنی» و ارتباط آن با نتایج. در تقویم معاملاتی: «بازبینی هفتگی و ماهانه» با خلاصه خودکار و زنجیره بازبینی. همچنین زبانه‌ی جدید «امروز» (خلاصه روز، سقف ضرر، تمرکز امروز، حال ذهنی و معاملات امروز) اضافه شد. در ژورنال، دکمه‌ی «ثبت ورود» به «ثبت کامل» تغییر نام داد و دکمه‌ی جدید «ثبت سریع» (همان فرم با آیتم‌های ۱ تا ۱۱، ۱۵، ۲۵ و ۳۳ تا ۳۷؛ بقیه زیر «بیشتر» و بدون تغییر شماره) و یک دکمه‌ی شناور «+» برای باز کردن آن از همه‌ی زبانه‌ها اضافه شد. ابزار Exit What-if اکنون قیمت حدضرر ثبت‌شده در ژورنال را درست می‌خواند. دکمه‌ی شناور «+» اکنون قابل جابجایی است و موقعیتش به خاطر سپرده می‌شود. در «ثبت سریع» آیتم ۳۶ زیر «بیشتر» رفت و در تنظیمات ژورنال «فرم فعال ثبت سریع» (Namello / سفارشی با تیک‌زدن آیتم‌های ۱ تا ۳۸) افزوده و «فرم فعال ژورنال» به «فرم فعال ثبت کامل» تغییر نام داد؛ سقف ضرر روزانه هم در تنظیمات ژورنال قابل تنظیم است. آیتم‌های ۹ و ۱۰ باکس گزینه گرفتند. در صفحه‌ی «امروز» می‌توانید نتیجه‌ی معاملات باز را ثبت کنید و حال ذهنی کامل ثبت می‌شود. باکس «خبر» اکنون با ساعت نیویورک و بازه ±۳۰ دقیقه، همه‌ی اخبار نزدیک را ثبت می‌کند و در غیر این صورت «خیر». لایه‌های اهداف مالی، اهداف زندگی و شکرگزاری در یک لایه‌ی «چشم‌انداز» ادغام شدند. دکمه‌ی «+» اکنون دایره‌ی سبز کم‌رنگ با علامت دقیقاً وسط‌چین است. «معاملات امروز» بالاتر از محافظ ریسک آمده است. لایه‌ی «استراتژی» اولین بخش «چشم‌انداز» شد و کل «چشم‌انداز» یک خروجی Excel و PDF واحد دارد؛ خروجی کل نیز معاملات باز، حال ذهنی و بازبینی‌ها را شامل می‌شود. عقربه‌ی ساعت‌شمار نشست‌ها و ویجت سبز فسفری شد. با لمس نماد تم، سه گزینه‌ی «تیره»، «روشن» و «سیستم» (پیروی از تم اندروید) نمایش داده می‌شود. ساعت خواب در حال ذهنی فقط سه گزینه‌ی کم، کافی و زیاد دارد. در تنظیمات ژورنال، بخش «تنظیمات حساب» (کارگزار تا ذخیره) مستقل و باز شد و اکنون برای هر حساب جداگانه ذخیره می‌شود. در لایه‌ی مالی بخش «جریان نقدینگی» اضافه شد: واریز و برداشت هر حساب و کارگزار، سود و زیان خودکار از ژورنال و برآیند همه‌ی کارگزارها. زبان پیش‌فرض برنامه فارسی شد (انتخاب قبلی کاربر حفظ می‌شود). در لایه‌ی مالی بخش «شاخص‌های مالی» قابل جمع‌شدن شد و جدول جریان نقدینگی یک ستون سود و زیان (سبز/قرمز) در انتها دارد. جای لایه‌های ژورنال و داشبورد عوض شد، دکمه‌ی «+» خاکستری نوک‌مدادی با علامت نارنجی است و پشتیبان‌گیری خودکار به‌صورت پیش‌فرض روزانه است. چیدمان قبلی داشبورد و داده‌های شما حفظ می‌شود.",
@@ -3828,15 +3829,8 @@ const NM_ICON_THEMES = [
     { key: "ruby", name: "یاقوت سرخ", desc: "پوسته سرخ ویژه الهام‌بخش هیجان و دقت در بازار", icon192: "icon-ruby-192.png", manifest: "manifest-ruby.json" },
 ];
 /* Screen theme has three modes: dark, light and "system" (follows the Android/OS dark-mode setting). data-theme always holds the RESOLVED dark|light value. */
-const NM_THEME_MODES = ["dark", "light", "system"];
+const NM_THEME_MODES = ["dark", "light"];
 function nmNormalizeThemeMode(v) { return NM_THEME_MODES.includes(v) ? v : null; }
-/* Android app: ask the phone itself (Configuration.uiMode) — the WebView's prefers-color-scheme is not reliable on every device/WebView version. Browser/PWA: prefers-color-scheme. */
-function nmSystemPrefersDark() {
-  try { if (window.NamelloAndroid && typeof window.NamelloAndroid.isSystemDarkMode === "function") return !!window.NamelloAndroid.isSystemDarkMode(); } catch (e) { }
-  try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return true; }
-}
-function nmResolveTheme(mode, systemDark) { return mode === "system" ? (systemDark ? "dark" : "light") : (mode === "light" ? "light" : "dark"); }
-const NmSystemThemeIcon = makeIcon("📱");
 function nmApplyAppTheme(themeKey, mode) {
     const root = document.documentElement;
     if (!themeKey || themeKey === "classic") root.removeAttribute("data-app-theme");
@@ -6334,20 +6328,22 @@ function NmStatementSyncCard({ statementTrades, journalTrades, persistTrades, ac
 }
 
 /* ---------------- چیدمان نمایش منوی لایه‌ها (افقی/عمودی) ---------------- */
-const NM_DEFAULT_NAV_ORDER = ["today","journal","live","news","dashboard","marketeval","calendar","finance","systems","vision" ,"exportall","library","settings","about"];
+const NM_DEFAULT_NAV_ORDER = ["journal","live","news","dashboard","marketeval","calendar","finance","systems","vision","exportall","library","settings","about"]
 
 function NmLayerHeading({ title, Icon, image, helpKey, hideHelp=false, action, style }) {
-    return React.createElement("div", { className: "nm-layer-heading", style: style },
+    const lang = document.documentElement.lang === "en" ? "en" : "fa";
+    return React.createElement("div", { className: "nm-layer-heading", style: { position: "relative", ...style } },
         React.createElement("div", { className: "nm-layer-heading-main" },
             image ? React.createElement("span", { className: "nm-layer-heading-icon" }, React.createElement("img", { src: image, alt: title, loading: "lazy", decoding: "async", style: { width: 26, height: 26, borderRadius: 7, objectFit: "contain" } })) :
             Icon ? React.createElement("span", { className: "nm-layer-heading-icon" }, React.createElement(Icon, { size: 17, color: "var(--accent-gold)" })) : null,
             React.createElement("span", { className: "nm-layer-heading-title" }, title)),
         !hideHelp && React.createElement(NmHeaderDots, { title: helpKey || title }),
-        action ? React.createElement("span", { className: "nm-layer-heading-action" }, action) : null
+        action ? React.createElement("span", { className: "nm-layer-heading-action" }, action) : null,
+        React.createElement("button", { type: "button", className: "nm-layer-language-toggle", onClick: () => { try { if (typeof window.__nmToggleLanguage === "function") window.__nmToggleLanguage(); } catch (e) {} }, "aria-label": lang === "fa" ? "Switch to English" : "تغییر زبان به فارسی", title: lang === "fa" ? "English" : "فارسی", style: { position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", zIndex: 4, minWidth: 38, height: 28, borderRadius: 8, padding: "0 7px", background: "var(--bg-card2)", border: "1px solid var(--border-2)", color: "var(--accent-gold)", fontSize: 10, fontWeight: 800, letterSpacing: .3 } }, lang === "fa" ? "EN" : "FA")
     );
 }
 
-const NM_NAV_LABELS = {today:"امروز",dashboard:"داشبورد",live:"نشست‌ها",news:"اخبار",journal:"ژورنال",marketeval:"ارزیابی بازار",calendar:"تقویم",finance:"مالی",systems:"سیستم‌ها",vision:"چشم‌انداز",exportall:"خروجی جامع",library:"کتابخانه",settings:"تنظیمات",about:"درباره برنامه"};
+const NM_NAV_LABELS = {dashboard:"داشبورد",live:"نشست‌ها",news:"اخبار",journal:"ژورنال",marketeval:"ارزیابی بازار",calendar:"تقویم",finance:"مالی",systems:"سیستم‌ها",vision:"چشم‌انداز",exportall:"خروجی جامع",library:"کتابخانه",settings:"تنظیمات",about:"درباره برنامه"};
 /* swaps the positions of two tabs inside an order (used once to move Journal and Dashboard places for saved orders) */
 function nmSwapNavItems(order, a, b) { const o = [...order], i = o.indexOf(a), j = o.indexOf(b); if (i < 0 || j < 0) return o; o[i] = b; o[j] = a; return o; }
 function nmNormalizeNavOrder(value){
@@ -9310,7 +9306,13 @@ function nmV102UseStored(key, initial) {
     if (loading.current) { try { await loading.current; } catch (e) { } }
     const v = typeof next === "function" ? next(ref.current) : next;
     ref.current = v; setVal(v);
+    try { window.dispatchEvent(new CustomEvent("nm-stored-value", { detail: { key, value: v } })); } catch (e) { }
     try { await window.storage.set(key, JSON.stringify(v)); } catch (e) { }
+  }, [key]);
+  React.useEffect(() => {
+    const onStored = e => { if (e && e.detail && e.detail.key === key) { ref.current = e.detail.value; setVal(e.detail.value); } };
+    window.addEventListener("nm-stored-value", onStored);
+    return () => window.removeEventListener("nm-stored-value", onStored);
   }, [key]);
   return [val, save, ready];
 }
@@ -9456,6 +9458,12 @@ function NmV102MoodEntry({ checkins, saveCheckins, date: fixedDate, showDate, lo
       checkins[date] ? RE("button", { type: "button", onClick: doDelete, className: "px-3 py-2 rounded-xl text-[11px]", style: { background: "var(--bg-card2)", color: "#F87171", border: "1px solid var(--border-1)" } }, "حذف") : null,
       msg ? RE("span", { role: "status", className: "text-[10px]", style: { color: msg.startsWith("ذخیره") ? "#34D399" : "#F87171" } }, msg) : null));
 }
+function NmJournalMentalReadinessField({ date, label }) {
+  const [checkins, saveCheckins] = nmV102UseStored(NM_CHECKIN_KEY, {});
+  return RE("div", { className: "rounded-xl p-3 mb-2", style: NM_V102_CARD },
+    RE("div", { className: "text-[11px] font-semibold mb-2", style: { color: "var(--accent-gold)" } }, label || "🧭 آمادگی روانی"),
+    RE(NmV102MoodEntry, { checkins, saveCheckins, date: date || nmV102Today(), showDate: false }));
+}
 function NmV102MoodCard({ trades }) {
   const [checkins, saveCheckins] = nmV102UseStored(NM_CHECKIN_KEY, {});
   const model = React.useMemo(() => nmV102MoodModel(checkins, trades), [checkins, trades]);
@@ -9527,17 +9535,17 @@ function NmV102ReviewCard({ trades, todayStr }) {
 /* NM-V102-UI-END */
 /* NM-TODAY-LOGIC-BEGIN — Quick Entry + Today page (pure logic, unit-tested in tests/today-quicklog.test.mjs) */
 /* Quick entry ("ثبت سریع") shows only these numbered items of the full entry form. Numbers never change; every other item sits under "بیشتر". */
-const NM_QUICK_ENTRY_ITEMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 25, 33, 34, 35, 37];
+const NM_QUICK_ENTRY_ITEMS = [1, 2, 3, 4, 5, 6, 39, 7, 8, 9, 10, 11, 15, 25, 33, 34, 35, 37];
 const NM_QUICKFORM_KEY = "namello_quick_form_v1";
-const NM_ENTRY_ITEM_COUNT = 38;
-/* Fixed names of the 38 numbered items of the full entry form (numbers never change). */
+const NM_ENTRY_ITEM_COUNT = 39;
+/* Fixed names of the 39 numbered items of the full entry form (numbers never change). */
 const NM_ENTRY_ITEM_LABELS = {
   1: "تاریخ (میلادی)", 2: "ساعت (NY)", 3: "جفت‌ارز", 4: "نشست‌ها و رویدادهای بازار", 5: "خبر", 6: "آمادگی برنامه روزانه", 7: "ارزیابی نمودار", 8: "فراکتال",
   9: "جهت روند روزانه", 10: "جهت شمع روزانه", 11: "جهت روند اصلی", 12: "سیستم‌های معاملاتی بازه زمانی اصلی", 13: "سطوح راهنمای بازه زمانی اصلی", 14: "واگرایی بازه زمانی اصلی",
   15: "جهت روند بازه زمانی ورود", 16: "بازار بازه زمانی ورود", 17: "شماره موج بازه زمانی ورود", 18: "سیستم‌های معاملاتی بازه زمانی ورود", 19: "سطوح راهنمای بازه زمانی ورود",
   20: "واگرایی بازه زمانی ورود", 21: "الگوی شمع برگشتی بازه زمانی ورود", 22: "نقطه ورود", 23: "حد سود (TP)", 24: "حد ضرر (SL)", 25: "R-multiple", 26: "ریسک معامله ($)",
   27: "قیمت ورود (اختیاری)", 28: "حجم (Lot)", 29: "روانشناسی", 30: "احتمال موفقیت ذهنی (%)", 31: "احتمال موفقیت محاسباتی (%)", 32: "آمادگی الگو", 33: "خرید/فروش",
-  34: "سفارش شرطی", 35: "هم‌راستایی معامله با روند اصلی", 36: "هم‌راستایی معامله با روند ورود", 37: "تصویر نمودار قبل از معامله", 38: "ارزیابی صوتی نمودار قبل از معامله",
+  34: "سفارش شرطی", 35: "هم‌راستایی معامله با روند اصلی", 36: "هم‌راستایی معامله با روند ورود", 37: "تصویر نمودار قبل از معامله", 38: "ارزیابی صوتی نمودار قبل از معامله", 39: "آمادگی روانی",
 };
 /* "show" = visible in place, "extra" = revealed under «بیشتر», "hide" = hidden. `items` = the active quick-entry item set (default or custom profile). */
 function nmQuickEntryState(n, quick, more, items) { return !quick ? "show" : (items || NM_QUICK_ENTRY_ITEMS).includes(n) ? "show" : more ? "extra" : "hide"; }
@@ -10048,6 +10056,10 @@ function NmCashFlowSection({ accounts, accountTypes, activeAccount, accSettings,
         RE("div", { className: "text-[10px]", style: { color: "var(--text-muted)" } }, "هنوز تراکنشی ثبت نشده است.")));
 }
 /* NM-CASHFLOW-END */
+/* NM-FINANCE-OVERVIEW-BEGIN */
+function nmFinanceOverviewModel(trades,startingBalance){const closed=(trades||[]).filter(t=>t&&t.status==="closed"&&Number.isFinite(Number(t.pnl))&&t.date).slice().sort((a,b)=>(String(a.date)+"T"+String(a.closedTime||a.closeTime||a.time||"")).localeCompare(String(b.date)+"T"+String(b.closedTime||b.closeTime||b.time||"")));const byDay=new Map();closed.forEach(t=>byDay.set(t.date,(byDay.get(t.date)||0)+Number(t.pnl)));const days=[...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,pnl])=>({date,pnl}));let equity=Number(startingBalance)||0,peak=equity,maxDd=0,maxDdUsd=0,consec=0,maxConsec=0;const curve=[],ddCurve=[];days.forEach(d=>{equity+=d.pnl;peak=Math.max(peak,equity);const du=Math.max(0,peak-equity),dd=peak>0?du/peak*100:0;maxDd=Math.max(maxDd,dd);maxDdUsd=Math.max(maxDdUsd,du);curve.push(equity);ddCurve.push(-dd);});closed.forEach(t=>{if(Number(t.pnl)<0){consec++;maxConsec=Math.max(maxConsec,consec);}else if(Number(t.pnl)>0)consec=0;});const wins=closed.filter(t=>Number(t.pnl)>0).length,losses=closed.filter(t=>Number(t.pnl)<0).length,pnl=closed.reduce((a,t)=>a+Number(t.pnl),0),avg=closed.length?pnl/closed.length:null;const pcts=closed.filter(t=>t.pnlPct!==undefined&&t.pnlPct!==null&&Number.isFinite(Number(t.pnlPct))),avgPct=pcts.length?pcts.reduce((a,t)=>a+Number(t.pnlPct),0)/pcts.length:null;const withStops=closed.filter(t=>Number(t.plannedStopPrice||t.stopPrice||t.stop)>0).length,lots=closed.map(t=>Number(t.lot)).filter(v=>Number.isFinite(v)&&v>0),risks=closed.map(t=>Number(t.riskDollar)).filter(v=>Number.isFinite(v)&&v>0);const avgLot=lots.length?lots.reduce((a,v)=>a+v,0)/lots.length:null,avgRiskDollar=risks.length?risks.reduce((a,v)=>a+v,0)/risks.length:null;const rs=closed.map(t=>Number.isFinite(Number(t.rMultiple))?Number(t.rMultiple):(Number(t.riskDollar)>0?Number(t.pnl)/Number(t.riskDollar):null)).filter(v=>v!==null&&Number.isFinite(v)),avgR=rs.length?rs.reduce((a,v)=>a+v,0)/rs.length:null;const riskHealth=closed.length?Math.max(0,Math.min(100,Math.round(100-maxDd*1.25-maxConsec*4+withStops/closed.length*12))):0;return{closed,days,curve,ddCurve,pnl,avg,avgPct,winRate:closed.length?wins/closed.length*100:null,maxDd,maxDdUsd,maxConsec,consec,withStops,avgLot,avgRiskDollar,avgR,riskHealth,wins,losses,peak,equity};}
+function NmFinanceOverview({trades,startingBalance,accountSettings}){const m=React.useMemo(()=>nmFinanceOverviewModel(trades,startingBalance),[trades,startingBalance]);const money=v=>v===null||v===undefined?"N/A":(v<0?"−":"")+"$"+Math.abs(Number(v)).toLocaleString("en-US",{maximumFractionDigits:2,minimumFractionDigits:2});const linePath=(a,w=600,h=250,p=18)=>{if(!a.length)return "";const lo=Math.min(...a),hi=Math.max(...a),sp=hi-lo||1;return a.map((v,i)=>(i?"L":"M")+(p+i*(w-2*p)/Math.max(1,a.length-1)).toFixed(1)+" "+(h-p-(v-lo)/sp*(h-2*p)).toFixed(1)).join(" ");};const path=linePath(m.curve),area=path?path+" L 582 232 L 18 232 Z":"",maxAbs=Math.max(1,...m.days.map(d=>Math.abs(d.pnl)));const card={background:"var(--bg-card)",border:"1px solid var(--border-1)",borderRadius:22,padding:14,marginBottom:12},dark={background:"#0B0B0D",borderRadius:15,padding:10,overflow:"hidden"},head=l=>RE("div",{className:"text-[13px] font-semibold mb-3",style:{color:"#85858B"}},l);const stats=[["Avg PnL $",money(m.avg)],["Avg PnL %",m.avgPct===null?"N/A":m.avgPct.toFixed(2)+"%"],["Win %",m.winRate===null?"N/A":m.winRate.toFixed(2)+"%"]];const performance=RE("section",{style:card},head("ACCOUNT PERFORMANCE"),RE("div",{className:"grid grid-cols-3 gap-2 mb-3 text-center"},stats.map(([l,v])=>RE("div",{key:l},RE("div",{className:"text-[11px] mb-1",style:{color:"#999"}},l),RE("div",{className:"text-[15px] font-bold",style:{color:"#E5E7EB"}},v)))),RE("div",{style:dark},RE("svg",{viewBox:"0 0 600 250",width:"100%",role:"img","aria-label":"Account performance equity curve"},RE("defs",null,RE("linearGradient",{id:"nmEqFill",x1:"0",x2:"0",y1:"0",y2:"1"},RE("stop",{offset:"0%",stopColor:"#7166F5",stopOpacity:.55}),RE("stop",{offset:"100%",stopColor:"#7166F5",stopOpacity:0}))),[0,1,2,3,4].map(i=>RE("line",{key:i,x1:18,x2:582,y1:20+i*52,y2:20+i*52,stroke:"#38383D",strokeDasharray:"7 6"})),area?RE("path",{d:area,fill:"url(#nmEqFill)",opacity:.65}):null,path?RE("path",{d:path,fill:"none",stroke:"#7166F5",strokeWidth:4,strokeLinejoin:"round",strokeLinecap:"round"}):RE("text",{x:300,y:125,textAnchor:"middle",fill:"#888",fontSize:15},"No closed trades yet"),m.ddCurve.length>1?RE("path",{d:linePath(m.ddCurve),fill:"none",stroke:"#E84C68",strokeWidth:2.5,strokeDasharray:"2 5"}):null,RE("text",{x:582,y:238,textAnchor:"end",fill:"#888",fontSize:11},money(m.equity)))));const ds=m.days.slice(-28),bw=Math.min(18,500/Math.max(1,ds.length)*.68),bars=ds.map((d,i)=>{const h=Math.abs(d.pnl)/maxAbs*105;return RE("rect",{key:d.date,x:48+i*500/Math.max(1,ds.length),y:d.pnl>=0?130-h:130,width:bw,height:Math.max(2,h),rx:5,fill:d.pnl>=0?"#10BFA0":"#F04452"});});const daily=RE("section",{style:card},head("DAILY PNL"),RE("div",{style:dark},RE("div",{className:"text-right text-[11px] mb-2 px-1",style:{color:"#AAA"}},"AVG. "+money(m.avg)),RE("svg",{viewBox:"0 0 600 260",width:"100%",role:"img","aria-label":"Daily profit and loss bar chart"},[0,1,2,3].map(i=>RE("line",{key:i,x1:40,x2:590,y1:28+i*65,y2:28+i*65,stroke:"#38383D",strokeDasharray:"7 6"})),RE("line",{x1:40,x2:590,y1:130,y2:130,stroke:"#888"}),bars,RE("text",{x:8,y:135,fill:"#AAA",fontSize:12},"$0"),RE("text",{x:8,y:30,fill:"#AAA",fontSize:12},"+"+money(maxAbs)),RE("text",{x:8,y:252,fill:"#AAA",fontSize:12},"−"+money(maxAbs)))));const gauge=RE("div",{className:"flex justify-center"},RE("svg",{viewBox:"0 0 320 160",width:"100%",style:{maxWidth:360}},RE("path",{d:"M35 135 A125 125 0 0 1 285 135",fill:"none",stroke:"#303034",strokeWidth:18,strokeLinecap:"round"}),RE("path",{d:"M35 135 A125 125 0 0 1 "+(35+250*m.riskHealth/100)+" "+(135-125*Math.sin(Math.PI*m.riskHealth/100)),fill:"none",stroke:m.riskHealth>=70?"#10B981":m.riskHealth>=40?"#F59E0B":"#F04452",strokeWidth:18,strokeLinecap:"round"}),RE("text",{x:160,y:92,textAnchor:"middle",fill:"#A5A5AA",fontSize:17},"Risk Health Score"),RE("text",{x:160,y:122,textAnchor:"middle",fill:"#F1F1F3",fontSize:25,fontWeight:700},m.riskHealth+"/100")));const cards=[["Drawdown",m.closed.length?m.maxDd.toFixed(2)+"%":"N/A",m.closed.length?money(-m.maxDdUsd):"N/A"],["Stop Loss",m.closed.length?m.withStops+" / "+m.closed.length:"N/A",m.withStops?"TRADES WITH STOP":"NO STOPS SET"],["Position Size",m.avgLot!==null?m.avgLot.toFixed(2)+" LOT":m.avgRiskDollar!==null?money(m.avgRiskDollar):"N/A",m.avgLot!==null?"AVG. LOT SIZE":m.avgRiskDollar!==null?"AVG. RISK / TRADE":"NO PLAN"],["Daily Limit",Number(accountSettings?.dailyLossCap)>0?money(Number(accountSettings.dailyLossCap)):Number(accountSettings?.dailyLossCapPct)>0?Number(accountSettings.dailyLossCapPct)+"%":"N/A",Number(accountSettings?.dailyLossCap)>0||Number(accountSettings?.dailyLossCapPct)>0?"CONFIGURED":"NO LIMIT SET"]];const rows=[["Risk of Ruin",m.closed.length?"Not estimated":"N/A"],["Consecutive Losses",m.closed.length?m.consec+" (max "+m.maxConsec+")":"N/A"],["R-Multiple",m.avgR!==null?m.avgR.toFixed(2)+"R":"N/A"]];const risk=RE("section",{style:card},head("RISK HEALTH OVERVIEW"),RE("div",{style:dark},gauge,RE("div",{className:"grid grid-cols-2 gap-2 mt-2"},cards.map(([l,v,sub])=>RE("div",{key:l,className:"rounded-xl p-3 text-center",style:{background:"#101012",minHeight:94}},RE("div",{className:"text-[11px] mb-1",style:{color:"#999"}},l),RE("div",{className:"text-[20px] font-semibold",style:{color:"#EEE"}},v),RE("div",{className:"text-[10px] mt-2 inline-block px-2 py-1 rounded border",style:{color:"#999",borderColor:"#39393D"}},sub)))),rows.map(([l,v])=>RE("div",{key:l,className:"flex justify-between items-center py-3 text-[12px]",style:{borderBottom:"1px solid #2A2A2E",color:"#AAA"}},RE("span",null,l),RE("strong",{style:{color:"#EEE"}},v)))));return RE("div",{className:"nm-finance-overview"},performance,daily,risk);}
+/* NM-FINANCE-OVERVIEW-END */
 const NmVisionIcon = makeIcon("🔭");
 /* «چشم‌انداز»: financial goals + life goals + gratitude in one layer, three collapsible sections */
 function NmVisionLayer({ strategyNode, goalsProps, lifeProps, gratitudeProps, onExport, onExportPdf, canExport }) {
@@ -10060,7 +10072,7 @@ function NmVisionLayer({ strategyNode, goalsProps, lifeProps, gratitudeProps, on
     RE(NmCollapsible, { title: "شکر گزاری", subtitle: "فهرست شکرگزاری", icon: "🙏", defaultOpen: false }, RE(GratitudeChecklistLayer, { ...gratitudeProps, embedded: true })),
     canExport ? RE("div", { className: "flex gap-2 mt-3 mb-4" }, btn(onExport, "خروجی Excel", "var(--text-primary)"), btn(onExportPdf, "خروجی PDF", "var(--accent-gold)")) : null);
 }
-const NmTodayIcon = makeIcon("🌅");
+
 const NM_FAB_KEY = "namello_fab_pos_v1", NM_FAB_SIZE = 54;
 /* position helpers (pure): the button is kept fully on screen, and the saved position is stored as screen fractions so rotation/resize keep it sensible */
 function nmFabClamp(pos, vw, vh) { const pad = 8, mx = Math.max(pad, vw - NM_FAB_SIZE - pad), my = Math.max(pad, vh - NM_FAB_SIZE - pad); return { x: Math.min(mx, Math.max(pad, pos.x)), y: Math.min(my, Math.max(pad, pos.y)) }; }
@@ -10088,77 +10100,7 @@ function NmQuickLogFab({ onClick }) {
       RE("line", { x1: 12, y1: 4.5, x2: 12, y2: 19.5, stroke: "currentColor", strokeWidth: 3, strokeLinecap: "round" }),
       RE("line", { x1: 4.5, y1: 12, x2: 19.5, y2: 12, stroke: "currentColor", strokeWidth: 3, strokeLinecap: "round" })));
 }
-function NmTodayCheckin({ todayStr }) {
-  const [ck, saveCk] = nmV102UseStored(NM_CHECKIN_KEY, {});
-  return RE("div", { className: "rounded-xl p-3 mb-3", style: NM_V102_CARD },
-    RE("div", { className: "text-[11px] font-semibold mb-2", style: { color: "var(--accent-gold)" } }, "🧭 ثبت حال ذهنی امروز"),
-    RE(NmV102MoodEntry, { checkins: ck, saveCheckins: saveCk, date: todayStr, showDate: false }));
-}
-function NmTodayInsight({ ins }) {
-  const b = (v, c) => RE("b", { style: { color: c || "var(--text-primary)", ...NM_V102_MONO } }, v);
-  let tone = "var(--text-secondary)", body;
-  if (ins.key === "consec") { tone = "#F87171"; body = ["ضرر پشت‌سرهم امروز: ", b(ins.n, "#F87171"), "؛ یک وقفه کوتاه بگیرید و پیش از معامله بعدی دلیل ورود را دوباره بنویسید."]; }
-  else if (ins.key === "mistake") { tone = "#FBBF24"; body = ["تکرارشونده‌ترین خطای ۳۰ روز اخیر: ", b(ins.label, "#FBBF24"), " · ", b(ins.n), " بار. پیش از ورود، آن را یک بار چک کنید."]; }
-  else if (ins.key === "weekday_bad") { tone = "#FBBF24"; body = ["در ۹۰ روز گذشته، میانگین هر معامله شما در روزهای ", ins.day, " منفی بوده است: ", b(nmV102Sgn(ins.avg), "#F87171"), " (", b(ins.n), " معامله). امروز با احتیاط بیشتری معامله کنید."]; }
-  else if (ins.key === "weekday_good") { tone = "#34D399"; body = ["در ۹۰ روز گذشته، روزهای ", ins.day, " برای شما سودده بوده‌اند: ", b(nmV102Sgn(ins.avg), "#34D399"), " (", b(ins.n), " معامله). همان قواعد همیشگی را حفظ کنید."]; }
-  else body = ["هنوز داده کافی برای یک هشدار شخصی وجود ندارد؛ با ثبت منظم معاملات، الگوهای شما اینجا نمایش داده می‌شود."];
-  return RE("div", { className: "rounded-xl p-3 mb-3 text-[11px] leading-6", style: { ...NM_V102_CARD, borderInlineStart: "4px solid " + tone, color: "var(--text-secondary)" } },
-    RE("div", { className: "text-[10px] font-semibold mb-1", style: { color: tone } }, "💡 تمرکز امروز"), RE("div", null, body));
-}
-const NM_TD_YELLOW_BTN = { background: "#FEF9C3", color: "#854D0E", border: "1px solid #FDE047" };
-function NmTodayLayer({ trades, todayStr, weekdayFa, activeAccount, riskStatus, mistakeOptions, onQuickLog, onGoTab, onDeleteTrade, onCloseTrade, onOpenRiskSettings }) {
-  const m = React.useMemo(() => nmTdTodayModel(trades, todayStr), [trades, todayStr]);
-  const strip = React.useMemo(() => nmTdWeekStrip(trades, todayStr), [trades, todayStr]);
-  const labelOf = React.useCallback(k => ((mistakeOptions || []).find(o => o[0] === k) || (typeof NM_REVIEW_MISTAKES !== "undefined" ? NM_REVIEW_MISTAKES.find(o => o[0] === k) : null) || [k, k])[1], [mistakeOptions]);
-  const ins = React.useMemo(() => nmTdInsight(trades, todayStr, m, labelOf), [trades, todayStr, m, labelOf]);
-  const maxAbs = Math.max(1, ...strip.map(d => Math.abs(d.pnl)));
-  const lvl = riskStatus ? (riskStatus.level === "hit" ? "#F87171" : riskStatus.level === "warn" ? "#F59E0B" : "#34D399") : "var(--text-muted)";
-  /* one list: every open trade (needs a result) first, then today's closed trades, newest first */
-  const rows = [...m.open.slice().sort((a, b) => `${b.date || ""}T${b.time || ""}`.localeCompare(`${a.date || ""}T${a.time || ""}`)), ...m.closed.slice().reverse()];
-  return RE("div", { className: "px-4 mt-4" },
-    RE(NmLayerHeading, { title: "امروز", Icon: NmTodayIcon, hideHelp: true }),
-    !activeAccount ? RE("div", { className: "text-center text-[12px] py-10", style: { color: "var(--text-muted)" } }, "ابتدا از زبانه ژورنال یک حساب ایجاد کنید. یا پس از بازیابی فایل پشتیبان در نمایه تنظیمات، یک حساب در نمایه ژورنال انتخاب کنید.") :
-    RE("div", null,
-      RE("div", { className: "rounded-2xl p-4 mb-3 text-center", style: { ...NM_V102_CARD, border: "1px solid " + (m.n ? nmV102Tone(m.pnl) : "var(--border-1)") } },
-        RE("div", { className: "text-[10px]", style: { color: "var(--text-muted)" } }, weekdayFa + " · " + todayStr),
-        RE("div", { className: "text-[34px] font-extrabold mt-1", style: { color: m.n ? nmV102Tone(m.pnl) : "var(--text-muted)", ...NM_V102_MONO } }, m.n ? nmV102Sgn(m.pnl) : "0.00"),
-        RE("div", { className: "text-[10px]", style: { color: "var(--text-muted)" } }, "سود و زیان امروز"),
-        RE("div", { className: "grid grid-cols-4 gap-2 mt-3 text-center" },
-          [["معاملات", String(m.n)], ["سود / ضرر", m.wins + " / " + m.losses], ["نرخ برد", m.winRate === null ? "—" : nmV102Num(m.winRate, 0) + "%"], ["جمع R", m.sumR === null ? "—" : nmV102Sgn(m.sumR, 2)]].map(([l, v]) => RE("div", { key: l },
-            RE("div", { className: "text-[13px] font-bold", style: { color: "var(--text-primary)", ...NM_V102_MONO } }, v),
-            RE("div", { className: "text-[9px]", style: { color: "var(--text-muted)" } }, l)))),
-        RE("button", { type: "button", onClick: onQuickLog, className: "w-full mt-4 py-3 rounded-2xl text-[14px] font-bold", style: { background: "var(--accent-gold)", color: "#111" } }, "➕ ثبت سریع")),
-      RE("div", { className: "rounded-xl p-3 mb-3", style: NM_V102_CARD },
-        RE("div", { className: "text-[11px] font-semibold mb-2", style: { color: "var(--accent-gold)" } }, "معاملات امروز"),
-        rows.length ? rows.map(t => { const isOpen = t.status === "open"; return RE("div", { key: t.id, className: "flex items-center gap-2 text-[11px] py-1.5", style: { borderBottom: "1px solid color-mix(in srgb, var(--border-1) 50%, transparent)" } },
-          RE("span", { className: "w-11 shrink-0", style: { color: "var(--text-muted)", ...NM_V102_MONO } }, isOpen && t.date !== todayStr ? String(t.date || "").slice(5) : (isOpen ? t.time : (t.closedTime || t.closeTime || t.time)) || ""),
-          RE("span", { className: "flex-1 min-w-0 truncate", style: { color: "var(--text-primary)", ...NM_V102_MONO } }, (t.pair || "—") + " " + (String(t.direction || "").toLowerCase() === "sell" ? "▼" : String(t.direction || "").toLowerCase() === "buy" ? "▲" : "")),
-          isOpen ? RE("button", { type: "button", onClick: () => onCloseTrade(t), className: "px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap", style: { background: "var(--accent-gold)", color: "#111" } }, "ثبت نتیجه معامله")
-                 : RE("span", { className: "font-semibold", style: { color: nmV102Tone(Number(t.pnl)), ...NM_V102_MONO } }, nmV102Sgn(Number(t.pnl))),
-          RE("button", { type: "button", "aria-label": "delete", onClick: () => onDeleteTrade(t), className: "px-1.5 text-[12px]", style: { color: "var(--text-muted)" } }, "🗑")); }) :
-          RE("div", { className: "text-[10px]", style: { color: "var(--text-muted)" } }, "هنوز معامله‌ای برای امروز ثبت نشده است.")),
-      RE("div", { className: "rounded-xl p-3 mb-3", style: { ...NM_V102_CARD, borderInlineStart: "4px solid " + lvl } },
-        riskStatus ? RE("div", null,
-          RE("div", { className: "flex justify-between text-[11px] mb-1.5" }, RE("span", { style: { color: "var(--text-secondary)" } }, "سقف ضرر روزانه"),
-            RE("span", { style: { color: lvl, ...NM_V102_MONO } }, nmV102Num(riskStatus.loss, 2) + " / " + nmV102Num(riskStatus.capUsd, 2))),
-          RE("div", { className: "rounded-full overflow-hidden", style: { height: 7, background: "var(--bg-card2)" } }, RE("div", { style: { width: Math.min(100, riskStatus.usedPct) + "%", height: "100%", background: lvl } })),
-          riskStatus.reasons.length ? RE("div", { className: "text-[11px] font-bold mt-2", style: { color: "#F87171" } }, "⛔ " + riskStatus.reasons.join(" · ") + " — امروز دیگر معامله نکن.") :
-            RE("div", { className: "text-[10px] mt-2", style: { color: "var(--text-muted)" } }, "باقی‌مانده تا سقف: ", RE("b", { style: NM_V102_MONO }, nmV102Num(riskStatus.remaining, 2)))) :
-          RE("div", null,
-            RE("div", { className: "text-[11px] font-semibold", style: { color: "var(--text-primary)" } }, "محافظ ریسک روزانه غیرفعال است"),
-            RE("div", { className: "text-[10px] mt-1 leading-5", style: { color: "var(--text-muted)" } }, "سقف ضرر روزانه، مهم‌ترین قانون برای جلوگیری از یک روز بد است."),
-            RE("button", { type: "button", onClick: onOpenRiskSettings, className: "mt-2 px-3 py-1.5 rounded-lg text-[11px] font-semibold", style: NM_TD_YELLOW_BTN }, "تنظیم سقف ضرر"))),
-      RE(NmTodayInsight, { ins }),
-      RE(NmTodayCheckin, { todayStr }),
-      RE("div", { className: "rounded-xl p-3 mb-3", style: NM_V102_CARD },
-        RE("div", { className: "text-[11px] font-semibold mb-2", style: { color: "var(--accent-gold)" } }, "۷ روز اخیر"),
-        RE("div", { className: "grid grid-cols-7 gap-1.5", style: { direction: "rtl" } }, strip.map(d => RE("div", { key: d.date, className: "text-center rounded-lg py-1.5", title: d.date + " · " + d.n,
-          style: { background: d.n ? "color-mix(in srgb, " + (d.pnl >= 0 ? "#34D399" : "#F87171") + " " + (15 + Math.round(Math.abs(d.pnl) / maxAbs * 40)) + "%, var(--bg-card2))" : "var(--bg-card2)", border: d.date === todayStr ? "1px solid var(--accent-gold)" : "1px solid transparent" } },
-          RE("div", { className: "text-[9px]", style: { color: "var(--text-primary)", opacity: 0.85 } }, d.date.slice(8)),
-          RE("div", { className: "text-[10px] font-bold", style: { color: "var(--text-primary)", ...NM_V102_MONO } }, d.n ? nmV102Sgn(d.pnl, 0) : "·"))))),
-      RE("button", { type: "button", onClick: () => onGoTab("dashboard"), className: "w-full py-2.5 rounded-xl text-[11px] font-semibold", style: NM_TD_YELLOW_BTN }, "مشاهده تحلیل کامل در داشبورد")));
-}
-/* NM-TODAY-UI-END */
+
 
 
 function NmDashboard({trades,startingBalance,todayStr,onEditTrade,onPersistTrades,activeAccount,plans,dayPlans,chartPlans,setPlans,setDayPlans,setChartPlans,statisticalAnalysisSection,baseAccounts,selectedBaseAccounts,onToggleBaseAccount,onSelectBaseType,onToggleAllBaseAccounts,onOpenBasePicker,showBasePicker,accountTypeOf,onExportAdvancedExcel,onExportAdvancedPdf,onExportComprehensiveExcel,onExportComprehensivePdf,dashboardDataSource,onDashboardDataSourceChange,statementTrades,statementImporting,statementImportError,onImportDashboardStatementFiles,onClearDashboardStatement,dashboardStatementTrades,psychologyDataSource,setPsychologyDataSource,psychOptions,accountTradesMap,accountTypes}){
@@ -10652,8 +10594,6 @@ function App() {
     const [showBestConditionsList, setShowBestConditionsList] = useState(false);
     const [quickLaunchSettings, setQuickLaunchSettings] = useState(DEFAULT_QUICK_LAUNCH_SETTINGS);
     const [themeMode, setThemeMode] = useState("dark");
-    const [systemDark, setSystemDark] = useState(() => nmSystemPrefersDark());
-    const [themeMenuOpen, setThemeMenuOpen] = useState(false);
     const [appTheme, setAppTheme] = useState(() => { try { return localStorage.getItem("ns_namello_app_theme_v1") || "classic"; } catch (e) { return "classic"; } });
     const [iconTheme, setIconTheme] = useState(() => { try { return localStorage.getItem("ns_namello_icon_theme_v1") || "default"; } catch (e) { return "default"; } });
     const [iconWeekly, setIconWeekly] = useState(() => { try { return localStorage.getItem("ns_namello_icon_weekly_v1") === "1"; } catch (e) { return false; } });
@@ -11681,33 +11621,19 @@ function App() {
     useEffect(() => {
         document.documentElement.dir = appLanguage === "en" ? "ltr" : "rtl";
         document.documentElement.lang = appLanguage;
+        window.__nmToggleLanguage = () => persistAppLanguage(appLanguage === "fa" ? "en" : "fa");
         nmInstallEnglishTranslator(appLanguage);
-    }, [appLanguage]);
+        return () => { window.__nmToggleLanguage = null; };
+    }, [appLanguage, persistAppLanguage]);
     // چه رنگ زمینه (تیره/روشن) و چه فونت انتخابی رو روی خودِ <html> اعمال می‌کنیم؛ چون همه‌ی
     // رنگ‌های اصلیِ اپ از var(--bg-page) و مشابه‌ها استفاده می‌کنن (به‌جای هگزِ ثابت)، همین یک
     // خط کل اپ رو بازرنگ‌آمیزی می‌کنه. رنگ نوار وضعیتِ گوشی (meta theme-color) هم هماهنگ می‌شه.
-    const resolvedTheme = nmResolveTheme(themeMode, systemDark);
+    const resolvedTheme = nmResolveTheme(themeMode);
     useEffect(() => {
         document.documentElement.dataset.theme = resolvedTheme;
         nmApplyAppTheme(appTheme, resolvedTheme);
     }, [resolvedTheme, appTheme]);
     /* follow the phone's dark-mode setting live (also re-checked when the app returns to the foreground) */
-    useEffect(() => {
-        let mq; try { mq = window.matchMedia("(prefers-color-scheme: dark)"); } catch (e) { window.__nmSystemTheme = dark => setSystemDark(!!dark); setSystemDark(nmSystemPrefersDark()); return () => { window.__nmSystemTheme = null; }; }
-        const on = () => setSystemDark(nmSystemPrefersDark());
-        window.__nmSystemTheme = dark => setSystemDark(!!dark);   // called by MainActivity.onConfigurationChanged / onResume
-        on();
-        if (mq.addEventListener) mq.addEventListener("change", on); else if (mq.addListener) mq.addListener(on);
-        document.addEventListener("visibilitychange", on); window.addEventListener("focus", on);
-        return () => { if (mq.removeEventListener) mq.removeEventListener("change", on); else if (mq.removeListener) mq.removeListener(on); document.removeEventListener("visibilitychange", on); window.removeEventListener("focus", on); window.__nmSystemTheme = null; };
-    }, []);
-    useEffect(() => {
-        if (!themeMenuOpen) return;
-        const h = e => { const t = e.target; if (!(t && t.closest && t.closest("#nm-theme-menu, #nm-theme-toggle"))) setThemeMenuOpen(false); };
-        const k = e => { if (e.key === "Escape") setThemeMenuOpen(false); };
-        document.addEventListener("pointerdown", h, true); document.addEventListener("keydown", k);
-        return () => { document.removeEventListener("pointerdown", h, true); document.removeEventListener("keydown", k); };
-    }, [themeMenuOpen]);
     useEffect(() => { nmApplyIconTheme(iconTheme, iconWeekly ? dayKey : null); }, [iconTheme, iconWeekly, dayKey]);
     useEffect(() => { const id = setInterval(() => setDayKey(k => { const n = nmWeekdayKey(); return n === k ? k : n; }), 60000); return () => clearInterval(id); }, []);
     useEffect(() => { try { if (window.NamelloAndroid && window.NamelloAndroid.setNavBarMode) window.NamelloAndroid.setNavBarMode(navBarMode); } catch (e) { } }, [navBarMode]);
@@ -14330,11 +14256,8 @@ function App() {
                     React.createElement("span", { dir: "ltr", style: { unicodeBidi: "isolate", whiteSpace: "nowrap" } }, NM_APP_NAME, React.createElement("sup", { "aria-label": "نسخه " + NM_VERSION_NAME, style: { fontSize: 6, fontWeight: 600, lineHeight: 0, marginLeft: 1, verticalAlign: "super", color: "var(--text-muted)" } }, NM_VERSION_NAME))),
                 React.createElement("div", { className: "flex items-center gap-2" },
                     React.createElement("span", { "aria-hidden": true, className: "w-8 h-8 inline-block" }),
-                    React.createElement("button", { id: "nm-theme-toggle", onClick: () => setThemeMenuOpen(v => !v), "aria-haspopup": "menu", "aria-expanded": themeMenuOpen, className: "w-8 h-8 rounded-full flex items-center justify-center", style: { position: "absolute", left: "50%", transform: "translateX(-50%)", top: "max(24px, calc(var(--nm-safe-top, env(safe-area-inset-top, 0px)) + 14px))", zIndex: 5, background: "var(--bg-card2)", border: "1px solid var(--border-2)" }, "aria-label": "انتخاب تم صفحه" },
-                        themeMode === "system" ? React.createElement(NmSystemThemeIcon, { size: 14, color: "var(--accent-gold)" }) : themeMode === "dark" ? React.createElement(Moon, { size: 14, color: "var(--accent-gold)" }) : React.createElement(Sun, { size: 14, color: "var(--accent-gold)" })),
-                    themeMenuOpen && React.createElement("div", { id: "nm-theme-menu", role: "menu", "aria-label": "انتخاب تم صفحه", style: { position: "absolute", left: "50%", transform: "translateX(-50%)", top: "calc(max(24px, calc(var(--nm-safe-top, env(safe-area-inset-top, 0px)) + 14px)) + 40px)", zIndex: 30, minWidth: 176, padding: 6, borderRadius: 14, background: "var(--bg-card)", border: "1px solid var(--border-2)", boxShadow: "0 10px 30px #00000066" } },
-                        [["dark", "settings_theme_dark", Moon], ["light", "settings_theme_light", Sun], ["system", "settings_theme_system", NmSystemThemeIcon]].map(([k, lbl, Ico]) => React.createElement("button", { key: k, type: "button", role: "menuitemradio", "aria-checked": themeMode === k, onClick: () => { persistThemeMode(k); setThemeMenuOpen(false); }, className: "w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-[12px] font-medium", style: { background: themeMode === k ? "color-mix(in srgb, var(--accent-gold) 13%, transparent)" : "transparent", color: themeMode === k ? "var(--accent-gold)" : "var(--text-primary)" } },
-                            React.createElement(Ico, { size: 14 }), React.createElement("span", { style: { flex: 1, textAlign: "start" } }, t(lbl), k === "system" ? " (" + t(systemDark ? "settings_theme_dark" : "settings_theme_light") + ")" : ""), themeMode === k ? React.createElement("span", { "aria-hidden": true }, "✓") : null))),
+                    React.createElement("button", { id: "nm-theme-toggle", type: "button", onClick: () => persistThemeMode(themeMode === "dark" ? "light" : "dark"), className: "w-8 h-8 rounded-full flex items-center justify-center", style: { position: "absolute", left: "50%", transform: "translateX(-50%)", top: "max(24px, calc(var(--nm-safe-top, env(safe-area-inset-top, 0px)) + 14px))", zIndex: 5, background: "var(--bg-card2)", border: "1px solid var(--border-2)" }, "aria-label": themeMode === "dark" ? "Switch to light theme" : "Switch to dark theme", title: themeMode === "dark" ? "روشن" : "تیره" },
+                        themeMode === "dark" ? React.createElement(Sun, { size: 14, color: "var(--accent-gold)" }) : React.createElement(Moon, { size: 14, color: "var(--accent-gold)" })),
                     React.createElement("span", { id: "nm-player-mini-slot", className: "inline-flex" }),
                     null)),
             React.createElement("div", { className: "flex items-baseline gap-2" },
@@ -14356,7 +14279,6 @@ function App() {
         tab === "dashboard" && (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (RE(NmDashboardRootBoundary, null, RE(NmDashboard, { trades: dashboardSelectedTrades, startingBalance: dashboardStartingBalance, todayStr: todayStr, activeAccount: activeAccount, onEditTrade: openEditTrade, onPersistTrades: persistTrades, plans: tradePlans, dayPlans: dayPlans, chartPlans: chartPlans, setPlans: persistTradePlans, setDayPlans: persistDayPlans, setChartPlans: persistChartPlans, statisticalAnalysisSection: nmStatisticalAnalysisSection, baseAccounts: accounts, selectedBaseAccounts: dashboardSelectedAccounts, onToggleBaseAccount: toggleStatsAccount, onSelectBaseType: selectStatsAccountsByType, onToggleAllBaseAccounts: toggleAllStatsAccounts, onOpenBasePicker: () => setShowStatsAccountPicker(v => !v), showBasePicker: showStatsAccountPicker, accountTypeOf: accTypeOf, onExportAdvancedExcel: exportDashboardAdvancedExcel, onExportAdvancedPdf: exportDashboardAdvancedPdf, onExportComprehensiveExcel: exportDashboardComprehensiveExcel, onExportComprehensivePdf: exportDashboardComprehensivePdf, dashboardDataSource: dashboardDataSource, onDashboardDataSourceChange: setDashboardDataSource, statementTrades: statementTrades, statementImporting: statementImporting, statementImportError: statementImportError, onImportDashboardStatementFiles: importStatementFiles, onClearDashboardStatement: clearStatementTrades, dashboardStatementTrades: dashboardStatementTrades, psychologyDataSource: psychologyDataSource, setPsychologyDataSource: setPsychologyDataSource, psychOptions: psychOptions, accountTradesMap: Object.fromEntries(accounts.map(c=>[c,c===activeAccount?trades:(multiAccountTradesCache[c]||[])])), accountTypes: accountTypes })))),
         riskStatus && riskStatus.level !== "ok" && RE(NmRiskBanner, { status: riskStatus, onOpen: () => setShowAccSettings(true) }),
         licenseOpen && RE(NmLicenseSheet, { onClose: () => setLicenseOpen(false) }),
-        tab === "today" && RE(NmTodayLayer, { trades, todayStr, weekdayFa: todayWeekday, activeAccount, riskStatus, mistakeOptions: disciplineOptions, onQuickLog: openQuickTradeForm, onGoTab: setTab, onCloseTrade: (t) => openCloseForm(t), onOpenRiskSettings: () => setShowAccSettings(true), onDeleteTrade: (t) => askDeleteConfirm(appLanguage === "en" ? "Delete this trade?" : "این معامله حذف شود؟", () => persistTrades(trades.filter(x => x.id !== t.id))) }),
         activeAccount && !showOpenForm && tab !== "settings" && tab !== "about" && RE(NmQuickLogFab, { onClick: openQuickTradeForm }),
         tab === "live" && (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (React.createElement("div", { className: "px-4 mt-4" },
             React.createElement(NmLayerHeading, { title: appLanguage === "en" ? "Sessions" : "نشست‌ها", image: "./icon-sessions.png", action: React.createElement("button", { type: "button", onClick: openSessionSettings, className: "nm-layer-heading-settings", "aria-label": t("live_session_settings") }, React.createElement(SettingsIcon, { size: 14, color: "var(--text-secondary)" })) }),
@@ -14765,6 +14687,7 @@ function App() {
                     React.createElement("div", { className: "text-[9px] mt-1.5", style: { color: "var(--text-muted)" } }, `${financeSourceTrades.length} معامله بسته‌شده از صورت‌حساب`))),
             !activeAccount ? (React.createElement("div", { className: "rounded-xl p-4 text-center text-sm", style: { background: "var(--bg-card)", color: "var(--text-muted)" } }, appLanguage === "en" ? "First create an account from the Profile tab." : "اول از زبانه ژورنال یک حساب ایجاد کن.")) : (React.createElement(React.Fragment, null,
                 RE(NmCashFlowSection, { accounts, accountTypes, activeAccount, accSettings, trades, onOpenSettings: () => setShowAccSettings(true) }),
+                RE(NmFinanceOverview, { trades: financeSourceTrades, startingBalance: accSettings.startingBalance, accountSettings: accSettings }),
                 RE(NmCollapsible, { title: "شاخص‌های مالی", subtitle: "بازه، آمار عملکرد مالی و ریسک ورشکستگی", icon: "📊", defaultOpen: true },
                 React.createElement("div", { className: "flex gap-1 mb-4 pb-1 w-full", style: { overflow: "hidden" } }, ["daily", "weekly", "monthly", "quarterly", "yearly", "all"].map(r => (React.createElement("button", { key: r, onClick: () => setFinancePeriod(r), className: "flex-1 min-w-0 px-1 py-1.5 rounded-full text-[10px] whitespace-nowrap text-center", style: { background: financePeriod === r ? "var(--accent-gold)" : "var(--bg-card)", color: financePeriod === r ? "var(--bg-page)" : "var(--text-secondary)", border: "1px solid var(--border-1)" } }, rl(r, appLanguage))))),
                 React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-2" },
@@ -15254,9 +15177,7 @@ function App() {
                     React.createElement("button", { onClick: () => persistThemeMode("light"), className: "flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[12px] font-medium", style: { background: themeMode === "light" ? "color-mix(in srgb, var(--accent-gold) 13%, transparent)" : "var(--bg-card2)", color: themeMode === "light" ? "var(--accent-gold)" : "var(--text-secondary)", border: `1px solid ${themeMode === "light" ? "color-mix(in srgb, var(--accent-gold) 33%, transparent)" : "var(--border-2)"}` } },
                         React.createElement(Sun, { size: 13 }),
                         " ", t("settings_theme_light")),
-                    React.createElement("button", { onClick: () => persistThemeMode("system"), className: "flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[12px] font-medium", style: { background: themeMode === "system" ? "color-mix(in srgb, var(--accent-gold) 13%, transparent)" : "var(--bg-card2)", color: themeMode === "system" ? "var(--accent-gold)" : "var(--text-secondary)", border: `1px solid ${themeMode === "system" ? "color-mix(in srgb, var(--accent-gold) 33%, transparent)" : "var(--border-2)"}` } },
-                        React.createElement(NmSystemThemeIcon, { size: 13 }),
-                        " ", t("settings_theme_system") + " (" + t(systemDark ? "settings_theme_dark" : "settings_theme_light") + ")"))),
+                    )),
             RE(NmAppThemeCard, { value: appTheme, onChange: persistAppTheme }),
             RE(NmIconThemeCard, { value: iconTheme, onChange: persistIconTheme, weekly: iconWeekly, onWeeklyChange: persistIconWeekly, todayKey: dayKey, showToast }),
             RE(NmNavLayoutCard, { value: navLayout, onChange: persistNavLayout }),
@@ -15363,7 +15284,7 @@ function App() {
             React.createElement("p", { className: "text-sm leading-6", style: { color: "var(--text-secondary)" } }, appLanguage === "en" ? "About Namello and its capabilities are available at the end of Settings." : "بخش درباره نملو و قابلیت‌های برنامه در انتهای لایه تنظیمات قرار دارد."),
             React.createElement("button", { type: "button", onClick: () => setTab("settings"), className: "mt-3 px-4 py-2 rounded-lg text-sm", style: { background: "var(--accent-gold)", color: "var(--bg-page)" } }, appLanguage === "en" ? "Open Settings" : "رفتن به تنظیمات"))),
         navLayout !== "vertical" && React.createElement("div", { className: "fixed bottom-0 left-0 right-0 flex overflow-x-auto", style: { background: "var(--bg-card)", borderTop: "1px solid var(--border-1)" } }, navOrder.filter(key => key !== "about").map(key => {
-            const meta = { today:[t("tab_today"),NmTodayIcon], vision:[t("tab_vision"),NmVisionIcon], dashboard:[t("tab_dashboard"),LineChartIcon,"./icon-dashboard-logo.png"], live:[t("tab_live"),Clock,"./icon-sessions.png"], news:[t("tab_news"),Newspaper], journal:[t("tab_journal"),TrendingUp,"./icon-journal.png"], marketeval:[t("tab_marketeval"),Target], calendar:[t("tab_calendar"),CalendarIcon], finance:[t("tab_finance"),Wallet], systems:[t("tab_systems"),BarChart3], strategy:[t("tab_strategy"),ListChecks], goals:[t("tab_goals"),Flag], lifegoals:[t("tab_lifegoals"),TreeIcon], gratitude:[t("tab_gratitude"),Heart], psychology:[t("tab_psychology"),Brain], exportall:[t("tab_exportall"),FileSpreadsheet], library:[t("tab_library"),BookOpen], settings:[t("tab_settings"),SettingsIcon], about:[t("tab_about"),Info] }[key] || [key,Info];
+            const meta = { vision:[t("tab_vision"),NmVisionIcon], dashboard:[t("tab_dashboard"),LineChartIcon,"./icon-dashboard-logo.png"], live:[t("tab_live"),Clock,"./icon-sessions.png"], news:[t("tab_news"),Newspaper], journal:[t("tab_journal"),TrendingUp,"./icon-journal.png"], marketeval:[t("tab_marketeval"),Target], calendar:[t("tab_calendar"),CalendarIcon], finance:[t("tab_finance"),Wallet], systems:[t("tab_systems"),BarChart3], strategy:[t("tab_strategy"),ListChecks], goals:[t("tab_goals"),Flag], lifegoals:[t("tab_lifegoals"),TreeIcon], gratitude:[t("tab_gratitude"),Heart], psychology:[t("tab_psychology"),Brain], exportall:[t("tab_exportall"),FileSpreadsheet], library:[t("tab_library"),BookOpen], settings:[t("tab_settings"),SettingsIcon], about:[t("tab_about"),Info] }[key] || [key,Info];
             const label=meta[0], Icon=meta[1], navImage=meta[2];
             return React.createElement("button", { key, onClick:()=>setTab(key), className:"nm-nav-item flex flex-col items-center gap-1 py-2.5 shrink-0 "+(tab===key?"nm-nav-active":""), style:{width:68,color:tab===key?"var(--accent-gold)":"var(--text-muted)"}},
                 React.createElement("span", { className:"nm-layer-icon", style:{background:"var(--bg-card2)"}}, navImage ? React.createElement("img",{src:navImage,alt:label,className:"w-full h-full rounded-[9px] object-contain",style:{background:"var(--bg-card2)"}}) : React.createElement(Icon,{size:17})),
@@ -15550,6 +15471,7 @@ function App() {
                             : React.createElement("span", { className: "text-[12px]", style: { color: "var(--text-secondary)" } }, "خیر", (newsEvents || []).length ? null : React.createElement("span", { className: "text-[9px]", style: { color: "var(--text-muted)" } }, " · تقویم اخبار هنوز بارگذاری نشده است"));
                     })()))),
                 qOrd(6, dayPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:dayPlans[0],answers:openForm.dayPlanAnswers||{},onChange:v=>setOpenForm(f=>({...f,dayPlanAnswers:v,dayPlanReadinessPct:nmReadinessScore(dayPlans[0],v)})),onPlanChange:p=>persistDayPlans([p]),label:numLabel(6,"آمادگی برنامه روزانه"),tickOnly:true})),
+                qOrd(39, React.createElement(NmJournalMentalReadinessField, { date: openForm.date, label: numLabel(39, "آمادگی روانی") })),
                 qOrd(7, chartPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:chartPlans[0],answers:openForm.chartAnswers||{},onChange:v=>setOpenForm(f=>({...f,chartAnswers:v,chartReadinessPct:nmReadinessScore(chartPlans[0],v)})),onPlanChange:p=>persistChartPlans([p]),label:numLabel(7,"ارزیابی نمودار"),tickOnly:true})),
                 qOrd(8, React.createElement(Field, { label: RE("span", { className: "flex items-center gap-1.5" }, numLabel(8, appLanguage === "en" ? "Fractal" : "فراکتال"), JournalEditToggle({ editMode: fractalEditMode, onToggle: () => setFractalEditMode(m => !m) })) },
                     React.createElement("div", { style: { position: "relative", paddingTop: 6 } },
@@ -16013,6 +15935,7 @@ function App() {
                 React.createElement(Field, { label: "جفت‌ارز" },
                     React.createElement("select", { value: editForm.pair, onChange: e => onEditFieldChange("pair", e.target.value), className: "w-full bg-transparent outline-none text-sm", style: { color: "var(--text-primary)" } }, pairs.map(p => (React.createElement("option", { key: p, value: p, style: { background: "var(--bg-card2)" } }, p))))),
                 dayPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:dayPlans[0],answers:editForm.dayPlanAnswers||{},onChange:v=>onEditFieldChange("dayPlanAnswers",v),onPlanChange:p=>persistDayPlans([p]),label:numLabel(6,"آمادگی برنامه روزانه"),tickOnly:true}),
+                React.createElement(NmJournalMentalReadinessField, { date: editForm.date, label: numLabel(39, "آمادگی روانی") }),
                 chartPlans[0] && React.createElement(NmJournalPlanChecklistField,{plan:chartPlans[0],answers:editForm.chartAnswers||{},onChange:v=>onEditFieldChange("chartAnswers",v),onPlanChange:p=>persistChartPlans([p]),label:numLabel(7,"ارزیابی نمودار"),tickOnly:true}),
                 React.createElement(Field, { label: "سیستم‌های معاملاتی بازه زمانی اصلی (چند تا هم می‌تونی انتخاب کنی)" },
                     React.createElement("div", { className: "flex flex-wrap gap-1.5 nm-journal-option-list" }, systems.map(s => {
