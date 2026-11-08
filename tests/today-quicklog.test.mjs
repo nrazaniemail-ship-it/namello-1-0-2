@@ -148,6 +148,7 @@ test("What's New: the release note has a full English entry", () => {
 test("Today layer is retired; mental readiness is captured in Journal instead", () => {
   assert.ok(!html.includes("function NmTodayLayer("));
   assert.ok(html.includes("function NmJournalMentalReadinessField"));
-  assert.ok(html.includes('qOrd(39, React.createElement(NmJournalMentalReadinessField, { date: openForm.date, label: numLabel(39, "آمادگی روانی") }))'));
-  assert.ok(html.includes('React.createElement(NmJournalMentalReadinessField, { date: editForm.date, label: numLabel(39, "آمادگی روانی") })'));
+  assert.ok(html.includes('qOrd(7, React.createElement(NmJournalMentalReadinessField, { answers: openForm.mentalAnswers || {}, onChange: v => setOpenForm(f => ({ ...f, mentalAnswers: v })), label: numLabel(7, "آمادگی روانی") }))'));
+  assert.ok(html.includes('React.createElement(NmJournalMentalReadinessField, { answers: editForm.mentalAnswers || {}, onChange: v => onEditFieldChange("mentalAnswers", v), label: numLabel(7, "آمادگی روانی") })'));
+  assert.ok(html.includes('7: "آمادگی روانی"'));
 });
