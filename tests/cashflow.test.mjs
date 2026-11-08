@@ -99,7 +99,9 @@ test("settings: «دفترچه راهنما» box sits right after the template 
   const iTpl = html.indexOf('" ذخیره تنظیمات فعلی")))))),'), iGuide = html.indexOf("RE(NmUserGuideCard, null),"), iLic = html.indexOf("RE(NmLicensePanelCard, null),", iTpl);
   assert.ok(iTpl > 0 && iTpl < iGuide && iGuide < iLic, "guide comes after «قالب» and before the license/appearance boxes");
   const g = html.slice(html.indexOf("const NM_USER_GUIDE_FA"), html.indexOf("const NM_USER_GUIDE_EN"));
-  for (const t of ["امروز", "ژورنال", "نشست‌ها", "اخبار", "داشبورد", "ارزیابی بازار", "تقویم", "مالی", "سیستم‌ها", "چشم‌انداز", "خروجی جامع", "کتابخانه", "تنظیمات", "درباره برنامه"]) assert.ok(g.includes(`t: "${t}"`), t);
+  for (const t of ["ژورنال", "نشست‌ها", "اخبار", "داشبورد", "ارزیابی بازار", "تقویم", "سیستم‌ها", "چشم‌انداز", "خروجی جامع", "کتابخانه", "تنظیمات", "درباره برنامه"]) assert.ok(g.includes(`t: "${t}"`), t);
+  assert.ok(!g.includes('t: "امروز"') && !g.includes('t: "مالی"'), "retired Today and standalone Finance layers must not appear in the guide");
+  assert.ok(g.includes("مدیریت مالی"), "Dashboard guide must cover the integrated Financial Management section");
   assert.ok(html.includes('title: "دفترچه راهنما"') && html.includes("NmCollapsible"));
   const row = html.slice(html.indexOf("strategies.map((s, i) =>"), html.indexOf("strategies.map((s, i) =>") + 2500);
   assert.ok(row.includes('className: "flex-1", style: { minWidth: 0 }') && row.includes("items-start"), "strategy text column may shrink so long text wraps instead of being clipped");
