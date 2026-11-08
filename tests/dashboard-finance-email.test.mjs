@@ -12,7 +12,7 @@ test("Theme resolver is accessed safely from the React app scope", () => {
 
 test("Finance Management is embedded as the first collapsible dashboard section", () => {
   assert.ok(html.includes('tab === "dashboard" && React.createElement("details"'));
-  assert.ok(html.includes('"💰 مدیریت مالی"'));
+  assert.ok(html.includes('React.createElement("span", { className: "text-sm", "aria-hidden": true }, "💰")'));
   assert.ok(html.includes('RE(NmHeaderDots, {title:"مدیریت مالی"})'));
   assert.ok(html.includes("nm-finance-toggle-icon"));
   assert.ok(html.includes("details[open] > summary .nm-finance-toggle-icon svg"));
@@ -21,18 +21,20 @@ test("Finance Management is embedded as the first collapsible dashboard section"
   assert.ok(!html.includes('"finance","systems"'));
 });
 
-test("Only the top-page language switch remains", () => {
+test("Only the top-page language switch remains and toggles the active short code", () => {
   assert.ok(html.includes('id: "nm-theme-toggle"'));
+  assert.ok(html.includes('id: "nm-language-toggle"'));
+  assert.ok(html.includes('appLanguage === "fa" ? "EN" : "FA"'));
   assert.ok(!html.includes('nm-layer-language-toggle'));
   assert.ok(html.includes('const routes = { journal: "journal", dashboard: "dashboard", finance: "dashboard", sessions: "live" };'));
 });
 
-test("Backup email preference and delivery are wired through authenticated backend", () => {
-  assert.ok(html.includes('ارسال خودکار فایل پشتیبان به ایمیل کاربر'));
-  assert.ok(html.includes('type: "email"'));
-  assert.ok(html.includes('function nmBkEmailIfEnabled'));
-  assert.ok(html.includes(String.raw`if (backupEmailEnabled && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))`));
-  assert.ok(html.includes('nmBkEmailIfEnabled(name, text)'));
+test("Backend account Sync and automatic backup email UI are intentionally hidden", () => {
+  assert.ok(!html.includes('RE(NmBackendSyncCard, { showToast })'));
+  assert.ok(!html.includes('ارسال خودکار فایل پشتیبان به ایمیل کاربر'));
+  assert.ok(!html.includes('type: "email"'));
+  assert.ok(!html.includes('function nmBkEmailIfEnabled'));
+  assert.ok(html.includes('title: "امنیت، پشتیبانی"'));
   assert.ok(backend.includes("app.post('/v1/backup/email', auth"));
   assert.ok(backend.includes("RESEND_API_KEY"));
   assert.ok(backend.includes("NAMELLO_BACKUP_FROM"));
