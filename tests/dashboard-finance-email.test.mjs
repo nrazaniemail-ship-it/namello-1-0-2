@@ -28,6 +28,7 @@ test("Backup email preference and delivery are wired through authenticated backe
   assert.ok(html.includes('ارسال خودکار فایل پشتیبان به ایمیل کاربر'));
   assert.ok(html.includes('type: "email"'));
   assert.ok(html.includes('function nmBkEmailIfEnabled'));
+  assert.ok(html.includes(String.raw`if (backupEmailEnabled && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))`));
   assert.ok(html.includes('nmBkEmailIfEnabled(name, text)'));
   assert.ok(backend.includes("app.post('/v1/backup/email', auth"));
   assert.ok(backend.includes("RESEND_API_KEY"));
