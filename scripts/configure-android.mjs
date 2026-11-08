@@ -351,7 +351,7 @@ if (existsSync(wrapperProperties)) {
   }
   wrapperConfig = wrapperConfig.replace(/^distributionUrl=.*$/m, (line) =>
     line.replace("services.gradle.org/distributions/", "downloads.gradle.org/distributions/")
-        .replace(/-all\\.zip$/, "-bin.zip")
+        .replace(/-all[.]zip$/, "-bin.zip")
   );
   await writeFile(wrapperProperties, wrapperConfig);
 }
