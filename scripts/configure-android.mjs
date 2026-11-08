@@ -347,7 +347,7 @@ if (existsSync(wrapperProperties)) {
   if (/^networkTimeout=/m.test(wrapperConfig)) {
     wrapperConfig = wrapperConfig.replace(/^networkTimeout=\d+$/m, "networkTimeout=120000");
   } else {
-    wrapperConfig = wrapperConfig.trimEnd() + "\\nnetworkTimeout=120000\\n";
+    wrapperConfig = wrapperConfig.trimEnd() + "\nnetworkTimeout=120000\n";
   }
   await writeFile(wrapperProperties, wrapperConfig);
 }
