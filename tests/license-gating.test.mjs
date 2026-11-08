@@ -16,6 +16,9 @@ test("Cafe Bazaar catalog matches all five configured products, terms and Rial p
   assert.match(html, /productId: "namello_pro_3_months".*title: "اشتراک سه‌ماهه نملو پرو".*typeLabel: "اشتراکی".*duration: "۹۰ روزه".*price: "۳٬۰۰۰٬۰۰۰ ریال".*priceValue: "3000000"/);
   assert.match(html, /productId: "namello_pro_monthly".*title: "اشتراک ماهانه نملو پرو".*typeLabel: "اشتراکی".*duration: "۳۰ روزه".*price: "۱٬۵۰۰٬۰۰۰ ریال".*priceValue: "1500000"/);
   assert.match(html, /const NM_PRO_TRIAL_MS = 7 \* 24 \* 60 \* 60 \* 1000;/);
+  assert.match(html, /const NM_TRIAL_PRODUCT_ID = "trial_subscription"/);
+  assert.match(html, /NM_PRO_PAID_PRODUCT_IDS/);
+  assert.match(html, /\(x\.productId \|\| x\.sku\) === NM_TRIAL_PRODUCT_ID/);
 });
 
 test("Bazaar billing bridge verifies subscriptions and supports every selected SKU", () => {
