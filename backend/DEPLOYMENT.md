@@ -24,6 +24,6 @@ The server stores only account metadata and encrypted sync envelopes; it does no
 
 - `RESEND_API_KEY`: کلید API سرویس Resend
 - `NAMELLO_BACKUP_FROM`: نشانی فرستنده‌ی تأییدشده در Resend، مانند `Namello Backups <backups@example.com>`
-- `MAX_BODY_BYTES`: در صورت نیاز برای فایل‌های بزرگ‌تر، حداقل ۱۵۷۲۸۶۴۰ بایت (پیش‌فرض ۱۵ مگابایت)
+- `MAX_BODY_BYTES`: در صورت نیاز برای فایل‌های بزرگ‌تر، حداقل ۱۶۷۷۷۲۱۶ بایت (پیش‌فرض ۱۶ مگابایت)
 
 ارسال فقط برای نشست Backend احراز هویت‌شده انجام می‌شود. برنامه فایل پشتیبان را پس از ایجاد موفق به مسیر `POST /v1/backup/email` می‌فرستد؛ در صورت نبود تنظیمات ایمیل، فایل محلی همچنان ساخته می‌شود و وضعیت ارسال ناموفق به کاربر گزارش می‌شود.
