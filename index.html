@@ -9911,12 +9911,12 @@ function NmLicensePanel({ showPrices = true } = {}) {
       },
         RE("div", { className: "text-[12px] font-bold" }, isEnglish ? plan.enTitle : plan.title),
         RE("div", { className: "text-[10px] mt-1", style: { color: "var(--text-muted)" } }, isEnglish ? plan.enDuration : plan.duration),
-        showPrices ? RE("div", { className: "text-[11px] font-bold mt-2", style: { color: "var(--accent-gold)" } }, prices[plan.productId] || (isEnglish ? plan.enPrice : plan.price)) : null);
+        showPrices ? RE("div", { className: "text-[11px] font-bold mt-2", style: { color: "var(--accent-gold)" } }, (plan.isTrial ? (isEnglish ? plan.enPrice : plan.price) : (prices[plan.productId] || (isEnglish ? plan.enPrice : plan.price)))) : null);
     })),
     RE("div", { className: "rounded-xl p-3 mb-3", style: { background: "var(--bg-card2)" } },
       RE("div", { className: "text-[12px] font-bold", style: { color: "var(--text-primary)" } }, isEnglish ? selectedPlan.enTitle : selectedPlan.title),
       RE("div", { className: "text-[10px] mt-1", style: { color: "var(--text-secondary)" } }, isEnglish ? selectedPlan.enDuration : selectedPlan.duration),
-      showPrices ? RE("div", { className: "text-[12px] font-bold mt-1", style: { color: "var(--accent-gold)" } }, prices[selectedPlan.productId] || (isEnglish ? selectedPlan.enPrice : selectedPlan.price)) : null,
+      showPrices ? RE("div", { className: "text-[12px] font-bold mt-1", style: { color: "var(--accent-gold)" } }, (selectedPlan.isTrial ? (isEnglish ? selectedPlan.enPrice : selectedPlan.price) : (prices[selectedPlan.productId] || (isEnglish ? selectedPlan.enPrice : selectedPlan.price)))) : null,
       RE("div", { className: "text-[10px] leading-5 mt-2", style: { color: "var(--text-muted)" } }, "اشتراک از طریق کافه‌بازار خریداری و همان‌جا مدیریت می‌شود.")),
     err ? RE("div", { role: "alert", className: "text-[10px] leading-5 mb-2", style: { color: "#F87171" } }, err) : null,
     RE("button", { type: "button", disabled: busy, onClick: purchase, className: "w-full px-4 py-3 rounded-xl text-[12px] font-bold", style: { background: "var(--accent-gold)", color: "#111" } }, busy ? "در حال اتصال به کافه‌بازار…" : "خرید اشتراک Namello Pro"),
