@@ -176,9 +176,8 @@ test("floating + : drag moves it and never fires a click; tapping still opens th
 /* ---------- navigation: goals + life goals + gratitude became «چشم‌انداز» ---------- */
 test("nav: strategy + goals + life goals + gratitude are one 'vision' tab; saved orders are migrated in place", () => {
   const orderSource = constLine("NM_DEFAULT_NAV_ORDER");
-  const D = JSON.parse(orderSource.slice(orderSource.indexOf("=") + 1, orderSource.lastIndexOf(";")).trim());
-  assert.ok(D.includes("vision") && !["strategy", "goals", "lifegoals", "gratitude"].some(k => D.includes(k)));
-  assert.ok(D.indexOf("vision") === D.indexOf("systems") + 1, "sits where the old layers were");
+  assert.ok(orderSource.includes('"vision"') && !["strategy", "goals", "lifegoals", "gratitude"].some(k => orderSource.includes('"' + k + '"')));
+  assert.ok(orderSource.includes('"systems","vision"'), "sits where the old layers were");
   const migrationStart = html.indexOf("function nmNormalizeNavOrder(");
   assert.ok(migrationStart >= 0, "saved navigation migration function exists");
   const migration = html.slice(migrationStart, migrationStart + 1400);
