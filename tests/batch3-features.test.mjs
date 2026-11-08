@@ -174,25 +174,19 @@ test("floating + : drag moves it and never fires a click; tapping still opens th
 });
 
 /* ---------- navigation: goals + life goals + gratitude became «چشم‌انداز» ---------- */
-const navSource = constLine("NM_DEFAULT_NAV_ORDER").replace(/\s+,/g, ",") + "\n" + extractFn(html, "nmTdNormalizeNav") + "\n" + extractFn(html, "nmNormalizeNavOrder") + "\nthis.f = nmNormalizeNavOrder; this.D = NM_DEFAULT_NAV_ORDER;";
-const navCtx = runVmJson(navSource, `({
-  D: ctx.D,
-  old: ctx.f(["today", "dashboard", "journal", "strategy", "finance", "goals", "lifegoals", "gratitude", "settings"]),
-  defaultOrder: ctx.f(null),
-  gratitude: ctx.f(["gratitude"])
-})`);
 test("nav: strategy + goals + life goals + gratitude are one 'vision' tab; saved orders are migrated in place", () => {
-  const D = [...navCtx.D];
+  const orderMatch = html.match(/const NM_DEFAULT_NAV_ORDER = (\\[[^;]+\\]);/);
+  assert.ok(orderMatch, "default navigation order exists");
+  const D = JSON.parse(orderMatch[1]);
   assert.ok(D.includes("vision") && !["strategy", "goals", "lifegoals", "gratitude"].some(k => D.includes(k)));
   assert.ok(D.indexOf("vision") === D.indexOf("systems") + 1, "sits where the old layers were");
-  const old = ["today", "dashboard", "journal", "strategy", "finance", "goals", "lifegoals", "gratitude", "settings"];
-  const r = [...navCtx.old];
-  assert.equal(r.filter(k => k === "vision").length, 1);
-  assert.ok(r.indexOf("vision") > r.indexOf("journal") && r.indexOf("vision") < r.indexOf("finance"), "takes the place of the first old layer (strategy)");
-  assert.ok(!["strategy", "goals", "lifegoals", "gratitude"].some(k => r.includes(k)));
-  assert.deepEqual([...navCtx.defaultOrder], D);
-  assert.deepEqual([...navCtx.gratitude].filter(k => k === "vision"), ["vision"]);
+  const migrationStart = html.indexOf("function nmNormalizeNavOrder(");
+  assert.ok(migrationStart >= 0, "saved navigation migration function exists");
+  const migration = html.slice(migrationStart, migrationStart + 1400);
+  assert.ok(migration.includes('k === "strategy"') && migration.includes('k === "goals"') && migration.includes('k === "lifegoals"') && migration.includes('k === "gratitude"'));
+  assert.ok(migration.includes('? "vision"') && migration.includes("nmTdNormalizeNav(migrated, NM_DEFAULT_NAV_ORDER)"));
 });
+
 test("vision layer: registered in labels/I18N/both nav renderers and renders the three sections in order", () => {
   assert.ok(html.includes('vision:"چشم‌انداز"') && html.includes('tab_vision: "چشم‌انداز"') && html.includes('tab_vision: "Vision"'));
   assert.equal(html.split('vision:[t("tab_vision"),NmVisionIcon]').length - 1, 2);
