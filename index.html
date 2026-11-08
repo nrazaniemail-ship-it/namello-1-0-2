@@ -884,7 +884,7 @@ const EN_UI_PHRASES = {
   "فعال‌سازی اعلان‌های هشدار نشست‌ها":"Enable Session Alarm Notifications","تنظیمات نشست‌ها":"Session Settings","اشتراک نشست‌ها":"Session Overlap","هشدار شروع":"Start Alarm","هشدار پایان":"End Alarm","تا پایان":"until end","تا شروع":"until start","بدون نشست":"No Session",
   "همین الان فعال هستند":"Active Right Now","در حال حاضر هیچ نشست یا کیل‌زونی فعال نیست":"No session or kill zone is currently active",
   "نمایه":"Profile","داشبورد":"Dashboard","اخبار":"News","ژورنال":"Journal","سیستم‌ها":"Systems","استراتژی":"Strategy","مالی":"Finance","تحلیل":"Analysis","ارزیابی صورت‌حساب MT4/5 و TradingView":"Statement Review","ارزیابی رفتار بازار":"Market Behavior Evaluation","اهداف معامله گری":"Trading Goals","اهداف معامله‌گری":"Trading Goals","اهداف زندگی":"Life Goals","شکر گزاری":"Gratitude","روانشناسی":"Psychology","خروجی کل":"Full Export",
-  "رنگ زمینه برنامه":"App Background","قلم برنامه":"App Font","زبان برنامه":"App Language","منبع ذخیره‌سازی و پشتیبان":"Storage & Backup Source","امنیت، پشتیبانی":"Security, Backup, Cloud Storage & Namello Backend","انتخاب پوشه":"Select Folder","پشتیبان‌گیری خودکار":"Automatic Backup","حافظه‌ی داخلی برنامه":"App Internal Storage","ادغام با داده‌های فعلی":"Merge with Existing Data","جایگزینی کامل داده‌ها":"Replace All Data",
+  "رنگ زمینه برنامه":"App Background","قلم برنامه":"App Font","زبان برنامه":"App Language","منبع ذخیره‌سازی و پشتیبان":"Storage & Backup Source","امنیت، پشتیبانی":"Security & Support","انتخاب پوشه":"Select Folder","پشتیبان‌گیری خودکار":"Automatic Backup","حافظه‌ی داخلی برنامه":"App Internal Storage","ادغام با داده‌های فعلی":"Merge with Existing Data","جایگزینی کامل داده‌ها":"Replace All Data",
   "بخش":"Section","جمع/باز کردن":"Expand/Collapse","برای جمع/باز کردن این بخش کلیک کنید":"Click to expand/collapse this section","نسخه":"Version","نسخه‌ی برنامه":"App Version","نسخهٔ پایه و بازطراحی‌شده":"Base and redesigned release","آخرین تغییرات نسخه‌ی":"Latest changes in version","نسخه شما آخرین نسخه است":"Your app is up to date",
   "قسمت قبلی":"Previous Episode","قسمت بعدی":"Next Episode","پخش/توقف":"Play/Pause","پخش":"Play","توقف":"Pause","تغییر سرعت پخش":"Playback Speed","Loop خاموش":"Loop Off",
   "پخش صوتی":"Audio Playback","بارگذاری عکس":"Upload Image","بارگذاری فایل":"Upload File","آدرس":"Address","مسیر":"Path","ذخیره فایل":"Save File",
@@ -5067,20 +5067,9 @@ async function nmBkSaveSnapshot(name, text) {
     list = list.slice(0, 3);
     await nmIdbSet("snapshots", list);
 }
-async function nmBkEmailIfEnabled(filename, text) {
-    const meta = await nmBkLoadMeta();
-    if (!meta.emailBackupEnabled) return { skipped: true };
-    const email = String(meta.backupEmail || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "آدرس ایمیل پشتیبان معتبر نیست." };
-    try {
-        const bytes = new TextEncoder().encode(String(text));
-        let binary = "";
-        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-        await nmBackendRequest("/v1/backup/email", { method: "POST", body: JSON.stringify({ email, filename: String(filename || "Namello-backup.json"), fileBase64: btoa(binary) }) });
-        return { sent: true };
-    } catch (e) {
-        return { error: String(e && e.message || e || "email_send_failed") };
-    }
+async function nmBkEmailIfEnabled() {
+    // Email delivery is intentionally disabled in this release; saved recipient metadata is preserved.
+    return { skipped: true, reason: "disabled_in_settings" };
 }
 /* ایجاد فایل پشتیبان (دستی) — باید مستقیم از روی کلیک کاربر صدا زده شود (چون انتخاب‌گر پوشه به «حرکت کاربر» نیاز دارد) */
 async function nmBkCreateManual() {
@@ -5434,13 +5423,9 @@ function NmBackupCard({ showToast }) {
     const [restoreOpen, setRestoreOpen] = useState(false);
     const [snaps, setSnaps] = useState([]);
     const [hasPre, setHasPre] = useState(false);
-    const [backupEmail, setBackupEmail] = useState("");
-    const [backupEmailEnabled, setBackupEmailEnabled] = useState(false);
     const reload = useCallback(async () => {
         const loadedMeta = await nmBkLoadMeta();
         setMeta(loadedMeta);
-        setBackupEmail(loadedMeta.backupEmail || "");
-        setBackupEmailEnabled(!!loadedMeta.emailBackupEnabled);
         setSnaps((await nmIdbGet("snapshots")) || []);
         setHasPre(!!(await nmIdbGet("preRestore")));
     }, []);
@@ -5451,12 +5436,6 @@ function NmBackupCard({ showToast }) {
         return () => window.removeEventListener("namello-backup-changed", f);
     }, []);
     const saveMeta = async (patch) => { const m = { ...(await nmBkLoadMeta()), ...patch }; await nmBkSaveMeta(m); };
-    const saveBackupEmail = async () => {
-        const email = String(backupEmail || "").trim();
-        if (backupEmailEnabled && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast("لطفاً یک آدرس ایمیل معتبر وارد کن."); return; }
-        await saveMeta({ backupEmail: email, emailBackupEnabled: backupEmailEnabled });
-        showToast("تنظیمات ارسال ایمیل پشتیبان ذخیره شد.");
-    };
     const onCreate = async () => {
         if (busy) return;
         setBusy(true);
@@ -14321,7 +14300,7 @@ function App() {
                     React.createElement("span", { dir: "ltr", style: { unicodeBidi: "isolate", whiteSpace: "nowrap" } }, NM_APP_NAME, React.createElement("sup", { "aria-label": "نسخه " + NM_VERSION_NAME, style: { fontSize: 6, fontWeight: 600, lineHeight: 0, marginLeft: 1, verticalAlign: "super", color: "var(--text-muted)" } }, NM_VERSION_NAME))),
                 React.createElement("div", { className: "flex items-center gap-2" },
                     React.createElement("span", { "aria-hidden": true, className: "w-8 h-8 inline-block" }),
-                    React.createElement("button", { id: "nm-language-toggle", type: "button", onClick: () => persistAppLanguage(appLanguage === "fa" ? "en" : "fa"), className: "h-8 px-2 rounded-full flex items-center justify-center text-[10px] font-bold", style: { position: "absolute", left: "12px", top: "max(24px, calc(var(--nm-safe-top, env(safe-area-inset-top, 0px)) + 14px))", zIndex: 5, background: "var(--bg-card2)", border: "1px solid var(--border-2)", color: "var(--accent-gold)" }, "aria-label": "Switch language", title: appLanguage === "fa" ? "English" : "فارسی" }, appLanguage === "fa" ? "EN" : "FA"),
+                    React.createElement("button", { id: "nm-language-toggle", type: "button", onClick: () => persistAppLanguage(appLanguage === "fa" ? "en" : "fa"), className: "h-8 px-2 rounded-full flex items-center justify-center text-[10px] font-bold", style: { position: "absolute", left: "12px", top: "max(24px, calc(var(--nm-safe-top, env(safe-area-inset-top, 0px)) + 14px))", zIndex: 5, background: "var(--bg-card2)", border: "1px solid var(--border-2)", color: "var(--accent-gold)" }, "aria-label": "Switch language", title: appLanguage === "fa" ? "English" : "فارسی" }, appLanguage === "fa" ? "FA" : "EN"),
                     React.createElement("button", { id: "nm-theme-toggle", type: "button", onClick: () => persistThemeMode(themeMode === "dark" ? "light" : "dark"), className: "w-8 h-8 rounded-full flex items-center justify-center", style: { position: "absolute", left: "50%", transform: "translateX(-50%)", top: "max(24px, calc(var(--nm-safe-top, env(safe-area-inset-top, 0px)) + 14px))", zIndex: 5, background: "var(--bg-card2)", border: "1px solid var(--border-2)" }, "aria-label": themeMode === "dark" ? "Switch to light theme" : "Switch to dark theme", title: themeMode === "dark" ? "روشن" : "تیره" },
                         themeMode === "dark" ? React.createElement(Sun, { size: 14, color: "var(--accent-gold)" }) : React.createElement(Moon, { size: 14, color: "var(--accent-gold)" })),
                     React.createElement("span", { id: "nm-player-mini-slot", className: "inline-flex" }),
@@ -14724,7 +14703,7 @@ function App() {
             lang: appLanguage,
         }))),
         tab === "dashboard" && React.createElement("div", { className: "mx-4 mt-4 mb-2" }, RE(NmLayerHeading, { title: "داشبورد عملکرد", image: "./icon-dashboard-logo.png" })),
-        tab === "dashboard" && React.createElement("details", { className: "mx-4 mb-3 rounded-2xl overflow-hidden", style: { background: "var(--bg-card)", border: "1px solid var(--border-1)", boxShadow: "0 4px 16px rgba(0,0,0,.06)" } }, React.createElement("summary", { className: "flex items-center justify-between gap-2 px-4 py-3 cursor-pointer font-extrabold text-[14px]", style: { color: "var(--text-primary)", background: "var(--bg-card)" } }, RE(NmHeaderDots, {title:"مدیریت مالی"}), React.createElement("span", { className: "flex-1 text-right" }, "مدیریت مالی"), React.createElement("span", { className: "flex items-center gap-1.5 rounded-lg px-2 py-1.5 shrink-0", style: { background: "var(--bg-card2)", border: "1px solid var(--border-2)" } }, React.createElement("span", { className: "text-sm", "aria-hidden": true }, "💰"), React.createElement("span", { className: "nm-finance-toggle-icon nm-collapse-chevron", "aria-hidden": true }, React.createElement(ChevronDown, { size: 16, color: "var(--accent-gold)" })))), (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (React.createElement("div", { className: "px-4 mt-4" },
+        tab === "dashboard" && React.createElement("details", { className: "mx-4 mb-3 rounded-xl overflow-hidden", style: { background: "var(--bg-card)", border: "1px solid var(--border-1)" } }, React.createElement("summary", { className: "nm-collapsible-row px-3 py-3 cursor-pointer", style: { color: "var(--text-primary)", background: "transparent", listStyle: "none" } }, React.createElement("span", { className: "nm-settings-chevron nm-collapsible-chevron shrink-0", "aria-hidden": true }, React.createElement("span", { className: "nm-finance-toggle-icon", "aria-hidden": true }, React.createElement(ChevronDown, { size: 14, color: "var(--accent-gold)" }))), React.createElement("div", { className: "nm-collapsible-copy" }, React.createElement("div", { className: "flex items-center gap-2" }, React.createElement("span", { className: "nm-layer-heading-icon", "aria-hidden": true }, "💰"), React.createElement("h3", { className: "text-[13px] font-semibold", style: { color: "var(--text-primary)" } }, "مدیریت مالی"))), RE(NmHeaderDots, { title: "مدیریت مالی" })), (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (React.createElement("div", { className: "px-4 mt-4" },
             React.createElement("button", { type: "button", onClick: () => setShowFinanceSourcePicker(v => !v), className: "w-full flex items-center justify-between rounded-xl px-3 py-2.5 mb-2", style: { background: "color-mix(in srgb, #F59E0B 7%, var(--bg-card2))", border: "1px solid color-mix(in srgb, #F59E0B 25%, var(--border-2))", color: "var(--text-primary)" }, "aria-expanded": showFinanceSourcePicker },
                 React.createElement("span", { className: "text-[12px] font-semibold" }, "منبع ارزیابی مالی"),
                 React.createElement("span", { className: "nm-settings-chevron nm-collapse-chevron", "aria-hidden": true }, showFinanceSourcePicker ? React.createElement(ChevronUp, { size: 14, color: "var(--accent-gold)" }) : React.createElement(ChevronDown, { size: 14, color: "var(--accent-gold)" }))),
@@ -15252,7 +15231,7 @@ tab === "dashboard" && (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("
             RE(NmSettingsErrorBoundary, null, RE(NmNavOrderCard, { value: navOrder, onChange: persistNavOrder })),
             RE(NmGate, { feature: "settings_notifications" }, RE(NmNotificationsSettings, { config, onToggleAlarm: toggleEventAlarm, notifPermission, onRequestPermission: requestNotifPermission })),
             RE(NmLibrarySettingsCard, { open: !!openSettingsSection.library, onToggle: () => toggleSettingsSection("library") }),
-            RE(NmCollapsible, { title: "امنیت، پشتیبانی", subtitle: "امنیت داده، پشتیبان، Google Drive و حساب/Sync چنددستگاهی", icon: "🔐", defaultOpen: false },
+            RE(NmCollapsible, { title: "امنیت، پشتیبانی", subtitle: "امنیت داده و مدیریت پشتیبان‌گیری و بازیابی", icon: "🔐", defaultOpen: false },
                 RE(NmAppLockCard, { showToast }),
                 RE(NmBackupCard, { showToast }),
                 RE(NmStorageCard, { showToast })
