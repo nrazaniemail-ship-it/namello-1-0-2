@@ -340,6 +340,18 @@ if (existing) {
   }
 }
 
+/* 4c. Raise the Gradle distribution download timeout: GitHub runners can exceed the wrapper's 10s default. */
+const wrapperProperties = path.join(ANDROID, "gradle/wrapper/gradle-wrapper.properties");
+if (existsSync(wrapperProperties)) {
+  let wrapperConfig = await readFile(wrapperProperties, "utf8");
+  if (/^networkTimeout=/m.test(wrapperConfig)) {
+    wrapperConfig = wrapperConfig.replace(/^networkTimeout=\d+$/m, "networkTimeout=120000");
+  } else {
+    wrapperConfig = wrapperConfig.trimEnd() + "\\nnetworkTimeout=120000\\n";
+  }
+  await writeFile(wrapperProperties, wrapperConfig);
+}
+
 /* 5. notification icon */
 await mkdir(path.join(MAIN, "res/drawable"), { recursive: true });
 await copyFile("native/android/ic_stat_namello.xml", path.join(MAIN, "res/drawable/ic_stat_namello.xml"));
