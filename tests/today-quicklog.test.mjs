@@ -23,14 +23,14 @@ this.api = { NM_QUICK_ENTRY_ITEMS, NM_ENTRY_ITEM_LABELS, nmQuickEntryState, nmQu
 const A = ctx.api;
 const mk = (date, pnl, x = {}) => ({ status: "closed", date, time: "10:00", pnl, ...x });
 
-test("quick entry: default visible set is 1-11, 15, 25, 33-35, 37 (item 36 now lives under More)", () => {
-  assert.deepEqual([...A.NM_QUICK_ENTRY_ITEMS], [1, 2, 3, 4, 5, 6, 39, 7, 8, 9, 10, 11, 15, 25, 33, 34, 35, 37]);
+test("quick entry: default visible set includes mental readiness as item 7", () => {
+  assert.deepEqual([...A.NM_QUICK_ENTRY_ITEMS], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 26, 34, 35, 36, 38]);
   const full = Array.from({ length: 39 }, (_, i) => i + 1);
   assert.ok(full.every(n => A.nmQuickEntryState(n, false, false) === "show"), "full entry shows everything");
   const hidden = full.filter(n => A.nmQuickEntryState(n, true, false) === "hide");
-  assert.deepEqual(hidden, [12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 36, 38]);
+  assert.deepEqual(hidden, [13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 37, 39]);
   assert.ok(full.every(n => A.nmQuickEntryState(n, true, true) !== "hide"), "More reveals every hidden item");
-  assert.equal(A.nmQuickEntryState(36, true, true), "extra"); assert.equal(A.nmQuickEntryState(15, true, true), "show");
+  assert.equal(A.nmQuickEntryState(37, true, true), "extra"); assert.equal(A.nmQuickEntryState(16, true, true), "show");
 });
 test("quick entry: custom profile decides the visible set; bad data falls back safely", () => {
   const items = [1, 3, 36];
@@ -105,9 +105,9 @@ test("entry form: every numbered item keeps its number and is routed through the
     const routed = new RegExp("qOrd\\(" + n + ",").test(form) || new RegExp("qCell\\(" + n + ",").test(form);
     assert.ok(routed, "item " + n + " must be controlled by the quick-entry settings");
   }
-  assert.ok(form.includes("qGroup([1, 2],") && form.includes("qGroup([27, 28],"), "two-item rows");
-  assert.ok(form.includes("qOrd(39, React.createElement(NmJournalMentalReadinessField"), "mental readiness is a numbered quick/full item");
-  assert.ok(html.includes("function NmJournalMentalReadinessField") && html.includes("NM_CHECKIN_KEY"), "Journal mental readiness shares the psychology store");
+  assert.ok(form.includes("qGroup([1, 2],") && form.includes("qGroup([28, 29],"), "two-item rows");
+  assert.ok(form.includes("qOrd(7, React.createElement(NmJournalMentalReadinessField"), "mental readiness is a numbered quick/full item");
+  assert.ok(html.includes("function NmJournalMentalReadinessField") && html.includes("NM_MENTAL_PLAN_KEY") && html.includes("mentalAnswers"), "Journal mental readiness shares the psychology store");
   assert.ok(/qOrd\(40, RE\(NmCustomFieldsFormSection/.test(form), "custom inputs are always under More");
   assert.ok(form.includes("entrySaveBtn(40)") && form.includes("entrySaveBtn(999)") && form.includes("order: 50"));
   assert.ok(form.includes('entryMore ? "▴ کمتر" : "▾ بیشتر"'));
