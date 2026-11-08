@@ -157,7 +157,8 @@ test("nav: strategy + goals + life goals + gratitude are one 'vision' tab; saved
   const old = ["today", "dashboard", "journal", "strategy", "finance", "goals", "lifegoals", "gratitude", "settings"];
   const r = [...navCtx.f(old)];
   assert.equal(r.filter(k => k === "vision").length, 1);
-  assert.ok(r.indexOf("vision") > r.indexOf("journal") && r.indexOf("vision") < r.indexOf("finance"), "takes the place of the first old layer (strategy)");
+  assert.ok(r.indexOf("vision") > r.indexOf("journal") && r.indexOf("vision") < r.indexOf("settings"), "takes the place of the old strategy layer; finance is migrated out of navigation");
+  assert.ok(!r.includes("finance") && r.includes("dashboard"), "finance is embedded in dashboard, not a separate navigation tab");
   assert.ok(!["strategy", "goals", "lifegoals", "gratitude"].some(k => r.includes(k)));
   assert.deepEqual([...navCtx.f(null)], D);
   assert.deepEqual([...navCtx.f(["gratitude"])].filter(k => k === "vision"), ["vision"]);
