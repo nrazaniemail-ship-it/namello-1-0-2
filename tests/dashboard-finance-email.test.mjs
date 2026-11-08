@@ -5,6 +5,11 @@ import fs from "node:fs";
 const html = fs.readFileSync("index.html", "utf8");
 const backend = fs.readFileSync("backend/server.mjs", "utf8");
 
+test("Theme resolver is accessed safely from the React app scope", () => {
+  assert.ok(html.includes("window.nmResolveTheme = nmResolveTheme"));
+  assert.ok(html.includes('const resolvedTheme = typeof window.nmResolveTheme === "function" ? window.nmResolveTheme(themeMode) : "dark";'));
+});
+
 test("Finance Management is embedded as the first collapsible dashboard section", () => {
   assert.ok(html.includes('tab === "dashboard" && React.createElement("details"'));
   assert.ok(html.includes('"💰 مدیریت مالی"'));
