@@ -14,18 +14,18 @@ function extractFn(src, name) {
     const ch = src[p];
     if (quote) {
       if (escaped) escaped = false;
-      else if (ch === "\\\\") escaped = true;
+      else if (ch === "\\") escaped = true;
       else if (ch === quote) quote = "";
       continue;
     }
-    if (ch === "'" || ch === '"' || ch === "`") { quote = ch; continue; }
+    if (ch === "'" || ch === '"' || ch === "\`") { quote = ch; continue; }
     if (ch === "(") parens++;
     else if (ch === ")" && --parens === 0) { p++; break; }
   }
   let j = p, seekingBody = true;
   while (j < src.length && seekingBody) {
-    if (/\\s/.test(src[j])) { j++; continue; }
-    if (src.startsWith("//", j)) { const nl = src.indexOf("\\n", j + 2); j = nl < 0 ? src.length : nl + 1; continue; }
+    if (/\s/.test(src[j])) { j++; continue; }
+    if (src.startsWith("//", j)) { const nl = src.indexOf("\n", j + 2); j = nl < 0 ? src.length : nl + 1; continue; }
     if (src.startsWith("/*", j)) { const close = src.indexOf("*/", j + 2); j = close < 0 ? src.length : close + 2; continue; }
     seekingBody = false;
   }
@@ -34,17 +34,17 @@ function extractFn(src, name) {
   quote = ""; escaped = false;
   for (let k = j; k < src.length; k++) {
     const ch = src[k], next = src[k + 1];
-    if (lineComment) { if (ch === "\\n") lineComment = false; continue; }
+    if (lineComment) { if (ch === "\n") lineComment = false; continue; }
     if (blockComment) { if (ch === "*" && next === "/") { blockComment = false; k++; } continue; }
     if (quote) {
       if (escaped) escaped = false;
-      else if (ch === "\\\\") escaped = true;
+      else if (ch === "\\") escaped = true;
       else if (ch === quote) quote = "";
       continue;
     }
     if (ch === "/" && next === "/") { lineComment = true; k++; continue; }
     if (ch === "/" && next === "*") { blockComment = true; k++; continue; }
-    if (ch === "'" || ch === '"' || ch === "`") { quote = ch; continue; }
+    if (ch === "'" || ch === '"' || ch === "\`") { quote = ch; continue; }
     if (ch === "{") depth++;
     else if (ch === "}" && --depth === 0) return src.slice(i, k + 1);
   }
