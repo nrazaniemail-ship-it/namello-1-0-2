@@ -124,7 +124,16 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleRelease
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon --stacktrace assembleRelease; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle attempt $attempt failed (often a temporary distribution download error); retrying..."
+              sleep $((attempt * 20))
+            fi
+          done
+          exit 1
 
       - name: Restore existing signing keystore
         shell: bash
