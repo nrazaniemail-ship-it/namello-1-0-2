@@ -222,7 +222,7 @@ app.post('/v1/backup/email', auth, async (req, res) => {
   const email = String(req.body?.email || '').trim();
   const filename = path.basename(String(req.body?.filename || 'Namello-backup.json')).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
   const fileBase64 = String(req.body?.fileBase64 || '');
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({ error: 'invalid_email' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'invalid_email' });
   if (!fileBase64 || fileBase64.length > 14 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(fileBase64)) return res.status(400).json({ error: 'invalid_backup_attachment' });
   if (!rateLimit('backup-email:' + req.auth.userId, 6, 60 * 60_000)) return res.status(429).json({ error: 'backup_email_rate_limited' });
   try {

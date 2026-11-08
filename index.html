@@ -5072,7 +5072,7 @@ async function nmBkEmailIfEnabled(filename, text) {
     const meta = await nmBkLoadMeta();
     if (!meta.emailBackupEnabled) return { skipped: true };
     const email = String(meta.backupEmail || "").trim();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return { error: "آدرس ایمیل پشتیبان معتبر نیست." };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "آدرس ایمیل پشتیبان معتبر نیست." };
     try {
         const bytes = new TextEncoder().encode(String(text));
         let binary = "";
