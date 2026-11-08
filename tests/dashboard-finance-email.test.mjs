@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const html = fs.readFileSync("index.html", "utf8");
+const backend = fs.readFileSync("backend/server.mjs", "utf8");
+
+test("Finance Management is embedded as the first collapsible dashboard section", () => {
+  assert.ok(html.includes('tab === "dashboard" && React.createElement("details"'));
+  assert.ok(html.includes('"💰 مدیریت مالی"'));
+  assert.ok(html.indexOf('tab === "dashboard" && React.createElement("details"') < html.indexOf('RE(NmDashboardRootBoundary'));
+  assert.ok(!html.includes('tab === "finance" &&'));
+  assert.ok(!html.includes('"finance","systems"'));
+});
+
+test("Only the top-page language switch remains", () => {
+  assert.ok(html.includes('id: "nm-theme-toggle"'));
+  assert.ok(!html.includes('nm-layer-language-toggle'));
+  assert.ok(html.includes('const routes = { journal: "journal", dashboard: "dashboard", finance: "dashboard", sessions: "live" };'));
+});
+
+test("Backup email preference and delivery are wired through authenticated backend", () => {
+  assert.ok(html.includes('ارسال خودکار فایل پشتیبان به ایمیل کاربر'));
+  assert.ok(html.includes('type: "email"'));
+  assert.ok(html.includes('function nmBkEmailIfEnabled'));
+  assert.ok(html.includes('nmBkEmailIfEnabled(name, text)'));
+  assert.ok(backend.includes("app.post('/v1/backup/email', auth"));
+  assert.ok(backend.includes("RESEND_API_KEY"));
+  assert.ok(backend.includes("NAMELLO_BACKUP_FROM"));
+  assert.ok(backend.includes("attachments: [{ filename, content: fileBase64 }]"));
+});
