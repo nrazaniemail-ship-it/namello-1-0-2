@@ -129,6 +129,8 @@
   .nm-settings-chevron svg { width: 14px !important; height: 14px !important; color: var(--accent-gold) !important; }
   .nm-collapse-chevron { flex: 0 0 28px; }
   .nm-collapse-chevron svg { display: block; }
+  .nm-finance-toggle-icon svg { display: block; transition: transform .16s ease; }
+  details[open] > summary .nm-finance-toggle-icon svg { transform: rotate(180deg); }
   .nm-header-dots { order: -1; width: 32px; height: 32px; min-width: 32px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1; border: 1px solid color-mix(in srgb, var(--border-2) 90%, #fff 10%); border-radius: 9px; background: color-mix(in srgb, var(--bg-card2) 88%, transparent); padding: 0; cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
   .nm-header-dots:hover { background: color-mix(in srgb, var(--accent-gold) 10%, var(--bg-card2)); border-color: color-mix(in srgb, var(--accent-gold) 38%, var(--border-2)); }
   .nm-header-dots:active { transform: scale(.95); }
@@ -3402,7 +3404,6 @@ function PsychologyLayer({ journalTrades, statementTrades, source, setSource, ps
             React.createElement("div", { className: "text-[9px] leading-5 mb-3 px-1", style: { color: "var(--text-muted)" } }, "منبع داده‌ای روانشناسی: ", source === "statement" ? "ارزیابی صورت‌حساب MT4/5 و TradingView" : "معاملات ژورنال"),
             sourcePanel,
             results,
-            RE(NmV102MoodCard, { trades }),
             RE(NmDashboardRecommendations, { title:"توصیه", recommendations, accent:"#14B8A6" }),
         )
     );
@@ -14730,7 +14731,7 @@ function App() {
             lang: appLanguage,
         }))),
         tab === "dashboard" && React.createElement("div", { className: "mx-4 mt-4 mb-2" }, RE(NmLayerHeading, { title: "داشبورد عملکرد", image: "./icon-dashboard-logo.png" })),
-        tab === "dashboard" && React.createElement("details", { className: "mx-4 mb-3 rounded-2xl overflow-hidden", style: { background: "var(--bg-card)", border: "1px solid var(--border-1)", boxShadow: "0 8px 24px rgba(0,0,0,.10)" } }, React.createElement("summary", { className: "flex items-center gap-2 px-4 py-3 cursor-pointer font-extrabold text-[14px]", style: { color: "var(--text-primary)", background: "linear-gradient(110deg, color-mix(in srgb, #F59E0B 16%, var(--bg-card)), var(--bg-card2))" } }, "💰 مدیریت مالی"), (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (React.createElement("div", { className: "px-4 mt-4" },
+        tab === "dashboard" && React.createElement("details", { className: "mx-4 mb-3 rounded-2xl overflow-hidden", style: { background: "var(--bg-card)", border: "1px solid var(--border-1)", boxShadow: "0 8px 24px rgba(0,0,0,.10)" } }, React.createElement("summary", { className: "flex items-center justify-between gap-2 px-4 py-3 cursor-pointer font-extrabold text-[14px]", style: { color: "var(--text-primary)", background: "linear-gradient(110deg, color-mix(in srgb, #F59E0B 16%, var(--bg-card)), var(--bg-card2))" } }, RE(NmHeaderDots, {title:"مدیریت مالی"}), React.createElement("span", { className: "flex-1 text-right" }, "💰 مدیریت مالی"), React.createElement("span", { className: "nm-finance-toggle-icon nm-collapse-chevron shrink-0", "aria-hidden": true }, React.createElement(ChevronDown, { size: 16, color: "var(--accent-gold)" }))), (!nmProAccess ? RE(NmProPaywall, { onBack: () => setTab("journal") }) : (React.createElement("div", { className: "px-4 mt-4" },
             React.createElement("button", { type: "button", onClick: () => setShowFinanceSourcePicker(v => !v), className: "w-full flex items-center justify-between rounded-xl px-3 py-2.5 mb-2", style: { background: "color-mix(in srgb, #F59E0B 7%, var(--bg-card2))", border: "1px solid color-mix(in srgb, #F59E0B 25%, var(--border-2))", color: "var(--text-primary)" }, "aria-expanded": showFinanceSourcePicker },
                 React.createElement("span", { className: "text-[12px] font-semibold" }, "منبع ارزیابی مالی"),
                 React.createElement("span", { className: "nm-settings-chevron nm-collapse-chevron", "aria-hidden": true }, showFinanceSourcePicker ? React.createElement(ChevronUp, { size: 14, color: "var(--accent-gold)" }) : React.createElement(ChevronDown, { size: 14, color: "var(--accent-gold)" }))),

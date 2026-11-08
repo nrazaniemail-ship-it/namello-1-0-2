@@ -132,7 +132,8 @@ test("integration contract: widgets, psychology card, calendar card, backup-safe
     assert.ok(html.includes(`id:"${id}"`), "widget " + id);
   });
   assert.ok(html.includes("nmV102NormalizeLayout(x,NM_DASH_DEFAULT_LAYOUT)"));
-  assert.ok(html.includes("RE(NmV102MoodCard, { trades })"));
+  assert.ok(!html.includes("RE(NmV102MoodCard, { trades })"));
+  assert.ok(html.includes("function NmJournalMentalReadinessField"));
   assert.ok(html.includes("RE(NmV102ReviewCard, { trades, todayStr: todayDateStr })"));
   // user-written data must go through window.storage (covered by gatherAllAppData: keys start with "namello"), never plain localStorage
   assert.ok(/NM_CHECKIN_KEY = "namello_/.test(logic) && /NM_REVIEWS_KEY = "namello_/.test(logic));
