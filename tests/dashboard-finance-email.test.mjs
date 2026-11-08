@@ -12,8 +12,8 @@ test("Theme resolver is accessed safely from the React app scope", () => {
 
 test("Finance Management is embedded as the first collapsible dashboard section", () => {
   assert.ok(html.includes('tab === "dashboard" && React.createElement("details"'));
-  assert.ok(html.includes('React.createElement("span", { className: "text-sm", "aria-hidden": true }, "💰")'));
-  assert.ok(html.includes('RE(NmHeaderDots, {title:"مدیریت مالی"})'));
+  assert.ok(html.includes('React.createElement("span", { className: "nm-layer-heading-icon", "aria-hidden": true }, "💰")'));
+  assert.ok(html.includes('RE(NmHeaderDots, { title: "مدیریت مالی" })'));
   assert.ok(html.includes("nm-finance-toggle-icon"));
   assert.ok(html.includes("details[open] > summary .nm-finance-toggle-icon svg"));
   assert.ok(html.indexOf('tab === "dashboard" && React.createElement("details"') < html.indexOf('RE(NmDashboardRootBoundary'));
@@ -24,7 +24,7 @@ test("Finance Management is embedded as the first collapsible dashboard section"
 test("Only the top-page language switch remains and toggles the active short code", () => {
   assert.ok(html.includes('id: "nm-theme-toggle"'));
   assert.ok(html.includes('id: "nm-language-toggle"'));
-  assert.ok(html.includes('appLanguage === "fa" ? "EN" : "FA"'));
+  assert.ok(html.includes('appLanguage === "fa" ? "FA" : "EN"'));
   assert.ok(!html.includes('nm-layer-language-toggle'));
   assert.ok(html.includes('const routes = { journal: "journal", dashboard: "dashboard", finance: "dashboard", sessions: "live" };'));
 });
