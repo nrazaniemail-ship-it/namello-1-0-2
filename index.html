@@ -5537,7 +5537,7 @@ function NmBackupCard({ showToast }) {
                             RE("span", { style: { color: "var(--text-secondary)" } }, nmFaDateTime(s.at) + " · " + nmFmtKB(s.size)),
                             RE("button", { type: "button", onClick: () => nmBkDownload(s.name, s.text), className: "px-2.5 py-1 rounded-lg", style: { background: nmTint(15), color: "var(--accent-gold)" } }, "دریافت")))),
                     RE("p", { className: "text-[10px] leading-5", style: { color: "var(--text-muted)" } }, (caps.native ? "توجه: پشتیبان خودکار فقط وقتی Namello باز است (یا هنگام باز شدن بعدی) ساخته می‌شود و فایل‌ها در Download/" + NM_BK_NATIVE_DIR + " نگه داشته می‌شوند. آخرین پشتیبان خودکار: " : "توجه: چون Namello یک برنامه وب است، پشتیبان خودکار فقط وقتی برنامه باز است (یا هنگام باز کردن بعدی) اجرا می‌شود؛ برنامه در پس‌زمینه‌ی کاملاً بسته نمی‌تواند پشتیبان بگیرد. آخرین پشتیبان خودکار: ") + (meta.lastAutoAt ? nmFaDateTime(new Date(meta.lastAutoAt).toISOString()) : "هنوز اجرا نشده") + (caps.dir || caps.save ? " · اگر مرورگر دسترسی پوشه را بین اجراها فراموش کند، یک‌بار تایید دوباره لازم است." : "")))
-            ),
+            ))),
         RE(NmRestoreDialog, { open: restoreOpen, onClose: () => setRestoreOpen(false) }));
 }
 
