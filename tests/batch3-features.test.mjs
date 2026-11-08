@@ -197,12 +197,13 @@ test("vision layer: registered in labels/I18N/both nav renderers and renders the
 });
 
 /* ---------- Today layer retired; mental readiness moved into Journal ---------- */
-test("today: navigation layer is removed and its mental check-in is part of the Journal entry form", () => {
+test("today: navigation layer is removed and editable mental readiness is part of the Journal entry form", () => {
   assert.ok(!html.includes("function NmTodayLayer("));
   assert.ok(!html.includes('tab === "today" && RE(NmTodayLayer'));
   assert.ok(html.includes("function NmJournalMentalReadinessField"));
-  assert.ok(html.includes('qOrd(39, React.createElement(NmJournalMentalReadinessField, { date: openForm.date, label: numLabel(39, "آمادگی روانی") }))'));
-  assert.ok(html.includes('React.createElement(NmJournalMentalReadinessField, { date: editForm.date, label: numLabel(39, "آمادگی روانی") })'));
+  assert.ok(html.includes('qOrd(7, React.createElement(NmJournalMentalReadinessField, { answers: openForm.mentalAnswers || {}, onChange: v => setOpenForm(f => ({ ...f, mentalAnswers: v })), label: numLabel(7, "آمادگی روانی") }))'));
+  assert.ok(html.includes('React.createElement(NmJournalMentalReadinessField, { answers: editForm.mentalAnswers || {}, onChange: v => onEditFieldChange("mentalAnswers", v), label: numLabel(7, "آمادگی روانی") })'));
+  assert.ok(html.includes("NM_MENTAL_PLAN_KEY") && html.includes("mentalAnswers: { templateId: \"core-mental-plan\""));
   assert.ok(html.includes("RE(NmV102MoodEntry, { checkins, saveCheckins, showDate: true, logged: model.logged })"));
   const e = html.slice(html.indexOf("function NmV102MoodEntry"), html.indexOf("function NmV102MoodCard"));
   ["mood", "energy", "focus", "stress", "sleep", "note"].forEach(k => assert.ok(e.includes(k)));
