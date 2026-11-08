@@ -175,7 +175,7 @@ test("floating + : drag moves it and never fires a click; tapping still opens th
 
 /* ---------- navigation: goals + life goals + gratitude became «چشم‌انداز» ---------- */
 test("nav: strategy + goals + life goals + gratitude are one 'vision' tab; saved orders are migrated in place", () => {
-  const orderMatch = html.match(/const NM_DEFAULT_NAV_ORDER = (\\[[^;]+\\]);/);
+  const orderMatch = html.match(/const NM_DEFAULT_NAV_ORDER = (\[[^;]+\]);/);
   assert.ok(orderMatch, "default navigation order exists");
   const D = JSON.parse(orderMatch[1]);
   assert.ok(D.includes("vision") && !["strategy", "goals", "lifegoals", "gratitude"].some(k => D.includes(k)));
