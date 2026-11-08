@@ -14,7 +14,7 @@ function extractFn(src, name) {
 function between(a, b) { const i = html.indexOf(a), j = html.indexOf(b); assert.ok(i >= 0 && j > i, a); return html.slice(i, j + b.length); }
 const v102 = between("/* NM-V102-LOGIC-BEGIN", "/* NM-V102-LOGIC-END */");
 const logic = between("/* NM-TODAY-LOGIC-BEGIN", "/* NM-TODAY-LOGIC-END */");
-const ui = between("/* NM-TODAY-UI-BEGIN", "/* NM-TODAY-UI-END */");
+const ui = html.slice(html.indexOf("function NmQuickLogFab"), html.indexOf("function NmDashboard("));
 const ctx = { console, Math, Number, String, Array, Object, Set, Date, JSON, isFinite, Infinity, RegExp, parseFloat };
 vm.createContext(ctx);
 const deps = ["nmDashR", "nmDashNum", "nmDashPnl", "nmDashMetrics"].map(n => extractFn(html, n)).join("\n");
@@ -24,8 +24,8 @@ const A = ctx.api;
 const mk = (date, pnl, x = {}) => ({ status: "closed", date, time: "10:00", pnl, ...x });
 
 test("quick entry: default visible set is 1-11, 15, 25, 33-35, 37 (item 36 now lives under More)", () => {
-  assert.deepEqual([...A.NM_QUICK_ENTRY_ITEMS], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 25, 33, 34, 35, 37]);
-  const full = Array.from({ length: 38 }, (_, i) => i + 1);
+  assert.deepEqual([...A.NM_QUICK_ENTRY_ITEMS], [1, 2, 3, 4, 5, 6, 39, 7, 8, 9, 10, 11, 15, 25, 33, 34, 35, 37]);
+  const full = Array.from({ length: 39 }, (_, i) => i + 1);
   assert.ok(full.every(n => A.nmQuickEntryState(n, false, false) === "show"), "full entry shows everything");
   const hidden = full.filter(n => A.nmQuickEntryState(n, true, false) === "hide");
   assert.deepEqual(hidden, [12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 36, 38]);
@@ -37,13 +37,13 @@ test("quick entry: custom profile decides the visible set; bad data falls back s
   assert.equal(A.nmQuickEntryState(36, true, false, items), "show");
   assert.equal(A.nmQuickEntryState(2, true, false, items), "hide");
   assert.equal(A.nmQuickEntryState(2, true, true, items), "extra");
-  assert.deepEqual([...A.nmQuickItemsClean([3, "5", 5, 0, 39, 2.5, "x", 1])], [1, 3, 5]);
+  assert.deepEqual([...A.nmQuickItemsClean([3, "5", 5, 0, 39, 2.5, "x", 1])], [1, 3, 5, 39]);
   const st = { active: "Mine", profiles: { Mine: { items: [9, 1, 9, 77] } } };
   assert.deepEqual([...A.nmQuickFormActiveItems(st)], [1, 9]);
   assert.deepEqual([...A.nmQuickFormActiveItems({ active: "namello", profiles: st.profiles })], [...A.NM_QUICK_ENTRY_ITEMS]);
   assert.deepEqual([...A.nmQuickFormActiveItems({ active: "Gone", profiles: {} })], [...A.NM_QUICK_ENTRY_ITEMS]);
   assert.deepEqual([...A.nmQuickFormActiveItems(null)], [...A.NM_QUICK_ENTRY_ITEMS]);
-  assert.equal(Object.keys(A.NM_ENTRY_ITEM_LABELS).length, 38);
+  assert.equal(Object.keys(A.NM_ENTRY_ITEM_LABELS).length, 39);
 });
 test("today model: P&L, win rate, consecutive losses, R and open trades", () => {
   const t = [mk("2026-10-19", 100, { time: "09:00", riskDollar: 50 }), mk("2026-10-19", -40, { time: "10:00" }), mk("2026-10-19", -20, { time: "11:00" }),
@@ -73,19 +73,18 @@ test("insight priority: live tilt > repeated mistake > weekday history > none", 
   assert.equal(A.nmTdInsight(mondays.slice(0, 5).map(d => mk(d, -10)), today, none).key, "none");   // too little history
 });
 test("nav order: new tab is inserted before its neighbour, user order is kept", () => {
-  const defaults = ["today", "dashboard", "live", "news"];
-  assert.deepEqual([...A.nmTdNormalizeNav(["news", "dashboard", "live"], defaults)], ["news", "today", "dashboard", "live"]);
+  const defaults = ["dashboard", "live", "news"];
+  assert.deepEqual([...A.nmTdNormalizeNav(["news", "dashboard", "live"], defaults)], ["news", "dashboard", "live"]);
   assert.deepEqual([...A.nmTdNormalizeNav(null, defaults)], defaults);
-  assert.deepEqual([...A.nmTdNormalizeNav(["live", "x", "live", "today"], defaults)], ["dashboard", "live", "today", "news"]);   // unknown/duplicate keys dropped, missing ones go before their next known neighbour
+  assert.deepEqual([...A.nmTdNormalizeNav(["live", "x", "live", "today"], defaults)], ["dashboard", "live", "news"]);   // unknown/duplicate keys dropped, missing ones go before their next known neighbour
 });
 
 test("integration contract: tab registered everywhere, buttons and FAB wired to the journal form", () => {
   assert.ok(/const NM_DEFAULT_NAV_ORDER = \["today","journal"/.test(html), "Journal now comes before the Dashboard");
   assert.ok(html.includes("return nmTdNormalizeNav(migrated, NM_DEFAULT_NAV_ORDER);"));
-  assert.ok(html.includes('tab_today: "امروز"') && html.includes('tab_today: "Today"'));
-  assert.equal(html.split('today:[t("tab_today"),NmTodayIcon]').length - 1, 2, "both nav renderers (bottom bar and vertical menu)");
-  assert.ok(html.includes('today:"امروز",dashboard:"داشبورد"'), "nav order settings label");
-  assert.ok(html.includes('tab === "today" && RE(NmTodayLayer'));
+  assert.ok(!html.includes('tab === "today" && RE(NmTodayLayer'));
+  assert.ok(!html.includes('today:[t("tab_today")') && !html.includes('today:[t("tab_today"),NmTodayIcon]'));
+  assert.ok(!html.includes("function NmTodayLayer("));
   assert.ok(html.includes("RE(NmQuickLogFab, { onClick: openQuickTradeForm })"), "the + button opens the journal quick entry");
   assert.ok(html.includes("onQuickLog: openQuickTradeForm"));
   assert.ok(!/NmQuickLogSheet|nmTdBuildQuickTrade|quickOpen/.test(html), "the old separate quick-log sheet is gone");
@@ -103,12 +102,12 @@ test("entry form: every numbered item keeps its number and is routed through the
   const a = html.indexOf("w-full rounded-t-2xl p-4 max-h-[85vh]"), e = html.indexOf("closingTrade && (React.createElement", a);
   assert.ok(a > 0 && e > a);
   const form = html.slice(a, e);
-  for (let n = 1; n <= 38; n++) {
+  for (let n = 1; n <= 39; n++) {
     assert.ok(form.includes("numLabel(" + n + ","), "item " + n + " still numbered");
     const routed = new RegExp("qOrd\\(" + n + ",").test(form) || new RegExp("qCell\\(" + n + ",").test(form);
     assert.ok(routed, "item " + n + " must be controlled by the quick-entry settings");
   }
-  assert.ok(form.includes("qGroup([1, 2],") && form.includes("qGroup([27, 28],"), "two-item rows");
+  assert.ok(form.includes("qGroup([1, 2],") && form.includes("qGroup([27, 28],"), "two-item rows");\n  assert.ok(form.includes("qOrd(39, React.createElement(NmJournalMentalReadinessField"), "mental readiness is a numbered quick/full item");\n  assert.ok(html.includes("function NmJournalMentalReadinessField") && html.includes("NM_CHECKIN_KEY"), "Journal mental readiness shares the psychology store");
   assert.ok(/qOrd\(40, RE\(NmCustomFieldsFormSection/.test(form), "custom inputs are always under More");
   assert.ok(form.includes("entrySaveBtn(40)") && form.includes("entrySaveBtn(999)") && form.includes("order: 50"));
   assert.ok(form.includes('entryMore ? "▴ کمتر" : "▾ بیشتر"'));
@@ -145,12 +144,9 @@ test("What's New: the release note has a full English entry", () => {
   assert.ok(!/[\u0600-\u06ff]/.test(en) && en.includes("Quick Entry”") || en.includes("Quick Entry") && en.startsWith("Upgrade without a version change"));
 });
 
-test("today: the no-account message points to the Journal tab and to restoring a backup", () => {
-  const t = html.slice(html.indexOf("function NmTodayLayer("), html.indexOf("/* NM-TODAY-UI-END */"));
-  const msg = "ابتدا از زبانه ژورنال یک حساب ایجاد کنید. یا پس از بازیابی فایل پشتیبان در نمایه تنظیمات، یک حساب در نمایه ژورنال انتخاب کنید.";
-  assert.ok(t.includes('"' + msg + '"') && !t.includes("ابتدا از زبانه نمایه یک حساب ایجاد کنید."));
-  const a = html.indexOf("const EN_UI_PHRASES = {"), e = html.indexOf("/* در حالت English، پیام‌های alert/confirm/prompt");
-  const c2 = { console, Object, Map, RegExp, String, Array, Number, JSON }; vm.createContext(c2);
-  vm.runInContext(html.slice(a, e) + "\nthis.tr = nmEnglishTranslateText;", c2);
-  assert.equal(c2.tr(msg), "First create an account from the Journal tab, or after restoring a backup file in the Settings profile, choose an account in the Journal profile.");
+test("Today layer is retired; mental readiness is captured in Journal instead", () => {
+  assert.ok(!html.includes("function NmTodayLayer("));
+  assert.ok(html.includes("function NmJournalMentalReadinessField"));
+  assert.ok(html.includes('qOrd(39, React.createElement(NmJournalMentalReadinessField, { date: openForm.date, label: numLabel(39, "آمادگی روانی") }))'));
+  assert.ok(html.includes('React.createElement(NmJournalMentalReadinessField, { date: editForm.date, label: numLabel(39, "آمادگی روانی") })'));
 });
