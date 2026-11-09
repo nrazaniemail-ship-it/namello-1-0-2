@@ -15,6 +15,15 @@ import ir.cafebazaar.poolakey.request.PurchaseRequest
 
 @CapacitorPlugin(name = "CafeBazaarBilling")
 class CafeBazaarBillingPlugin : Plugin() {
+    companion object {
+        private val ALLOWED_PRODUCT_IDS = setOf(
+            "trial_subscription",
+            "namello_pro_monthly",
+            "namello_pro_3_months",
+            "namello_pro_6_months",
+            "namello_pro_yearly"
+        )
+    }
     @Volatile private var payment: Payment? = null
     @Volatile private var connection: Connection? = null
     @Volatile private var connected = false
@@ -61,6 +70,10 @@ class CafeBazaarBillingPlugin : Plugin() {
     fun subscribeProduct(call: PluginCall) {
         val productId = call.getString("productId")?.trim().orEmpty()
         if (productId.isEmpty()) { call.reject("شناسه اشتراک مشخص نشده است."); return }
+        if (productId !in ALLOWED_PRODUCT_IDS) {
+            call.reject("شناسه محصول در فهرست رسمی اشتراک‌های Namello نیست.")
+            return
+        }
         val p = payment
         if (!connected || p == null) { call.reject("ابتدا به سرویس پرداخت کافه‌بازار متصل شوید."); return }
         val host = bridge.activity as? ComponentActivity
@@ -111,6 +124,10 @@ class CafeBazaarBillingPlugin : Plugin() {
         val productId = call.getString("productId")?.trim().orEmpty()
         val p = payment
         if (productId.isEmpty()) { call.reject("شناسه اشتراک مشخص نشده است."); return }
+        if (productId !in ALLOWED_PRODUCT_IDS) {
+            call.reject("شناسه محصول در فهرست رسمی اشتراک‌های Namello نیست.")
+            return
+        }
         if (!connected || p == null) { call.reject("ابتدا به سرویس پرداخت کافه‌بازار متصل شوید."); return }
         p.getSubscriptionSkuDetails(listOf(productId)) {
             getSkuDetailsSucceed { list ->
