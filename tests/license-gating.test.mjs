@@ -18,7 +18,7 @@ test("Cafe Bazaar catalog matches all five configured products, terms and Rial p
   assert.match(html, /const NM_PRO_TRIAL_MS = 7 \* 24 \* 60 \* 60 \* 1000;/);
   assert.match(html, /const NM_TRIAL_PRODUCT_ID = "trial_subscription"/);
   assert.match(html, /NM_PRO_PAID_PRODUCT_IDS/);
-  assert.match(html, /\(x\.productId \|\| x\.sku\) === NM_TRIAL_PRODUCT_ID/);
+  assert.match(html, /const productIdOf = x => x && \(x\.productId \|\| x\.sku\);[\s\S]*?activeTrialPurchase = list\.find\(x => productIdOf\(x\) === NM_TRIAL_PRODUCT_ID\)/);
 });
 
 test("Bazaar billing bridge verifies subscriptions and supports every selected SKU", () => {
@@ -38,7 +38,7 @@ test("Bazaar billing bridge verifies subscriptions and supports every selected S
 test("Bazaar trial SKU and account-bound Namello trial both grant Pro for at most seven days", () => {
   assert.match(html, /function nmProHasAccess\(lic\)/);
   assert.match(html, /subscriptionActive \|\| s\.trialActive/);
-  assert.match(html, /trialActive = bazaarTrialActive \|\| \(now >= trialStartedAt && now - trialStartedAt < NM_PRO_TRIAL_MS\)/);
+  assert.match(html, /const localTrialActive = !subscriptionActive && !bazaarTrialActive && now >= trialStartedAt && now - trialStartedAt < NM_PRO_TRIAL_MS;[\s\S]*?const trialActive = bazaarTrialActive \|\| localTrialActive;/);
   assert.match(html, /nmBackendRequest\("\/v1\/pro\/trial"/);
   assert.match(html, /trialServerBound/);
   assert.match(html, /trialStartedAt = Math\.min\(trialStartedAt, serverStartedAt\)/);
