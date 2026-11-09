@@ -9,9 +9,8 @@ on:
         required: true
         type: choice
         options:
-          - generate-key
           - build-release
-        default: generate-key
+        default: build-release
 
 permissions:
   contents: write
