@@ -14,8 +14,7 @@ on:
         default: generate-key
 
 permissions:
-  contents: read
-  actions: write
+  contents: write
 
 concurrency:
   group: namello-android-release-apk-${{ github.ref }}
@@ -243,30 +242,18 @@ jobs:
           echo "SIGNED_APK=$SIGNED_APK" >> "$GITHUB_ENV"
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
 
-      - name: Free space by pruning previous Namello release artifacts
+      - name: Publish signed APK as a GitHub Release asset
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          API="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts"
-          ids="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API?per_page=100" | jq -r '.artifacts[] | select(.name | startswith("Namello-")) | .id')"
-          if [ -n "$ids" ]; then
-            while IFS= read -r id; do
-              [ -n "$id" ] || continue
-              echo "Deleting superseded release artifact $id"
-              curl -fsSL -X DELETE -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API/$id"
-            done <<< "$ids"
-          else
-            echo "No previous release artifacts to prune."
-          fi
-
-      - name: Upload signed Release APK
-        uses: actions/upload-artifact@v6
-        with:
-          name: Namello-${{ env.APP_VERSION }}-Android-Release-APK
-          path: ${{ env.SIGNED_APK }}
-          if-no-files-found: error
-          retention-days: 3
+          TAG="namello-main-${APP_VERSION}-run-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$SIGNED_APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Namello ${APP_VERSION} Android Release (run #${GITHUB_RUN_NUMBER})" \
+            --notes "Signed Namello Android APK. Commit: ${GITHUB_SHA}" \
+            --prerelease
 
 
