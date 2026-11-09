@@ -27,6 +27,11 @@ test("Bazaar billing bridge verifies subscriptions and supports every selected S
   assert.match(nativeTemplate, /subscribeProduct/);
   assert.match(nativeTemplate, /getSubscribedProducts/);
   assert.match(nativeTemplate, /getSubscriptionSkuDetails/);
+  assert.match(nativeTemplate, /private val ALLOWED_PRODUCT_IDS = setOf/);
+  for (const sku of ["trial_subscription", "namello_pro_monthly", "namello_pro_3_months", "namello_pro_6_months", "namello_pro_yearly"]) {
+    assert.ok(nativeTemplate.includes(`"${sku}"`), `native allowlist missing ${sku}`);
+  }
+  assert.equal((nativeTemplate.match(/productId !in ALLOWED_PRODUCT_IDS/g) || []).length, 2);
   assert.doesNotMatch(configScript, /keytool -genkeypair/);
 });
 
