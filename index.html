@@ -9809,10 +9809,7 @@ async function nmStorageSet(key, value) { try { await window.storage.set(key, JS
 async function nmLicenseLoad() {
   const now = Date.now();
   let trialStartedAt = Number((await nmStorageGet(NM_TRIAL_KEY)) || 0);
-  if (!Number.isFinite(trialStartedAt) || trialStartedAt <= 0) {
-    trialStartedAt = now;
-    await nmStorageSet(NM_TRIAL_KEY, trialStartedAt);
-  }
+  if (!Number.isFinite(trialStartedAt) || trialStartedAt <= 0) { trialStartedAt = now; await nmStorageSet(NM_TRIAL_KEY, trialStartedAt); }
   let trialServerBound = false;
   try {
     const backendSession = typeof nmBackendSession === "function" ? nmBackendSession() : null;
@@ -9825,25 +9822,28 @@ async function nmLicenseLoad() {
         trialServerBound = true;
       }
     }
-  } catch (e) { /* Offline or unauthenticated: retain device-local trial timestamp. */ }
-  let subscriptionActive = false, bazaarTrialActive = false, activeProductId = null, reason = null;
+  } catch (e) { /* unauthenticated/offline use falls back to the device-local trial */ }
+  let subscriptionActive = false, activeProductId = null, reason = null;
+  let bazaarTrialActive = false;
   const billing = nmBazaarBilling();
   if (billing && typeof billing.connect === "function") {
     try {
       await billing.connect({ rsaPublicKey: NM_BAZAAR_RSA_PUBLIC_KEY });
       const result = await billing.getSubscribedProducts();
       const list = result && (result.subscriptions || result.purchases || result.products) || [];
-      const paidPurchase = list.find(x => x && NM_PRO_PAID_PRODUCT_IDS.includes(x.productId || x.sku));
-      const trialPurchase = list.find(x => x && (x.productId || x.sku) === NM_TRIAL_PRODUCT_ID);
-      const activePurchase = paidPurchase || trialPurchase;
-      activeProductId = activePurchase ? (activePurchase.productId || activePurchase.sku) : null;
-      bazaarTrialActive = !!trialPurchase && !paidPurchase;
-      subscriptionActive = !!paidPurchase;
+      const productIdOf = x => x && (x.productId || x.sku);
+      const activePaidPurchase = list.find(x => NM_PRO_PAID_PRODUCT_IDS.includes(productIdOf(x)));
+      const activeTrialPurchase = list.find(x => productIdOf(x) === NM_TRIAL_PRODUCT_ID);
+      subscriptionActive = !!activePaidPurchase;
+      bazaarTrialActive = !!activeTrialPurchase;
+      const activePurchase = activePaidPurchase || activeTrialPurchase;
+      activeProductId = activePurchase ? productIdOf(activePurchase) : null;
       if (activePurchase) await nmStorageSet(NM_LICENSE_KEY, { productId: activeProductId, checkedAt: now });
     } catch (e) { reason = String(e && e.message || e || "billing-unavailable"); }
   }
-  const trialActive = bazaarTrialActive || (now >= trialStartedAt && now - trialStartedAt < NM_PRO_TRIAL_MS);
-  const state = { loaded: true, valid: subscriptionActive || trialActive, subscriptionActive, activeProductId, trialActive, trialStartedAt, trialEndsAt: trialStartedAt + NM_PRO_TRIAL_MS, trialServerBound, reason };
+  const localTrialActive = !subscriptionActive && !bazaarTrialActive && now >= trialStartedAt && now - trialStartedAt < NM_PRO_TRIAL_MS;
+  const trialActive = bazaarTrialActive || localTrialActive;
+  const state = { loaded: true, valid: subscriptionActive || trialActive, subscriptionActive, activeProductId, trialActive, bazaarTrialActive, trialSource: bazaarTrialActive ? "bazaar" : (localTrialActive ? "local" : null), trialStartedAt, trialEndsAt: trialStartedAt + NM_PRO_TRIAL_MS, trialServerBound, reason };
   nmLicenseStore.set(state);
   return state;
 }
@@ -9855,9 +9855,33 @@ async function nmProPurchase(productId) {
   if (!billing || typeof billing.subscribeProduct !== "function") return { ok: false, reason: "bazaar-only" };
   try {
     await billing.connect({ rsaPublicKey: NM_BAZAAR_RSA_PUBLIC_KEY });
-    await billing.subscribeProduct({ productId: selected.productId, payload: "namello-pro-subscription-v1" });
+    const purchaseResult = await billing.subscribeProduct({ productId: selected.productId, payload: "namello-pro-subscription-v1" });
     const state = await nmLicenseLoad();
-    return { ok: state.activeProductId === selected.productId, state };
+    if (selected.isTrial && purchaseResult && (purchaseResult.productId || selected.productId) === NM_TRIAL_PRODUCT_ID) {
+      const rawPurchaseTime = Number(purchaseResult.purchaseTime);
+      const purchaseTime = Number.isFinite(rawPurchaseTime) && rawPurchaseTime > 0
+        ? (rawPurchaseTime < 1000000000000 ? rawPurchaseTime * 1000 : rawPurchaseTime)
+        : 0;
+      const trialStartedAt = state.trialActive && state.trialSource === "local"
+        ? state.trialStartedAt
+        : (purchaseTime || (state.trialActive ? state.trialStartedAt : Date.now()));
+      await nmStorageSet(NM_TRIAL_KEY, trialStartedAt);
+      const trialState = {
+        ...state,
+        loaded: true,
+        valid: true,
+        trialActive: true,
+        bazaarTrialActive: true,
+        trialSource: "bazaar",
+        trialStartedAt,
+        trialEndsAt: trialStartedAt + NM_PRO_TRIAL_MS,
+        activeProductId: state.subscriptionActive ? state.activeProductId : NM_TRIAL_PRODUCT_ID
+      };
+      nmLicenseStore.set(trialState);
+      return { ok: true, state: trialState, purchaseResult };
+    }
+    const activated = !!state.subscriptionActive && state.activeProductId === selected.productId;
+    return { ok: activated, state, purchaseResult };
   } catch (e) { return { ok: false, reason: String(e && e.message || e || "purchase-failed") }; }
 }
 async function nmProRestore() { return nmLicenseLoad(); }
