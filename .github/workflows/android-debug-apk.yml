@@ -265,7 +265,7 @@ jobs:
               new vm.Script(code, { filename: 'index.html:inline-script-' + (checked + 1) });
             } catch (error) {
               const lineOffset = html.slice(0, open).split('\n').length;
-              throw new Error('Inline script ' + (checked + 1) + ', HTML line ' + lineOffset + ': ' + error.message + '\\n' + (error.stack || ""));
+              throw new Error('Inline script ' + (checked + 1) + ', HTML line ' + lineOffset + ': ' + error.message + '\n' + (error.stack || ""));
             }
             checked++;
           }
@@ -408,9 +408,9 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           VERSION="${{ steps.ver.outputs.version }}"
           TAG="namello-main-debug-${VERSION}-run-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" "$APK" \\
-            --repo "$GITHUB_REPOSITORY" \\
-            --target "$GITHUB_SHA" \\
-            --title "Namello ${VERSION} Android Debug APK (run #${GITHUB_RUN_NUMBER})" \\
-            --notes "Installable debug APK. Commit: ${GITHUB_SHA}" \\
+          gh release create "$TAG" "$APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Namello ${VERSION} Android Debug APK (run #${GITHUB_RUN_NUMBER})" \
+            --notes "Installable debug APK. Commit: ${GITHUB_SHA}" \
             --prerelease
