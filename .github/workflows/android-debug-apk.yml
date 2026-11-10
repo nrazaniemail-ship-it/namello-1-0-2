@@ -8,7 +8,7 @@ on:
       - master
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: namello-android-debug-apk-${{ github.ref }}
@@ -398,24 +398,19 @@ jobs:
           VERSION="$(node -p "JSON.parse(require('fs').readFileSync('version.json','utf8')).version")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      # 21. بارگذاری APK
-      - name: Upload installable APK
-        uses: actions/upload-artifact@v6
-        with:
-          name: Namello-${{ steps.ver.outputs.version }}-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      # 22. در صورت خطا: گزارش‌ها برای بررسی
-      - name: Upload build reports (on failure)
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: Namello-build-reports
-          path: |
-            android/app/build/reports
-            android/app/src/main/AndroidManifest.xml
-            android/app/src/main/java
-          if-no-files-found: ignore
-          retention-days: 7
+      # 21. انتشار APK به‌عنوان دارایی GitHub Release؛ بدون مصرف سهمیه Actions Artifact
+      - name: Publish installable Debug APK as a GitHub Release asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          VERSION="${{ steps.ver.outputs.version }}"
+          TAG="namello-main-debug-${VERSION}-run-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$APK" \\
+            --repo "$GITHUB_REPOSITORY" \\
+            --target "$GITHUB_SHA" \\
+            --title "Namello ${VERSION} Android Debug APK (run #${GITHUB_RUN_NUMBER})" \\
+            --notes "Installable debug APK. Commit: ${GITHUB_SHA}" \\
+            --prerelease
