@@ -45,6 +45,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.BridgeActivity;
+import com.farsitel.bazaar.updater.BazaarUpdater;
+import com.farsitel.bazaar.updater.NewVersionState;
+import com.farsitel.bazaar.updater.InstallDownloadedUpdateException;
 
 /**
  * Namello - Capacitor host activity (generated from native/android/MainActivity.java.tpl).
@@ -463,8 +466,68 @@ public class MainActivity extends BridgeActivity {
         if (content != null) ViewCompat.requestApplyInsets(content);
     }
 
+    private void dispatchBazaarUpdateResult(String status, String message) {
+        try {
+            final WebView web = (getBridge() != null) ? getBridge().getWebView() : null;
+            if (web != null) {
+                final String js = "window.__nmBazaarUpdateResult && window.__nmBazaarUpdateResult("
+                        + JSONObject.quote(status) + "," + JSONObject.quote(message) + ");";
+                web.post(() -> web.evaluateJavascript(js, null));
+            }
+            if (message != null && !message.isEmpty()) toastToPage(message);
+        } catch (Throwable ignored) { }
+    }
+
+    private void openBazaarUpdateListing() {
+        try {
+            BazaarUpdater.updateApplication(MainActivity.this);
+        } catch (Throwable error) {
+            dispatchBazaarUpdateResult("error", "باز کردن کافه‌بازار ناموفق بود: "
+                    + (error.getMessage() == null ? "خطای نامشخص" : error.getMessage()));
+        }
+    }
+
     /** Methods callable from the page as window.NamelloAndroid.* */
     public class NamelloAndroid {
+        /** Checks the installed app against the latest release known by Cafe Bazaar. */
+        @JavascriptInterface
+        public void checkBazaarUpdate() {
+            try {
+                BazaarUpdater.getNewVersionState(MainActivity.this, result -> {
+                    NewVersionState state = result.getState();
+                    if (state == NewVersionState.NO_NEW_VERSION) {
+                        dispatchBazaarUpdateResult("up_to_date", "نسخه نصب‌شده شما آخرین نسخه کافه‌بازار است.");
+                    } else if (state == NewVersionState.NEW_VERSION_AVAILABLE) {
+                        dispatchBazaarUpdateResult("available", "نسخه جدیدی منتشر شده است؛ در حال باز کردن کافه‌بازار...");
+                        runOnUiThread(() -> openBazaarUpdateListing());
+                    } else if (state == NewVersionState.NEW_VERSION_DOWNLOADED) {
+                        dispatchBazaarUpdateResult("downloaded", "نسخه جدید دریافت شده است؛ در حال آماده‌سازی نصب...");
+                        BazaarUpdater.installDownloadedUpdate(MainActivity.this, installResult -> {
+                            if (installResult.isSuccess()) {
+                                dispatchBazaarUpdateResult("install_prompt_opened", "کافه‌بازار پنجره نصب به‌روزرسانی را باز کرد. تأیید نهایی با اندروید انجام می‌شود.");
+                            } else {
+                                Throwable error = installResult.getError();
+                                if (error instanceof InstallDownloadedUpdateException) {
+                                    dispatchBazaarUpdateResult("available", "نصب فایل دریافت‌شده ممکن نشد؛ مسیر عادی به‌روزرسانی باز می‌شود...");
+                                    runOnUiThread(() -> openBazaarUpdateListing());
+                                } else {
+                                    dispatchBazaarUpdateResult("error", "آماده‌سازی نصب در کافه‌بازار ناموفق بود: "
+                                            + (error == null || error.getMessage() == null ? "خطای نامشخص" : error.getMessage()));
+                                }
+                            }
+                        });
+                    } else {
+                        Throwable error = result.getError();
+                        dispatchBazaarUpdateResult("error", "استعلام نسخه از کافه‌بازار ناموفق بود: "
+                                + (error == null || error.getMessage() == null ? "پاسخ نامعتبر کافه‌بازار" : error.getMessage()));
+                    }
+                });
+            } catch (Throwable error) {
+                dispatchBazaarUpdateResult("error", "استعلام نسخه از کافه‌بازار ناموفق بود: "
+                        + (error.getMessage() == null ? "خطای نامشخص" : error.getMessage()));
+            }
+        }
+
         @JavascriptInterface
         public void setNavBarMode(final String mode) {
             final String safe = MODE_OVERLAP.equals(mode) ? MODE_OVERLAP : MODE_SEPARATE;
