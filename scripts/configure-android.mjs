@@ -280,6 +280,17 @@ if (!appGradle.includes("kotlin-android")) {
   );
 }
 
+if (!appGradle.includes("com.github.cafebazaar:bazaarUpdater")) {
+  if (/dependencies\s*\{/.test(appGradle)) {
+    appGradle = appGradle.replace(
+      /dependencies\s*\{/,
+      (m) => m + '\n    implementation "com.github.cafebazaar:bazaarUpdater:1.2.1"'
+    );
+  } else {
+    appGradle += '\ndependencies { implementation "com.github.cafebazaar:bazaarUpdater:1.2.1" }\n';
+  }
+}
+
 if (!appGradle.includes("com.github.cafebazaar.Poolakey:poolakey")) {
   if (/dependencies\s*\{/.test(appGradle)) {
     appGradle = appGradle.replace(
