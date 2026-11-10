@@ -80,6 +80,11 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
+          # xlsx is required by tests/statement-import.test.mjs.
+          # Install the exact project version explicitly and verify it before tests.
+          npm install --no-save --no-package-lock --no-audit --no-fund xlsx@0.18.5
+          node --input-type=module -e "import('xlsx').then(m => console.log('xlsx dependency ready:', m.version || 'loaded'))"
+
       - name: Verify version and run tests
         run: |
           set -euo pipefail
