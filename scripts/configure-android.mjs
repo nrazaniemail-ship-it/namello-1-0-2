@@ -284,10 +284,10 @@ if (!appGradle.includes("com.github.cafebazaar:bazaarUpdater")) {
   if (/dependencies\s*\{/.test(appGradle)) {
     appGradle = appGradle.replace(
       /dependencies\s*\{/,
-      (m) => m + '\n    implementation "com.github.cafebazaar:bazaarUpdater:1.2.1"'
+      (m) => m + '\n    implementation "com.github.cafebazaar:bazaarUpdater:1.2.0"'
     );
   } else {
-    appGradle += '\ndependencies { implementation "com.github.cafebazaar:bazaarUpdater:1.2.1" }\n';
+    appGradle += '\ndependencies { implementation "com.github.cafebazaar:bazaarUpdater:1.2.0" }\n';
   }
 }
 
