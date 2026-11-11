@@ -205,7 +205,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="namello-personal-unlocked-${APP_VERSION}-run-${GITHUB_RUN_NUMBER}"
+          TAG="namello-personal-unlocked-${APP_VERSION}-run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" "$SIGNED_APK" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
