@@ -407,7 +407,7 @@ jobs:
           set -euo pipefail
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           VERSION="${{ steps.ver.outputs.version }}"
-          TAG="namello-main-debug-${VERSION}-run-${GITHUB_RUN_NUMBER}"
+          TAG="namello-main-debug-${VERSION}-run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" "$APK" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
