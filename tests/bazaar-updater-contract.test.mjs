@@ -26,6 +26,6 @@ test("native Android bridge checks Bazaar state and routes available/downloaded 
 });
 
 test("Android build config includes the official BazaarUpdater SDK idempotently", () => {
-  assert.ok(configure.includes("com.github.cafebazaar:bazaarUpdater:1.2.1"));
+  assert.ok(configure.includes("com.github.cafebazaar:bazaarUpdater:1.2.0"));
   assert.ok(configure.includes("com.github.cafebazaar:bazaarUpdater"));
 });
