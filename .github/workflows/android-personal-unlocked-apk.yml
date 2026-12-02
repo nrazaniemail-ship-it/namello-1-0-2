@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: namello-personal-unlocked-apk
+  group: namello-personal-unlocked-apk-v78
   cancel-in-progress: false
 
 jobs:
