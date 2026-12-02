@@ -3,11 +3,17 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const html = fs.readFileSync("index.html", "utf8");
+const widget = fs.readFileSync("widget.html", "utf8");
 
 test("English locale starts in English and uses left-to-right layout", () => {
   assert.match(html, /<html lang="en" dir="ltr">/);
   assert.match(html, /const \[appLanguage, setAppLanguage\] = useState\("en"\)/);
   assert.match(html, /localStorage\.getItem\('ns_namello_app_language_v1'\) !== 'fa'/);
+});
+
+test("English first-launch preference is also applied to the session widget", () => {
+  assert.match(widget, /<html lang="en" dir="ltr">/);
+  assert.match(widget, /localStorage\.getItem\("ns_namello_app_language_v1"\) === "fa" \? "fa" : "en"/);
 });
 
 test("long-form English translation coverage includes help, legal, onboarding, and voice messages", () => {
