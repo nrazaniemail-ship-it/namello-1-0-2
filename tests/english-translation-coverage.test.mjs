@@ -37,9 +37,9 @@ test("global scan: long Persian string literals in the app are translated", () =
   for (const match of html.matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
     let source;
     try { source = JSON.parse('"' + match[1] + '"'); } catch { continue; }
-    if (source.length < 24 || !/[\\u0600-\\u06ff]/.test(source) || checked.has(source)) continue;
+    if (source.length < 24 || !/[\u0600-\u06ff]/.test(source) || checked.has(source)) continue;
     checked.add(source);
-    assert.doesNotMatch(translate(source), /[\\u0600-\\u06ff]/,
+    assert.doesNotMatch(translate(source), /[\u0600-\u06ff]/,
       `untranslated long Persian UI string: ${source.slice(0, 100)}`);
   }
   assert.ok(checked.size > 1000, "global scan should cover the application's long Persian literals");
@@ -47,14 +47,14 @@ test("global scan: long Persian string literals in the app are translated", () =
 
 test("global scan: long Persian widget strings have English dictionary entries", () => {
   const start = widget.indexOf("const WIDGET_EN = ");
-  const end = widget.indexOf("\\n};", start);
+  const end = widget.indexOf("\n};", start);
   assert.ok(start >= 0 && end > start, "widget English dictionary must be present");
   const dictionary = new Function("return (" + widget.slice(start + "const WIDGET_EN = ".length, end + 2) + ")")();
   const checked = new Set();
   for (const match of widget.matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
     let source;
     try { source = JSON.parse('"' + match[1] + '"'); } catch { continue; }
-    if (source.length < 24 || !/[\\u0600-\\u06ff]/.test(source) || checked.has(source)) continue;
+    if (source.length < 24 || !/[\u0600-\u06ff]/.test(source) || checked.has(source)) continue;
     checked.add(source);
     assert.ok(dictionary[source], `untranslated long widget string: ${source.slice(0, 100)}`);
   }
