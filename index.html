@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -224,7 +224,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { width: 18px; height: 18p
       var t = localStorage.getItem('ns_namello_app_theme_v1');
       if (m === 'light' || m === 'dark') d.setAttribute('data-theme', m);
       if (t && t !== 'classic') d.setAttribute('data-app-theme', t);
-      if (localStorage.getItem('ns_namello_app_language_v1') === 'en') { d.setAttribute('lang', 'en'); d.setAttribute('dir', 'ltr'); }   // Persian is the default; only an explicit English choice switches it
+      if (localStorage.getItem('ns_namello_app_language_v1') !== 'fa') { d.setAttribute('lang', 'en'); d.setAttribute('dir', 'ltr'); }   // English is the first-launch default; an explicit Persian choice is preserved
     } catch (e) {}
   })();
   function showBootError(title, detail) {
@@ -10651,7 +10651,7 @@ function App() {
         return order;
     } catch (e) { return [...NM_DEFAULT_NAV_ORDER]; } });
     const [navMenuOpen, setNavMenuOpen] = useState(false);
-    const [appLanguage, setAppLanguage] = useState("fa");
+    const [appLanguage, setAppLanguage] = useState("en");
     const [storageMode, setStorageMode] = useState("local");
     const [googleClientId, setGoogleClientId] = useState("");
     const [googleAccessToken, setGoogleAccessToken] = useState("");
