@@ -11,7 +11,7 @@ test("English locale starts in English and uses left-to-right layout", () => {
 });
 
 test("long-form English translation coverage includes help, legal, onboarding, and voice messages", () => {
-  const match = html.match(/const NM_ENGLISH_COMPLETION = (\{[\s\S]*?\n\};)/);
+  const match = html.match(/const NM_ENGLISH_COMPLETION = (\{[\s\S]*?\n\});/);
   assert.ok(match, "NM_ENGLISH_COMPLETION dictionary must exist");
   const dictionary = JSON.parse(match[1]);
   assert.ok(Object.keys(dictionary).length >= 80, "expected broad long-form translation coverage");
@@ -23,7 +23,7 @@ test("long-form English translation coverage includes help, legal, onboarding, a
 });
 
 test("critical user-facing long Persian strings have explicit English translations", () => {
-  const dictionary = JSON.parse(html.match(/const NM_ENGLISH_COMPLETION = (\{[\s\S]*?\n\};)/)[1]);
+  const dictionary = JSON.parse(html.match(/const NM_ENGLISH_COMPLETION = (\{[\s\S]*?\n\});/)[1]);
   const required = [
     "ضبط صدا شروع نشد.",
     "راهنمای گام‌به‌گام استفاده از لایه‌های برنامه",
