@@ -18,7 +18,7 @@ test("language: English is the first-launch default (html tag, state, boot scrip
   assert.ok(html.includes("if (localStorage.getItem('ns_namello_app_language_v1') !== 'fa') { d.setAttribute('lang', 'en'); d.setAttribute('dir', 'ltr'); }"));
   assert.ok(html.includes('if (r && (r.value === "fa" || r.value === "en"))\n                    setAppLanguage(r.value);'), "a stored language is still restored");
   assert.ok(html.includes('document.documentElement.dir = appLanguage === "en" ? "ltr" : "rtl";'));
-  assert.ok(fs.readFileSync("widget.html", "utf8").includes('=== "en" ? "en" : "fa"'), "widget follows the saved language preference");
+  assert.ok(fs.readFileSync("widget.html", "utf8").includes('=== "fa" ? "fa" : "en"'), "widget follows the saved language preference");
 });
 
 test("cash flow: tinted broker box, one P&L column (last) coloured green/red, no duplicate P&L", () => {
