@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -104,7 +104,7 @@
    widget cannot be built from HTML/JS — it requires native code (Kotlin/Java + AppWidgetProvider). */
 
 /* زبان ابزارک از تنظیم برنامه خوانده می‌شود (آینهٔ localStorage) */
-const WIDGET_LANG = (() => { try { return localStorage.getItem("ns_namello_app_language_v1") === "en" ? "en" : "fa"; } catch (e) { return "fa"; } })();
+const WIDGET_LANG = (() => { try { return localStorage.getItem("ns_namello_app_language_v1") === "fa" ? "fa" : "en"; } catch (e) { return "en"; } })();
 const WIDGET_EN = {
   "نشست سیدنی": "Sydney Session", "نشست توکیو (آسیا)": "Tokyo Session (Asia)", "نشست لندن": "London Session", "نشست نیویورک": "New York Session",
   "سشن سیدنی": "Sydney Session", "سشن توکیو (آسیا)": "Tokyo Session (Asia)", "سشن لندن": "London Session", "سشن نیویورک": "New York Session",
