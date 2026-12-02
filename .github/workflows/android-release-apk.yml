@@ -189,7 +189,16 @@ jobs:
           set -euo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleRelease
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon --stacktrace assembleRelease; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle attempt $attempt failed (possibly a temporary Maven Central rate limit); retrying..."
+              sleep $((attempt * 30))
+            fi
+          done
+          exit 1
 
       - name: Restore signing keystore
         shell: bash
