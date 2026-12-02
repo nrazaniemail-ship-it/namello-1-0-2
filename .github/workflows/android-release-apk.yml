@@ -11,7 +11,7 @@ on:
         options:
           - generate-key
           - build-release
-        default: generate-key
+        default: build-release
 
 permissions:
   contents: read
