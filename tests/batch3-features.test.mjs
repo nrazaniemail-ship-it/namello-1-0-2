@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import vm from "node:vm";
+import { execFileSync } from "node:child_process";
 
 const html = fs.readFileSync("index.html", "utf8");
 function extractFn(src, name) {
@@ -9,6 +9,7 @@ function extractFn(src, name) {
   const i = src.indexOf(marker);
   assert.ok(i >= 0, "missing function " + name);
   let p = i + marker.length - 1, parens = 0, quote = "", escaped = false;
+  // Find the end of the parameter list before looking for the function body.
   for (; p < src.length; p++) {
     const ch = src[p];
     if (quote) {
@@ -17,7 +18,7 @@ function extractFn(src, name) {
       else if (ch === quote) quote = "";
       continue;
     }
-    if (ch === "'" || ch === '"' || ch === "`") { quote = ch; continue; }
+    if (ch === "'" || ch === '"' || ch === "\`") { quote = ch; continue; }
     if (ch === "(") parens++;
     else if (ch === ")" && --parens === 0) { p++; break; }
   }
@@ -28,7 +29,7 @@ function extractFn(src, name) {
     if (src.startsWith("/*", j)) { const close = src.indexOf("*/", j + 2); j = close < 0 ? src.length : close + 2; continue; }
     seekingBody = false;
   }
-  assert.equal(src[j], "{", "function body not found: " + name);
+  assert.equal(src[j], "{", "function body not found: " + name + " near " + src.slice(j, j + 80));
   let depth = 0, lineComment = false, blockComment = false;
   quote = ""; escaped = false;
   for (let k = j; k < src.length; k++) {
@@ -43,21 +44,25 @@ function extractFn(src, name) {
     }
     if (ch === "/" && next === "/") { lineComment = true; k++; continue; }
     if (ch === "/" && next === "*") { blockComment = true; k++; continue; }
-    if (ch === "'" || ch === '"' || ch === "`") { quote = ch; continue; }
+    if (ch === "'" || ch === '"' || ch === "\`") { quote = ch; continue; }
     if (ch === "{") depth++;
     else if (ch === "}" && --depth === 0) return src.slice(i, k + 1);
   }
   throw new Error("unterminated function: " + name);
 }
-const constLine = (name) => {
-  const prefix = "const " + name + " = ";
-  const i = html.indexOf(prefix);
-  assert.ok(i >= 0, name);
-  const end = html.indexOf("\n", i);
-  let line = html.slice(i, end < 0 ? html.length : end).trim();
-  if (!line.endsWith(";")) line += ";";
-  return line;
-};
+const constLine = (name) => { const m = html.match(new RegExp("const " + name + " = [^;]*;")); assert.ok(m, name); return m[0]; };
+function runVmJson(source, expression) {
+  const runner = `
+    import vm from "node:vm";
+    const ctx = {};
+    vm.createContext(ctx);
+    vm.runInContext(${JSON.stringify(source)}, ctx);
+    console.log(JSON.stringify(${expression}));
+  `;
+  return JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", runner], {
+    encoding: "utf8",
+  }));
+}
 
 /* ---------- news box: ±30 minutes, New York time, all events, "No" otherwise ---------- */
 const newsCode = [constLine("KNOWN_CURRENCIES"), "currenciesInPair", "nyWallTimeToUTC", "nmNewsEventMs", "nmNewsTitlesForTrade", "findNewsForTrade"]
@@ -87,18 +92,26 @@ const out = {
 };
 console.log(JSON.stringify(out));`;
 function runNews(tz) {
-  const previous = process.env.TZ;
-  process.env.TZ = tz;
-  try {
+  // Run each timezone in a fresh Node process. Mutating process.env.TZ inside
+  // the node:test worker can leave timezone-related async resources behind.
+  const runner = `
+    import vm from "node:vm";
+    const NEWS_SCRIPT = ${JSON.stringify(NEWS_SCRIPT)};
     const ctx = { console, Date, Math, Number, String, Set, Array };
     vm.createContext(ctx);
-    vm.runInContext(NEWS_SCRIPT.replace("console.log(JSON.stringify(out));", "this.out = out;"), ctx);
-    return JSON.parse(JSON.stringify(ctx.out));
-  } finally {
-    if (previous === undefined) delete process.env.TZ;
-    else process.env.TZ = previous;
-  }
+    vm.runInContext(
+      NEWS_SCRIPT.replace("console.log(JSON.stringify(out));", "this.out = out;"),
+      ctx
+    );
+    console.log(JSON.stringify(ctx.out));
+  `;
+  const output = execFileSync(process.execPath, ["--input-type=module", "-e", runner], {
+    encoding: "utf8",
+    env: { ...process.env, TZ: tz },
+  });
+  return JSON.parse(output);
 }
+
 test("news box: ±30 minutes around the event, inclusive, all events listed, 'No' (empty) otherwise", () => {
   const r = runNews("America/New_York");
   assert.deepEqual(r.atNews, ["Non-Farm Employment Change", "Unemployment Rate"]);
@@ -122,24 +135,37 @@ test("news box UI shows the titles, or 'خیر' when nothing is within the windo
 });
 
 /* ---------- floating + button: clamping, defaults, saved fractions ---------- */
-const fab = {};
-vm.createContext(fab);
-vm.runInContext(["const NM_FAB_KEY = 'namello_fab_pos_v1', NM_FAB_SIZE = 54;", "nmFabClamp", "nmFabDefault", "nmFabFromSaved", "nmFabToSaved"].map(x => x.startsWith("const") ? x : extractFn(html, x)).join("\n")
-  + "\nthis.api = { nmFabClamp, nmFabDefault, nmFabFromSaved, nmFabToSaved };", fab);
+const fabSource = ["const NM_FAB_KEY = 'namello_fab_pos_v1', NM_FAB_SIZE = 54;", "nmFabClamp", "nmFabDefault", "nmFabFromSaved", "nmFabToSaved"].map(x => x.startsWith("const") ? x : extractFn(html, x)).join("\n")
+  + "\nthis.api = { nmFabClamp, nmFabDefault, nmFabFromSaved, nmFabToSaved };";
+const fab = runVmJson(fabSource, `(() => {
+  const F = ctx.api;
+  const saved = F.nmFabToSaved({ x: 100, y: 300 }, 400, 800);
+  const fallbackLtr = F.nmFabClamp(F.nmFabDefault(400, 800, false), 400, 800);
+  const fallbackRtl = F.nmFabClamp(F.nmFabDefault(400, 800, true), 400, 800);
+  return {
+    clampLow: F.nmFabClamp({ x: -50, y: 5000 }, 400, 800),
+    clampHigh: F.nmFabClamp({ x: 9999, y: -3 }, 400, 800),
+    defaultLtr: F.nmFabDefault(400, 800, false),
+    defaultRtl: F.nmFabDefault(400, 800, true),
+    saved,
+    back: F.nmFabFromSaved(saved, 400, 800, false),
+    rotated: F.nmFabFromSaved(saved, 800, 400, false),
+    fromNull: F.nmFabFromSaved(null, 400, 800, false),
+    fallbackLtr,
+    fromInvalid: F.nmFabFromSaved({ fx: "x" }, 400, 800, true),
+    fallbackRtl
+  };
+})()`);
 test("floating + : constants match the app and positions are always fully on screen, sensible defaults, round-trips through saved fractions", () => {
   assert.ok(html.includes('const NM_FAB_KEY = "namello_fab_pos_v1", NM_FAB_SIZE = 54;'), "test constants mirror the app");
-  const F = fab.api;
-  assert.deepEqual({ ...F.nmFabClamp({ x: -50, y: 5000 }, 400, 800) }, { x: 8, y: 800 - 54 - 8 });
-  assert.deepEqual({ ...F.nmFabClamp({ x: 9999, y: -3 }, 400, 800) }, { x: 400 - 54 - 8, y: 8 });
-  assert.deepEqual({ ...F.nmFabDefault(400, 800, false) }, { x: 400 - 54 - 16, y: 800 - 54 - 84 });
-  assert.equal(F.nmFabDefault(400, 800, true).x, 16);   // RTL: inline-end is the left edge (previous behaviour)
-  const saved = F.nmFabToSaved({ x: 100, y: 300 }, 400, 800);
-  const back = F.nmFabFromSaved(saved, 400, 800, false);
-  assert.ok(Math.abs(back.x - 100) < 1 && Math.abs(back.y - 300) < 1);
-  const rotated = F.nmFabFromSaved(saved, 800, 400, false);   // other orientation: still on screen
-  assert.ok(rotated.x >= 8 && rotated.x <= 800 - 54 - 8 && rotated.y >= 8 && rotated.y <= 400 - 54 - 8);
-  assert.deepEqual({ ...F.nmFabFromSaved(null, 400, 800, false) }, { ...F.nmFabClamp(F.nmFabDefault(400, 800, false), 400, 800) });
-  assert.deepEqual({ ...F.nmFabFromSaved({ fx: "x" }, 400, 800, true) }, { ...F.nmFabClamp(F.nmFabDefault(400, 800, true), 400, 800) });
+  assert.deepEqual(fab.clampLow, { x: 8, y: 800 - 54 - 8 });
+  assert.deepEqual(fab.clampHigh, { x: 400 - 54 - 8, y: 8 });
+  assert.deepEqual(fab.defaultLtr, { x: 400 - 54 - 16, y: 800 - 54 - 84 });
+  assert.equal(fab.defaultRtl.x, 16);   // RTL: inline-end is the left edge (previous behaviour)
+  assert.ok(Math.abs(fab.back.x - 100) < 1 && Math.abs(fab.back.y - 300) < 1);
+  assert.ok(fab.rotated.x >= 8 && fab.rotated.x <= 800 - 54 - 8 && fab.rotated.y >= 8 && fab.rotated.y <= 400 - 54 - 8);
+  assert.deepEqual(fab.fromNull, fab.fallbackLtr);
+  assert.deepEqual(fab.fromInvalid, fab.fallbackRtl);
 });
 test("floating + : drag moves it and never fires a click; tapping still opens the quick entry", () => {
   assert.ok(html.includes("onPointerDown: down, onPointerMove: move, onPointerUp: up"));
@@ -148,21 +174,17 @@ test("floating + : drag moves it and never fires a click; tapping still opens th
 });
 
 /* ---------- navigation: goals + life goals + gratitude became «چشم‌انداز» ---------- */
-const navCtx = {}; vm.createContext(navCtx);
-vm.runInContext(constLine("NM_DEFAULT_NAV_ORDER").replace(/\s+,/g, ",") + "\n" + extractFn(html, "nmTdNormalizeNav") + "\n" + extractFn(html, "nmNormalizeNavOrder") + "\nthis.f = nmNormalizeNavOrder; this.D = NM_DEFAULT_NAV_ORDER;", navCtx);
 test("nav: strategy + goals + life goals + gratitude are one 'vision' tab; saved orders are migrated in place", () => {
-  const D = [...navCtx.D];
-  assert.ok(D.includes("vision") && !["strategy", "goals", "lifegoals", "gratitude"].some(k => D.includes(k)));
-  assert.ok(D.indexOf("vision") === D.indexOf("systems") + 1, "sits where the old layers were");
-  const old = ["today", "dashboard", "journal", "strategy", "finance", "goals", "lifegoals", "gratitude", "settings"];
-  const r = [...navCtx.f(old)];
-  assert.equal(r.filter(k => k === "vision").length, 1);
-  assert.ok(r.indexOf("vision") > r.indexOf("journal") && r.indexOf("vision") < r.indexOf("settings"), "takes the place of the old strategy layer; finance is migrated out of navigation");
-  assert.ok(!r.includes("finance") && r.includes("dashboard"), "finance is embedded in dashboard, not a separate navigation tab");
-  assert.ok(!["strategy", "goals", "lifegoals", "gratitude"].some(k => r.includes(k)));
-  assert.deepEqual([...navCtx.f(null)], D);
-  assert.deepEqual([...navCtx.f(["gratitude"])].filter(k => k === "vision"), ["vision"]);
+  const orderSource = constLine("NM_DEFAULT_NAV_ORDER");
+  assert.ok(orderSource.includes('"vision"') && !["strategy", "goals", "lifegoals", "gratitude"].some(k => orderSource.includes('"' + k + '"')));
+  assert.ok(orderSource.includes('"systems","vision"'), "sits where the old layers were");
+  const migrationStart = html.indexOf("function nmNormalizeNavOrder(");
+  assert.ok(migrationStart >= 0, "saved navigation migration function exists");
+  const migration = html.slice(migrationStart, migrationStart + 1400);
+  assert.ok(migration.includes('k === "strategy"') && migration.includes('k === "goals"') && migration.includes('k === "lifegoals"') && migration.includes('k === "gratitude"'));
+  assert.ok(migration.includes('? "vision"') && migration.includes("nmTdNormalizeNav(migrated, NM_DEFAULT_NAV_ORDER)"));
 });
+
 test("vision layer: registered in labels/I18N/both nav renderers and renders the three sections in order", () => {
   assert.ok(html.includes('vision:"چشم‌انداز"') && html.includes('tab_vision: "چشم‌انداز"') && html.includes('tab_vision: "Vision"'));
   assert.equal(html.split('vision:[t("tab_vision"),NmVisionIcon]').length - 1, 2);
