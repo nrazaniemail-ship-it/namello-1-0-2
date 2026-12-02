@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -224,7 +224,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { width: 18px; height: 18p
       var t = localStorage.getItem('ns_namello_app_theme_v1');
       if (m === 'light' || m === 'dark') d.setAttribute('data-theme', m);
       if (t && t !== 'classic') d.setAttribute('data-app-theme', t);
-      if (localStorage.getItem('ns_namello_app_language_v1') === 'en') { d.setAttribute('lang', 'en'); d.setAttribute('dir', 'ltr'); }   // Persian is the default; only an explicit English choice switches it
+      if (localStorage.getItem('ns_namello_app_language_v1') !== 'fa') { d.setAttribute('lang', 'en'); d.setAttribute('dir', 'ltr'); }   // English is the first-launch default; an explicit Persian choice is preserved
     } catch (e) {}
   })();
   function showBootError(title, detail) {
@@ -1095,6 +1095,96 @@ Object.assign(EN_UI_FULL, {
   "آماده‌ام ریسک از پیش تعیین‌شده را بپذیرم": "I am ready to accept the predefined risk",
   "بدون ترس از جا ماندن یا جبران زیان وارد می‌شوم": "I enter without fear of missing out or recovering losses"
 });
+// Complete English coverage for long-form help, legal, onboarding, and device messages.
+const NM_ENGLISH_COMPLETION = {
+  "ضبط صدا شروع نشد.": "Voice recording could not start.",
+  "مرورگر داخلی برنامه امکان دسترسی به میکروفون را فراهم نکرده است. برنامه و Android System WebView را به‌روز کن.": "The app's built-in browser could not access the microphone. Update the app and Android System WebView.",
+  "اجازه میکروفون داده نشده است. از تنظیمات گوشی ← برنامه‌ها ← Namello ← مجوزها، دسترسی میکروفون را فعال کن و دوباره تلاش کن.": "Microphone permission has not been granted. Open your phone's Settings → Apps → Namello → Permissions, enable Microphone access, and try again.",
+  "میکروفونی برای ضبط پیدا نشد. اتصال میکروفون گوشی را بررسی کن.": "No microphone was found for recording. Check your phone's microphone connection.",
+  "میکروفون در دسترس نیست یا برنامه دیگری از آن استفاده می‌کند. برنامه‌های تماس/ضبط را ببند و دوباره تلاش کن.": "The microphone is unavailable or is being used by another app. Close calling or recording apps and try again.",
+  "قابلیت ضبط صدا در نسخه فعلی WebView پشتیبانی نمی‌شود. Android System WebView را به‌روز کن.": "Audio recording is not supported by this WebView version. Update Android System WebView.",
+  "ضبط صدا شروع نشد (": "Voice recording could not start (",
+  "). مجوز میکروفون و به‌روز بودن Android System WebView را بررسی کن.": "). Check microphone permission and make sure Android System WebView is up to date.",
+  "نسخه 1.0.2: سه پنل عملکرد حساب، سود و زیان روزانه و سلامت ریسک بعد از جریان نقدینگی لایه مالی اضافه شد و نمودارها از معاملات واقعی ژورنال تغذیه می‌شوند. لایه امروز حذف شد و آیتم قابل ویرایش «آمادگی روانی» به‌عنوان آیتم ۷ پس از «آمادگی برنامه روزانه» در فرم ثبت کامل و سریع ژورنال قرار گرفت؛ پاسخ‌های آن همراه ثبت معامله ذخیره می‌شوند و گزینه‌هایش قابل مدیریت هستند. مدیریت مالی به‌صورت یک بخش مستقل و جمع‌شونده در ابتدای داشبورد قرار گرفت. کلید En/Fa فقط در سربرگ بالای صفحه باقی ماند و تم سیستم حذف شد؛ کلید تم اکنون مستقیماً بین تیره و روشن جابه‌جا می‌شود. ارسال خودکار فایل پشتیبان به ایمیل تعریف‌شده نیز به بخش پشتیبان‌گیری اضافه شد.": "Version 1.0.2: Three panels—Account Performance, Daily Profit and Loss, and Risk Health—were added after Cash Flow in the Finance layer. Their charts use actual Journal trades. The Today layer was removed, and an editable “Mental Readiness” item was added as item 7 after “Daily Plan Readiness” in the Journal's full and quick entry forms. Its answers are saved with each trade, and its options can be managed. Financial Management is now a separate collapsible section at the top of the Dashboard. The En/Fa switch remains in the top header, the System theme was removed, and the theme control now switches directly between Dark and Light. Automatic email delivery of backups was also added to Backup settings.",
+  "ارتقاء بدون تغییر نسخه: یکپارچه‌سازی اولیه اشتراک ماهانه کافه‌بازار با Poolakey، دوره آزمایشی ۷ روزه، بررسی و بازیابی اشتراک و کنترل دسترسی به بخش‌های Pro اضافه شد. پیش از انتشار عمومی، ساخت APK و آزمون خرید/بازیابی روی دستگاه واقعی الزامی است.": "Upgrade without a version-number change: initial Cafe Bazaar subscription integration using Poolakey, a 7-day trial, subscription validation and restoration, and Pro feature access control were added. Before public release, build the APK and test purchase and restoration on a real device.",
+  "راهنمای گام‌به‌گام و لایه‌به‌لایه‌ی استفاده از Namello برای کاربر تازه‌وارد و حرفه‌ای است.": "A step-by-step, layer-by-layer guide to using Namello for both new and experienced users.",
+  "از «شروع سریع» آغاز کن.": "Start with “Quick Start.”",
+  "راهنمای کوتاه هر بخش از نقطه‌های کنار عنوان همان بخش هم باز می‌شود.": "A short guide for each section can also be opened from the help dots beside its heading.",
+  "حجم معامله را از روی درصد ریسک و حد ضرر حساب می‌کند تا ریسک هر معامله از حد تعیین‌شده بیشتر نشود.": "Calculates position size from your risk percentage and stop loss so that each trade stays within your defined risk limit.",
+  "سقف ضرر روزانه، حداکثر تعداد معامله و ضرر متوالی در بخش «تنظیمات حساب» همین صفحه تنظیم می‌شود.": "Set the daily loss limit, maximum number of trades, and consecutive-loss limit in this page's “Account Settings” section.",
+  "شروع سریع (۵ گام)": "Quick Start (5 Steps)",
+  "به لایه «ژورنال» برو و یک حساب بساز: کد حساب ۶ تا ۱۰ رقمی را بنویس و «ایجاد / تغییر حساب» را بزن. همه‌ی معاملات و آمار به همین حساب وصل می‌شوند.": "Open the “Journal” layer and create an account: enter a 6–10 digit account code and select “Create / Switch Account.” All trades and statistics will be linked to this account.",
+  "در ژورنال، دکمه‌ی چرخ‌دنده (⚙️) را بزن تا «تنظیمات حساب» باز شود: کارگزار، موجودی اولیه، حداقل/حداکثر حجم، سقف ضرر روزانه، قانون حجم و (در صورت نیاز) Prop Firm را وارد کن و «ذخیره تنظیمات حساب» را بزن.": "In Journal, select the gear button (⚙️) to open “Account Settings.” Enter your broker, initial balance, minimum/maximum position size, daily loss limit, position-sizing rule, and (if needed) your Prop Firm details, then select “Save Account Settings.”",
+  "برای هر معامله «ثبت سریع» یا «ثبت کامل» را بزن، ورود را ثبت کن و بعد از بسته شدن معامله «ثبت نتیجه معامله» را کامل کن.": "For each trade, choose “Quick Entry” or “Full Entry” and record the entry. After the trade closes, complete “Record Trade Result.”",
+  "بعد از چند معامله به «داشبورد» برو؛ تحلیل آماری، ارزیابی پیشرفته، نمای پرتفوی و بخش مستقل «مدیریت مالی» را همان‌جا بررسی کن. رویدادها را هم در «تقویم معاملاتی» ببین.": "After recording a few trades, open the “Dashboard” to review statistical analysis, Advanced Evaluation, Portfolio View, and the separate “Financial Management” section. You can also view events in the “Trading Calendar.”",
+  "در «تنظیمات» ← «امنیت، پشتیبان…» پشتیبان‌گیری را فعال کن تا داده‌هایت از بین نرود.": "In “Settings” → “Security, Backup…”, enable backups to help protect your data.",
+  "«ثبت کامل» برای برنامه‌ریزی دقیق ورود (سیستم، نماد، جهت، حد ضرر و سود، سناریوها) و «ثبت سریع» برای ثبت فوری با فیلدهای کمتر است.": "“Full Entry” is for detailed trade planning (system, symbol, direction, stop loss, take profit, and scenarios). “Quick Entry” records a trade immediately with fewer fields.",
+  "بعد از بسته شدن معامله، «ثبت نتیجه معامله» را بزن: سود/زیان، وضعیت روانی، اشتباهات و یادداشت را بنویس و «ثبت نهایی» را بزن.": "After a trade closes, select “Record Trade Result.” Enter profit/loss, mental state, mistakes, and notes, then select “Finalize.”",
+  "با چرخ‌دنده «تنظیمات حساب» را باز کن: کارگزار، موجودی اولیه، حجم، سقف ضرر روزانه، قانون حجم، Prop Firm، ماشین‌حساب ریسک و ورودی‌های سفارشی همین‌جا هستند.": "Open “Account Settings” using the gear button. Broker, initial balance, position size, daily loss limit, sizing rule, Prop Firm, risk calculator, and custom inputs are all managed here.",
+  "هرچه معامله را کامل‌تر ثبت کنی، آمار و تحلیل داشبورد دقیق‌تر می‌شود.": "The more completely you record each trade, the more accurate your Dashboard statistics and analysis will be.",
+  "زمان‌بندی نشست‌های اصلی بازار، Kill Zoneها و Silver Bulletها را به‌صورت ساعت‌شمار می‌بینی.": "View the schedules of major market sessions, Kill Zones, and Silver Bullet windows in a live countdown.",
+  "برای تغییر ساعت‌ها یا افزودن کیل‌زون/سیلور بولت سفارشی، تنظیمات نشست را باز کن و بعد «ذخیره تنظیمات» را بزن.": "To change session times or add custom Kill Zones or Silver Bullet windows, open Session Settings and select “Save Settings.”",
+  "می‌توانی هشدار شروع و پایان نشست‌ها را در تنظیمات اعلان‌ها روشن کنی.": "You can enable session start and end alerts in Notification Settings.",
+  "فهرست اخبار اقتصادی را ببین و بر اساس نماد/ارز مورد نظر فیلتر کن.": "View the economic news list and filter it by the symbol or currency you are interested in.",
+  "قبل از ورود، خبرهای مهم نزدیک را بررسی کن تا وارد نوسان خبری نشوی.": "Check upcoming high-impact news before entering a trade to avoid unexpected news volatility.",
+  "منبع خبر و هشدار نزدیک‌شدن خبر از تنظیمات همین لایه و اعلان‌ها قابل تنظیم است.": "Configure the news source and upcoming-news alerts in this layer's settings and Notification Settings.",
+  "معامله‌ی هم‌زمان با خبرهای پرتأثیر را در ژورنال علامت بزن تا بعداً اثرش را بسنجی.": "Mark trades taken during high-impact news in Journal so you can evaluate their impact later.",
+  "بازه‌ی زمانی، منبع داده و حساب‌های مبنا را انتخاب کن؛ با تغییر هرکدام همه‌ی آمار عوض می‌شود.": "Choose the time range, data source, and accounts to include. All statistics update when you change any of these selections.",
+  "کارت‌های اصلی (نرخ برد، سود خالص، ضریب سود و افت سرمایه) را مرور کن؛ سپس «نمای پرتفوی و چندحسابی» را برای مقایسه حساب‌ها باز کن.": "Review the key cards (win rate, net profit, profit factor, and drawdown), then open “Portfolio & Multi-Account View” to compare accounts.",
+  "بخش «مدیریت مالی» را در همین داشبورد باز کن و جریان نقدینگی، شاخص‌های مالی، اهداف مالی و نمودار رشد حساب را بررسی کن. سپس در «ارزیابی پیشرفته» ابزارک‌هایی مثل Namello Score، Edge و Coach را ببین.": "Open “Financial Management” on this Dashboard to review cash flow, financial metrics, financial goals, and the account growth chart. Then explore widgets such as Namello Score, Edge, and Coach in “Advanced Evaluation.”",
+  "از تحلیل‌ها نقاط ضعف را پیدا کن و برای اصلاح آن‌ها به «ژورنال» یا «چشم‌انداز» برگرد و قاعده بساز.": "Use the analysis to identify weaknesses, then return to “Journal” or “Vision” and create rules to address them.",
+  "قبل از نتیجه‌گیری، تعداد معاملات نمونه را بررسی کن؛ نمونه‌ی کم گمراه‌کننده است.": "Before drawing conclusions, check the number of trades in your sample. A small sample can be misleading.",
+  "رفتار قیمت و شرایط بازار اطراف معامله را ثبت و ارزیابی کن.": "Record and evaluate price behavior and market conditions around each trade.",
+  "در «ارزیابی سقف/کف قیمت» تکرار سقف‌ها و کف‌ها را در بازه‌های روزانه و هفتگی دنبال کن.": "In “High/Low Evaluation,” track repeated highs and lows across daily and weekly timeframes.",
+  "از نتیجه برای انتخاب شرایط مناسب ورود در برنامه‌ی روزانه استفاده کن.": "Use the results to choose suitable entry conditions in your daily plan.",
+  "این لایه تحلیل بازار است و جدا از ثبت معامله ذخیره می‌شود.": "This layer is for market analysis and is saved separately from trade entries.",
+  "معاملات و رویدادها را روی تقویم ببین؛ حساب فعال لازم است.": "View trades and events on the calendar. An active account is required.",
+  "هر روز را روی تقویم مرور کن و نتیجه‌ی معاملات همان روز را ببین.": "Review each day on the calendar and see the results of that day's trades.",
+  "روزهای سود و زیان و الگوی هفتگی را مرور کن.": "Review profitable and losing days and identify weekly patterns.",
+  "روزهای قرمز پشت‌سرهم معمولاً نشانه‌ی تیلت یا شرایط بد بازار است.": "Consecutive losing days may indicate tilt or unfavorable market conditions.",
+  "سیستم‌های معاملاتی‌ات را تعریف کن (نام و شرایط اجرا).": "Define your trading systems, including their names and execution conditions.",
+  "آمار هر سیستم را مقایسه کن و ضعیف‌ترین را اصلاح یا حذف کن.": "Compare each system's statistics and improve or remove the weakest one.",
+  "نام سیستم‌ها را ثابت نگه دار تا گزارش‌های قدیمی خراب نشوند.": "Keep system names consistent so that older reports remain intact.",
+  "«استراتژی»: قواعد معاملاتی و مالی‌ات را بنویس. متن‌های طولانی در چند سطر کامل نمایش داده می‌شوند؛ با فلش‌ها ترتیب را عوض کن.": "“Strategy”: Write down your trading and financial rules. Long text is displayed across multiple lines; use the arrows to change the order.",
+  "«اهداف مالی»: هدف‌ها را بنویس و درصد پیشرفت هرکدام را به‌روز کن.": "“Financial Goals”: Enter your goals and update the progress percentage for each one.",
+  "«اهداف زندگی» و «شکرگزاری» برای نگاه بلندمدت و آرامش ذهنی است.": "“Life Goals” and “Gratitude” support a long-term perspective and peace of mind.",
+  "هفته‌ای یک بار قواعد استراتژی را بخوان و با معاملاتت مقایسه کن.": "Review your strategy rules once a week and compare them with your trades.",
+  "داده‌هایی که می‌خواهی (ژورنال، مالی، سیستم‌ها، چشم‌انداز…) را انتخاب کن.": "Choose the data you want to include (Journal, Finance, Systems, Vision, and more).",
+  "فایل را برای مربی، حسابداری یا آرشیو شخصی ذخیره و ارسال کن.": "Save and share the file with your coach, accountant, or for your personal archive.",
+  "کتاب‌ها، پادکست‌ها و کتاب‌های صوتی مورد علاقه‌ات را اضافه کن.": "Add your favorite books, podcasts, and audiobooks.",
+  "پیام‌های انگیزشی را بنویس تا در اعلان‌ها و صفحه‌ها نمایش داده شوند.": "Write motivational messages to display in notifications and on app screens.",
+  "فهرست‌ها را مرتب و مرور کن.": "Organize and review your lists.",
+  "یک پیام انگیزشی کوتاه مرتبط با قانون‌های خودت بنویس.": "Write a short motivational message that reflects your own rules.",
+  "«کاربر» و «قالب»: کاربر بساز و تنظیمات فعلی را به‌صورت قالب ذخیره کن؛ هر زمان با «اعمال» برگردان.": "“Users” and “Templates”: Create a user and save the current settings as a template. Restore them whenever you need by selecting “Apply.”",
+  "«تنظیمات ظاهری»، «قلم برنامه» و ترتیب/چیدمان لایه‌ها را به سلیقه‌ات تغییر بده.": "Customize “Appearance Settings,” the app font, and the order and layout of layers.",
+  "«قفل برنامه» را با PIN فعال کن تا دیگران ژورنالت را نبینند.": "Enable “App Lock” with a PIN to keep others from viewing your Journal.",
+  "«امنیت، پشتیبان، ذخیره ابری…» را برای نسخه‌ی پشتیبان و بازیابی به کار ببر.": "Use “Security, Backup, Cloud Storage…” to create and restore backups.",
+  "«MT5» برای دریافت خودکار OHLC و «بروزرسانی برنامه» برای نسخه‌ی جدید است.": "Use “MT5” for automatic OHLC retrieval and “App Update” to check for a new version.",
+  "شماره‌ی نسخه و تغییرات نسخه‌ی جاری را بخوان.": "Read the version number and the changes included in the current release.",
+  "برای هر بخش، راهنمای کوتاه آن را از نقطه‌های راهنمای کنار عنوان باز کن.": "Open the short guide for each section using the help dots beside its heading.",
+  "راهنمای تک‌تک بخش‌ها با ⋯ کنار عنوان آن بخش باز می‌شود.": "Open the guide for any section using the ⋯ icon beside its heading.",
+  "راهنمای گام‌به‌گام استفاده از لایه‌های برنامه": "Step-by-Step Guide to the App Layers",
+  "روی هر لایه بزن تا مراحل استفاده از آن را گام‌به‌گام ببینی. اگر تازه شروع کرده‌ای، از «شروع سریع» آغاز کن.": "Select any layer to see step-by-step instructions. If you are new to Namello, start with “Quick Start.”",
+  "برای آشنایی با Namello، وب‌سایت رسمی را ببین": "Visit the official website to learn more about Namello.",
+  "فایل پشتیبان ایجاد و به ایمیل ارسال شد.": "The backup file was created and sent by email.",
+  "اشتراک یک‌ساله نملو پرو": "Namello Pro Annual Subscription",
+  "اشتراک شش‌ماهه نملو پرو": "Namello Pro 6-Month Subscription",
+  "اشتراک سه‌ماهه نملو پرو": "Namello Pro 3-Month Subscription",
+  "اشتراک ماهانه نملو پرو": "Namello Pro Monthly Subscription",
+  "اشتراک آزمایشی رایگان ۷ روزه از طریق کافه‌بازار فعال است؛ همه امکانات Pro در این مدت باز هستند. برای ادامه می‌توانید یکی از دوره‌های پولی را انتخاب کنید.": "Your free 7-day trial has been activated through Cafe Bazaar. All Pro features are unlocked during the trial. To continue, you can choose one of the paid plans.",
+  "با انتخاب اشتراک آزمایشی رایگان یا یکی از دوره‌های Namello Pro از طریق کافه‌بازار، به امکانات Pro دسترسی پیدا کنید.": "Get access to Pro features by selecting the free trial or one of the Namello Pro plans through Cafe Bazaar.",
+  " معاملهٔ جدید اضافه شد؛ ": " New trade added; ",
+  "\\uD83C\\uDFC6 بهترین و بدترین حالت هر پارامتر": "\\uD83C\\uDFC6 Best and worst case for each parameter",
+  "امنیت داده و مدیریت پشتیبان‌گیری و بازیابی": "Data Security, Backup, and Recovery Management",
+  "ویدئو شماره ۱ — معرفی کلی برنامه": "Video 1 — App Overview",
+  "سیاست حفظ حریم خصوصی": "Privacy Policy",
+  "آخرین به‌روزرسانی: ۱۸ اکتبر ۲۰۲۶.\n\n۱. درباره نملو\nنملو ابزار ثبت ژورنال معاملات و تحلیل شخصی است؛ کارگزار، صرافی، مشاور سرمایه‌گذاری، ارائه‌دهنده سیگنال یا سامانه اجرای معامله نیست. امکانات در دسترس به نسخه برنامه و اتصال‌هایی که فعال کرده‌اید بستگی دارد.\n\n۲. اطلاعات ذخیره‌شده\nنملو ممکن است اطلاعاتی را که وارد می‌کنید، از جمله سوابق ژورنال، جزئیات معاملات، یادداشت‌ها، تنظیمات و فایل‌های واردشده ذخیره کند. بسته به دستگاه و قابلیت‌های فعال، داده‌ها ممکن است روی دستگاه شما یا در سرویس ذخیره‌سازی، پشتیبان‌گیری یا همگام‌سازی‌ای که خودتان پیکربندی می‌کنید نگهداری یا منتقل شوند. گذرواژه‌ها، کلیدهای API و اطلاعات محرمانه را در فیلدهای ژورنال وارد نکنید.\n\n۳. اشتراک‌گذاری و سرویس‌های ثالث\nنملو ادعا نمی‌کند که داده‌های ژورنال شما را می‌فروشد. در صورت فعال‌کردن پشتیبان ابری، همگام‌سازی، ورود/خروجی یا اتصال به سرویس‌های ثالث، اطلاعات لازم برای آن قابلیت ممکن است توسط سرویس انتخابی شما پردازش شود و تابع شرایط و سیاست حریم خصوصی همان سرویس است. نملو بر سرویس‌ها و پیوندهای خارجی کنترل ندارد.\n\n۴. امنیت و نگهداری\nممکن است اقدامات متعارفی برای کاهش خطر دسترسی غیرمجاز به‌کار رود، اما هیچ دستگاه، انتقال اینترنتی یا روش ذخیره‌سازی الکترونیکی کاملاً امن نیست. مسئولیت حفاظت از دستگاه، تهیه نسخه پشتیبان و نگهداری امن فایل‌های خروجی بر عهده شماست. نسخه‌های پشتیبان یا فایل‌هایی که قبلاً صادر یا همگام‌سازی کرده‌اید ممکن است همچنان باقی بمانند.\n\n۵. سلب مسئولیت معاملاتی و محدودیت مسئولیت\nنملو صرفاً برای ثبت سوابق، آموزش و تحلیل شخصی ارائه می‌شود و مشاوره مالی، سرمایه‌گذاری، مالیاتی یا حقوقی ارائه نمی‌کند و هیچ معامله‌ای را توصیه نمی‌کند. تمام تصمیم‌های معاملاتی منحصراً بر عهده شماست. معامله‌گری با ریسک قابل‌توجه همراه است و ممکن است موجب از دست رفتن بخشی یا تمام سرمایه شود. نتایج گذشته، آمار، ارزیابی‌ها و تحلیل‌های ژورنال، عملکرد آینده را تضمین نمی‌کنند. تا حداکثر میزانی که قانون قابل‌اجرا اجازه می‌دهد، نملو و مشارکت‌کنندگان آن مسئول زیان معاملاتی، سود ازدست‌رفته، فرصت ازدست‌رفته، از دست رفتن داده‌ها یا خسارات غیرمستقیم و تبعی ناشی از استفاده یا عدم امکان استفاده از برنامه یا اتکا به محاسبات آن نیستند. هیچ بخشی از این متن مسئولیتی را که قانوناً قابل سلب نیست، حذف نمی‌کند.\n\n۶. کودکان و تغییرات\nنملو برای افراد زیر ۱۸ سال طراحی نشده است. با تغییر برنامه ممکن است این سیاست به‌روزرسانی شود؛ نسخه فعلی نمایش‌داده‌شده در برنامه ملاک است. برای پرسش‌های حریم خصوصی با namellotradingjournal@gmail.com تماس بگیرید.": "Last updated: October 18, 2026.\n\n1. About Namello\nNamello is a personal trading journal and analysis tool. It is not a broker, exchange, investment adviser, signal provider, or trade-execution system. Available features depend on the app version and the integrations you enable.\n\n2. Information Stored\nNamello may store information you enter, including journal history, trade details, notes, settings, and imported files. Depending on your device and enabled features, data may be stored on your device or transferred to storage, backup, or synchronization services that you configure. Do not enter passwords, API keys, or other confidential information in journal fields.\n\n3. Sharing and Third-Party Services\nNamello does not claim to sell your journal data. If you enable cloud backup, synchronization, import/export, or third-party integrations, the information required for that feature may be processed by the service you select and will be subject to that service's terms and privacy policy. Namello does not control external services or links.\n\n4. Security and Retention\nReasonable measures may be used to reduce the risk of unauthorized access, but no device, internet transfer, or electronic storage method is completely secure. You are responsible for protecting your device, creating backups, and securely retaining exported files. Backups or files you previously exported or synchronized may continue to exist.\n\n5. Trading Disclaimer and Limitation of Liability\nNamello is provided solely for recordkeeping, education, and personal analysis. It does not provide financial, investment, tax, or legal advice and does not recommend any trade. All trading decisions are solely your responsibility. Trading involves substantial risk and may result in the loss of some or all of your capital. Past results, statistics, evaluations, and journal analyses do not guarantee future performance. To the maximum extent permitted by applicable law, Namello and its contributors are not liable for trading losses, lost profits, lost opportunities, data loss, or indirect or consequential damages arising from use of, inability to use, or reliance on the app or its calculations. Nothing in this text excludes liability that cannot legally be excluded.\n\n6. Children and Changes\nNamello is not designed for people under 18. This policy may be updated as the app changes; the current version displayed in the app governs. For privacy questions, contact namellotradingjournal@gmail.com.",
+  "نملو یک ژورنال شخصی معاملات و ابزار همراه برای مدیریت فرایند معامله‌گری است. بسته به قابلیت‌های فعال، به ثبت و مرور معاملات، سازمان‌دهی حساب‌ها و استراتژی‌ها، ارزیابی رفتار بازار، پیگیری اهداف و روان‌شناسی، بررسی صورت‌حساب، مشاهده نشست‌ها و تقویم معاملاتی، تحلیل عملکرد، مدیریت یادداشت‌ها و کتابخانه و تهیه خروجی یا پشتیبان کمک می‌کند. برخی قابلیت‌های اختیاری پشتیبان‌گیری، همگام‌سازی و اتصال MT5 به تنظیم جداگانه نیاز دارند. محاسبات و خلاصه‌ها صرفاً اطلاع‌رسانی هستند و باید مستقلاً بررسی شوند.": "Namello is a personal trading journal and companion tool for managing your trading process. Depending on the features you enable, it helps you record and review trades, organize accounts and strategies, evaluate market behavior, track goals and trading psychology, review statements, view sessions and the trading calendar, analyze performance, manage notes and your library, and create exports or backups. Some optional features, including backup, synchronization, and MT5 connectivity, require separate configuration. Calculations and summaries are informational only and should be independently verified.",
+  "بخش درباره نملو و قابلیت‌های برنامه در انتهای لایه تنظیمات قرار دارد.": "The About Namello section and app information are located at the bottom of the Settings layer.",
+  "انتخاب خودکار بر اساس «شماره موج بازه زمانی ومانی ورود»: موج اول، سوم یا پنجم = هم جهت؛ سایر حالت‌ها = خلاف جهت.": "Automatic selection based on the entry-timeframe wave number: waves 1, 3, or 5 = with the trend; all other waves = against the trend."
+};
+Object.assign(EN_UI_FULL, NM_ENGLISH_COMPLETION);
+
 /* در حالت English، پیام‌های alert/confirm/prompt هم ترجمه می‌شوند */
 (function nmPatchDialogs() {
   try {
@@ -10651,7 +10741,7 @@ function App() {
         return order;
     } catch (e) { return [...NM_DEFAULT_NAV_ORDER]; } });
     const [navMenuOpen, setNavMenuOpen] = useState(false);
-    const [appLanguage, setAppLanguage] = useState("fa");
+    const [appLanguage, setAppLanguage] = useState("en");
     const [storageMode, setStorageMode] = useState("local");
     const [googleClientId, setGoogleClientId] = useState("");
     const [googleAccessToken, setGoogleAccessToken] = useState("");
