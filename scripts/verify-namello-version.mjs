@@ -131,7 +131,7 @@ for (const dir of ["", "public/"]) {
 if (existsSync("dist")) {
   for (const f of [...manifests, "sw.js"]) {
     if (!existsSync(`dist/${f}`)) fail(`dist/${f} is missing from the committed build snapshot`);
-    else if (!(await sameBytes(`dist/${f}`, `public/${f}`)) fail(`dist/${f} differs from public/${f}; regenerate dist with npm run build`);
+    else if (!(await sameBytes(`dist/${f}`, `public/${f}`))) fail(`dist/${f} differs from public/${f}; regenerate dist with npm run build`);
   }
 }
 for (const f of [...manifests, "sw.js", "widget.html", "native-bridge.js", "icon-192.png", "icon-512.png",
