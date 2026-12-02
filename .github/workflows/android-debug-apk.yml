@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: namello-android-debug-apk-${{ github.ref }}
+  group: namello-android-debug-apk-v78-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
