@@ -41,7 +41,7 @@ await cp("node_modules/tesseract.js/dist/tesseract.min.js", "dist/vendor/tessera
 await cp("node_modules/@fontsource-variable/vazirmatn", "dist/vendor/fonts/vazirmatn", { recursive: true });
 
 
-const required = ["index.html", "vendor/react/react.production.min.js", "vendor/react-dom/react-dom.production.min.js", "vendor/xlsx/xlsx.full.min.js", "vendor/plotly/plotly.min.js", "vendor/tailwind/index.global.js", "vendor/tesseract/tesseract.min.js", "vendor/fonts/vazirmatn/wght.css", "sw.js", "native-bridge.js", "manifest.json", "widget.html", "icon-192.png", "icon-512.png",
+const required = ["index.html", "vendor/react/react.production.min.js", "vendor/react-dom/react-dom.production.min.js", "vendor/xlsx/xlsx.full.min.js", "vendor/plotly/plotly.min.js", "vendor/tailwind/index.global.js", "vendor/tesseract/tesseract.min.js", "vendor/fonts/vazirmatn/wght.css", "sw.js", "native-bridge.js", "manifest.json", "ios-install.js", "widget.html", "icon-192.png", "icon-512.png",
   "icon-dashboard-logo.png", "icon-sessions.png", "icon-journal.png", "icon-mt5.jpg", "icon-tradingview.png",
   ...["sat", "sun", "mon", "tue", "wed", "thu", "fri"].map((d) => `icon-day-${d}.jpg`)];
 for (const f of required) {
