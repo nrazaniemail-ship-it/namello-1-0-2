@@ -47,13 +47,13 @@ jobs:
               if ('versionCode' in obj) obj.versionCode = source.versionCode;
               if (typeof obj.name === 'string' && obj.name.startsWith('Namello ')) obj.name = `Namello ${source.version}`;
               if (typeof obj.short_name === 'string' && obj.short_name.startsWith('Namello ')) obj.short_name = `Namello ${source.version}`;
-              await writeFile(file, JSON.stringify(obj, null, 2) + '\\n');
+              await writeFile(file, JSON.stringify(obj, null, 2) + '\n');
             }
             const sw = `${dir === '.' ? '' : 'public/'}sw.js`;
             try {
               let body = await readFile(sw, 'utf8');
               body = body.replace(/const CACHE_NAME = ["']namello-[^"']+["'];/, `const CACHE_NAME = "namello-${source.version}-c${source.versionCode}";`);
-              body = body.replace(/\\(Namello [0-9.]+ \\/ Version Code \\d+\\)/, `(Namello ${source.version} / Version Code ${source.versionCode})`);
+              body = body.replace(/\(Namello [0-9.]+ \/ Version Code \d+\)/, `(Namello ${source.version} / Version Code ${source.versionCode})`);
               await writeFile(sw, body);
             } catch (e) { if (e.code !== 'ENOENT') throw e; }
           }
