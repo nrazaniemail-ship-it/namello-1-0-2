@@ -3,11 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Namello 1.0.2</title>
+<title>Namello 1.0.3</title>
 <meta name="theme-color" content="#0B0E11" id="themeColorMeta" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon-192.png" />
-<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Namello" />
 <link rel="stylesheet" href="./vendor/fonts/vazirmatn/wght.css" />
 
 
@@ -203,7 +207,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { width: 18px; height: 18p
   }, 100);
 })();
 </script>
-<div id="boot-status">Loading Namello 1.0.2…</div>
+<div id="boot-status">Loading Namello 1.0.3…</div>
 <div id="boot-error"></div>
 <div id="root"></div>
 <div id="runtime-error-banner" style="display:none; position:fixed; left:0; right:0; bottom:0; z-index:99999; background:#1A0B0B; color:#F87171; padding:10px 14px; font-family:monospace; font-size:11px; direction:ltr; text-align:left; border-top:1px solid #F8717155;"></div>
@@ -3766,11 +3770,12 @@ const JournalEditToggle = ({ editMode, onToggle }) => RE("button", { type: "butt
    Version Code = عدد صحیحِ افزایشی؛ با «هر» آپدیت یکی زیاد می‌شود (حتی PATCH).
    هنگام انتشار نسخه‌ی جدید فقط همین سه ثابت + فایل version.json را به‌روز کن. */
 const NM_APP_NAME = "Namello";
-const NM_VERSION_NAME = "1.0.2";
+const NM_VERSION_NAME = "1.0.3";
 const NM_VERSION_CODE = 78;
 const NM_VERSION_LABEL = NM_APP_NAME + " " + NM_VERSION_NAME;
 const NM_VERSION_DATE = "نسخه 1.0.2 — 2026-11-08";
 const NM_CHANGELOG = [
+    "نسخه 1.0.3: نصب رایگان Namello روی iPhone از طریق Safari و افزودن به صفحه اصلی.",
     "نسخه 1.0.2: سه پنل عملکرد حساب، سود و زیان روزانه و سلامت ریسک بعد از جریان نقدینگی لایه مالی اضافه شد و نمودارها از معاملات واقعی ژورنال تغذیه می‌شوند. لایه امروز حذف شد و آیتم قابل ویرایش «آمادگی روانی» به‌عنوان آیتم ۳۹ بعد از آمادگی برنامه روزانه در ثبت کامل و سریع ژورنال قرار گرفت؛ ارزیابی روانشناسی از همان داده مشترک استفاده می‌کند. کلید EN/Fa در سمت چپ عنوان همه لایه‌ها قرار گرفت و تم سیستم حذف شد؛ کلید تم اکنون مستقیماً بین تیره و روشن جابه‌جا می‌شود.",
     "ارتقاء بدون تغییر نسخه: یکپارچه‌سازی اولیه اشتراک ماهانه کافه‌بازار با Poolakey، دوره آزمایشی ۷ روزه، بررسی و بازیابی اشتراک و کنترل دسترسی به بخش‌های Pro اضافه شد. پیش از انتشار عمومی، ساخت APK و آزمون خرید/بازیابی روی دستگاه واقعی الزامی است.",
     "نسخه 1.0.1: آیکون‌های اعلان‌های متنی به مسیر صحیح assets متصل شدند و خطای Script error ناشی از assetهای گمشده رفع شد؛ ساعت‌های ساعت‌شمار نشست‌ها کمی کوچک‌تر و در پوسته تیره سفید و در پوسته روشن تیره و خوانا شدند؛ تحلیل هوش مصنوعی به یک بخش مستقل پس از نمای پرتفوی و چندحسابی منتقل شد و از تحلیل آماری، ارزیابی پیشرفته و روانشناسی معامله‌گری حذف شد؛ کارت «توصیه» منبع مستقیم اعلان‌های ارزیابی پیشرفته و روانشناسی است؛ انتخاب فرم سفارشی ژورنال اکنون واقعاً ظاهر ثبت ورود و ثبت نتیجه را تغییر می‌دهد و ورودی‌های سفارشی نتیجه نیز ذخیره می‌شوند. اعلان خبر اقتصادی و اعلان‌های توصیه (ارزیابی پیشرفته و روانشناسی) و پیام‌های انگیزشی اصلاح شدند: زنگ خبرهای پراهمیت به‌صورت پیش‌فرض فعال است و با به‌روزرسانی خبرها از بین نمی‌رود، توصیه‌ها در بازه‌های تصادفی (حتی در پس‌زمینهٔ APK) اعلام می‌شوند و کنترل مجوز اعلان به تنظیمات اضافه شد. متن‌های توضیحی قدیمی تنظیمات حذف و به راهنمای هر بخش منتقل شدند. ساعت نشست‌ها بزرگ‌تر و قطورتر شد و ارقام ساعت به داخل صفحه منتقل شدند تا با دقیقه‌ها تداخل نداشته باشند؛ فعال‌سازی پیکربندی ورودی‌های سفارشی واضح‌تر شد؛ عنوان توصیه‌ها در هر دو بخش یکسان شد. اعلان اخبار ۳۰ ثانیه پیش از رویداد، پنج آیکون دسته‌بندی و کلیدهای مستقل اعلان‌ها برای وب و APK حفظ و بررسی شدند. ثبت Service Worker با مسیر و scope صریح انجام می‌شود؛ فراخوانی دستی update روی رجیستری قدیمی حذف شد تا خطای Unhandled promise rejection رخ ندهد. نسخه‌بندی برنامه همگام‌سازی شد؛ اصلاحات موجود مربوط به پشتیبان اندروید، دکمه بازگشت، نمایه‌های ورودی سفارشی، اعلان‌ها و آیکون‌های هفتگی حفظ شدند. آزمون‌های خودکار و typecheck اجرا شدند؛ آزمایش APK روی دستگاه واقعی جداگانه لازم است.",
@@ -16185,5 +16190,6 @@ try {
   showBootError("App render failed", e && (e.stack || e.message) || String(e));
 }
 </script>
+<script src="./ios-install.js" defer></script>
 </body>
 </html>
