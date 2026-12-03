@@ -1,0 +1,57 @@
+name: One-time align Namello version 1.0.2 code 80
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/one-time-align-version-1-0-2-code80.yml
+
+permissions:
+  contents: write
+
+jobs:
+  align:
+    if: contains(join(github.event.head_commit.added, ','), '.github/workflows/one-time-align-version-1-0-2-code80.yml')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Align main version
+        run: |
+          node scripts/bump-version.mjs 1.0.2 80
+          node scripts/verify-namello-version.mjs
+          npm test
+
+      - name: Commit main version alignment
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Set Namello version 1.0.2 (Version Code 80)"
+          git push origin HEAD:main
+
+      - name: Align personal-unlocked
+        run: |
+          git fetch origin personal-unlocked
+          git checkout -B personal-unlocked origin/personal-unlocked
+          node scripts/bump-version.mjs 1.0.2 80
+          node scripts/verify-namello-version.mjs
+          npm test
+
+      - name: Commit personal-unlocked version alignment
+        run: |
+          git add -A
+          git commit -m "Set Namello version 1.0.2 (Version Code 80)"
+          git push origin HEAD:personal-unlocked
+
+      - name: Remove one-time workflow
+        run: |
+          git checkout -B main origin/main
+          git rm .github/workflows/one-time-align-version-1-0-2-code80.yml
+          git commit -m "Remove one-time version alignment workflow [skip ci]"
+          git push origin HEAD:main
