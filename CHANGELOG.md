@@ -1,5 +1,7 @@
 # Namello 1.0.3 — Version Code 78
 
+- **نصب روی iPhone:** افزودن راهنمای فارسی/انگلیسی نصب رایگان از Safari با Add to Home Screen، تنظیمات Apple Web App و کش‌کردن راهنمای نصب برای اجرای آفلاین.
+
 - **لینک‌دهی مستقیم:** لینک‌های چرخه معامله‌گر در سایت، لایه متناظر Namello را در اپ نصب‌شده باز می‌کنند؛ لینک وب‌سایت رسمی نیز به تماس با پشتیبان و دفترچه راهنمای برنامه اضافه شد.
 
 شش قابلیت جدید پس از ارزیابی TradeZella، Edgewonk، Tradervue، StonkJournal و Notion/Google Sheets (جزئیات: `COMPETITOR_GAP_ANALYSIS.md`):
