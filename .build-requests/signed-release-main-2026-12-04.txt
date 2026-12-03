@@ -1,0 +1,4 @@
+Build Namello Main Signed Release APK.
+Required app version: 1.0.2
+Required Version Code: 80
+Verify APK signature with apksigner and publish as GitHub Release asset.
