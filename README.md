@@ -6,4 +6,4 @@ The runtime remains compatible with the existing single-file PWA architecture wh
 
 ## Install on iPhone (free)
 
-Open Namello in **Safari** on your iPhone, tap **Share**, choose **Add to Home Screen**, then confirm **Add**. Namello opens from the Home Screen as a standalone web app. No App Store listing or IPA file is required. The in-app iPhone installation guide appears automatically in Safari when the app is not already installed.
+The site must be served over **HTTPS**. Open Namello in **Safari** on your iPhone, tap **Share**, choose **Add to Home Screen**, then confirm **Add**. Namello opens from the Home Screen as a standalone web app. No App Store listing or IPA file is required. The in-app iPhone installation guide appears automatically in Safari when the app is not already installed.
