@@ -49,6 +49,14 @@ jobs:
           grep -q './vendor/react-dom/react-dom.production.min.js' dist/index.html
           echo "PWA output contains index.html and both local React runtimes."
 
+      - name: Install Chromium smoke-test browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
+      - name: Test actual PWA startup in Chromium
+        run: node scripts/smoke-web.mjs
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
