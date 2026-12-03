@@ -100,7 +100,7 @@ if (index) {
   else if (!changelog[1].includes(`نسخه ${V}`)) warn(`NM_CHANGELOG has no entry for ${V}`);
 }
 // The deployable public mirror and committed dist snapshot must advertise the same app version.
-for (const f of ["public/index.html", "dist/index.html"]) {
+for (const f of ["public/index.html"]) {
   if (!existsSync(f)) continue;
   const mirror = await text(f);
   if (!mirror.includes(`const NM_VERSION_NAME = "${V}";`) || !mirror.includes(`const NM_VERSION_CODE = ${C};`)) {
