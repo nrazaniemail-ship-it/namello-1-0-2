@@ -1,0 +1,61 @@
+name: Namello Personal Web PWA Validation
+
+on:
+  push:
+    branches: [personal-unlocked]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personal-web-pwa-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout personal-unlocked source
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Verify release consistency
+        run: npm run verify
+
+      - name: Run project tests
+        run: npm test
+
+      - name: Build personal-unlocked PWA
+        run: npm run build
+
+      - name: Verify React runtimes in deployment output
+        shell: bash
+        run: |
+          test -s dist/index.html
+          test -s dist/vendor/react/react.production.min.js
+          test -s dist/vendor/react-dom/react-dom.production.min.js
+          grep -q './vendor/react/react.production.min.js' dist/index.html
+          grep -q './vendor/react-dom/react-dom.production.min.js' dist/index.html
+          echo "Personal PWA output contains index.html and both local React runtimes."
+
+      - name: Install Chromium and WebKit smoke-test browsers
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium webkit
+
+      - name: Test personal PWA startup in Chromium
+        run: node scripts/smoke-web.mjs
+
+      - name: Test personal PWA startup in WebKit (Safari engine)
+        env:
+          WEB_BROWSER: webkit
+        run: node scripts/smoke-web.mjs
