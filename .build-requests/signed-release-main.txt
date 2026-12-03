@@ -1,0 +1,1 @@
+Build Namello 1.0.2 signed Release APK. Preserve Version Code 80.
