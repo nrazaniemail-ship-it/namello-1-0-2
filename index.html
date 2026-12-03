@@ -7,7 +7,12 @@
 <meta name="theme-color" content="#0B0E11" id="themeColorMeta" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon-192.png" />
-<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Namello" />
+
 <link rel="stylesheet" href="./vendor/fonts/vazirmatn/wght.css" />
 
 
@@ -16294,5 +16299,6 @@ try {
   showBootError("App render failed", e && (e.stack || e.message) || String(e));
 }
 </script>
+<script src="./ios-install.js" defer></script>
 </body>
 </html>
