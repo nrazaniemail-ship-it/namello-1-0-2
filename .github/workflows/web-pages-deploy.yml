@@ -52,9 +52,14 @@ jobs:
       - name: Install Chromium smoke-test browser
         run: |
           npm install --no-save --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
 
       - name: Test actual PWA startup in Chromium
+        run: node scripts/smoke-web.mjs
+
+      - name: Test actual PWA startup in WebKit (Safari engine)
+        env:
+          WEB_BROWSER: webkit
         run: node scripts/smoke-web.mjs
 
       - name: Configure GitHub Pages
