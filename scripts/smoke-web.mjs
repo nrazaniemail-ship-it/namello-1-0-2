@@ -1,8 +1,7 @@
 import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 
 const root = path.resolve("dist");
 const mime = {
@@ -39,7 +38,8 @@ const server = http.createServer(async (req, res) => {
 await new Promise(resolve => server.listen(4173, "127.0.0.1", resolve));
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  const engine = process.env.WEB_BROWSER === "webkit" ? webkit : chromium;
+  browser = await engine.launch({ headless: true, ...(engine === chromium ? { args: ["--no-sandbox", "--disable-dev-shm-usage"] } : {}) });
   const page = await browser.newPage();
   const pageErrors = [];
   const failedRequests = [];
