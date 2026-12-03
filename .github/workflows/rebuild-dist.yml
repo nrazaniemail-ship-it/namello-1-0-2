@@ -1,0 +1,105 @@
+name: Rebuild dist from branch source
+
+on:
+  push:
+    branches:
+      - main
+      - personal-unlocked
+      - feature/firebase-auth-functional-preview
+      - feature/firebase-token-backend-auth
+      - feature/namello-login-ui
+      - fix/namello-1-0-2-config-alignment
+      - download/namello-1-0-2-root-workflows
+
+permissions:
+  contents: write
+
+concurrency:
+  group: namello-dist-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify branch source version
+        run: npm run verify
+      - name: Build dist from this branch
+        run: npm run build
+      - name: Verify all version markers in dist
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, readdir } from 'node:fs/promises';
+          import path from 'node:path';
+          const expected = JSON.parse(await readFile('version.json', 'utf8'));
+          if (expected.version !== '1.0.2' || expected.versionCode !== 80) {
+            throw new Error(`Source must remain 1.0.2/code 80; got ${expected.version}/${expected.versionCode}`);
+          }
+          const built = JSON.parse(await readFile('dist/version.json', 'utf8'));
+          if (built.version !== expected.version || built.versionCode !== expected.versionCode) {
+            throw new Error('dist/version.json does not match version.json');
+          }
+          const matches = [];
+          async function walk(dir) {
+            for (const ent of await readdir(dir, { withFileTypes: true })) {
+              const file = path.join(dir, ent.name);
+              if (ent.isDirectory()) await walk(file);
+              else {
+                let body;
+                try { body = await readFile(file, 'utf8'); } catch { continue; }
+                if (body.includes('\u0000')) continue;
+                for (const [re, label] of [
+                  [/NM_VERSION_NAME\\s*=\\s*["']([^"']+)["']/, 'NM_VERSION_NAME'],
+                  [/NM_VERSION_CODE\\s*=\\s*(\\d+)/, 'NM_VERSION_CODE'],
+                  [/CACHE_NAME\\s*=\\s*["']namello-([^"']+)["']/, 'CACHE_NAME'],
+                  [/["']version["']\\s*:\\s*["'](\\d+\\.\\d+\\.\\d+)["']/, 'version'],
+                  [/["']versionCode["']\\s*:\\s*(\\d+)/, 'versionCode']
+                ]) {
+                  const m = body.match(re);
+                  if (m) {
+                    const actual = m[1];
+                    const ok = label === 'NM_VERSION_NAME' || label === 'version'
+                      ? actual === expected.version
+                      : label === 'CACHE_NAME'
+                        ? actual === `${expected.version}-c${expected.versionCode}`
+                        : Number(actual) === expected.versionCode;
+                    if (!ok) throw new Error(`${file}: ${label}=${actual}, expected ${expected.version}/${expected.versionCode}`);
+                    matches.push(`${file}: ${label}`);
+                  }
+                }
+              }
+            }
+          }
+          await walk('dist');
+          if (!matches.some(x => x.includes('NM_VERSION_CODE')) ||
+              !matches.some(x => x.includes('CACHE_NAME'))) {
+            throw new Error('Missing required version/code or service-worker cache markers in dist');
+          }
+          console.log(`dist verified: ${expected.version} / code ${expected.versionCode}; ${matches.length} version markers checked`);
+          NODE
+      - name: Run main and personal-unlocked tests
+        if: github.ref_name == 'main' || github.ref_name == 'personal-unlocked'
+        run: npm test
+      - name: Commit rebuilt dist to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          if git diff --cached --quiet; then
+            echo "dist is already up to date; no commit required"
+          else
+            git commit -m "build: regenerate dist for Namello 1.0.2 (Version Code 80)"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
