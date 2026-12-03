@@ -6,7 +6,9 @@
   const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
   if (isStandalone) return;
   const isSafari = /Safari/i.test(ua) && !/(CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo)/i.test(ua);
-  const rtl = document.documentElement.dir === "rtl" || /^fa|^ar|^ur/i.test(document.documentElement.lang || navigator.language || "");
+  let savedLanguage = "";
+  try { savedLanguage = localStorage.getItem("ns_namello_app_language_v1") || ""; } catch (_) {}
+  const rtl = savedLanguage === "fa" || document.documentElement.dir === "rtl" || /^fa|^ar|^ur/i.test(document.documentElement.lang || navigator.language || "");
   const copyText = rtl ? "کپی نشانی صفحه" : "Copy page link";
   const buttonText = rtl ? "نصب روی آیفون" : "Install on iPhone";
   const title = rtl ? "نصب رایگان Namello روی آیفون" : "Install Namello on iPhone";
