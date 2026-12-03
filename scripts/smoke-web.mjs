@@ -62,7 +62,7 @@ try {
   const blockingPageErrors = pageErrors.filter(message => !(/\/nfs\.faireconomy\.media\/ff_calendar_[^ ]+ due to access control checks/.test(message)));
   if (blockingPageErrors.length) throw new Error("Browser JavaScript errors: " + JSON.stringify(blockingPageErrors));
   if (pageErrors.length) console.log("Ignored optional external calendar CORS issue:", JSON.stringify(pageErrors));
-  const blockingFailedRequests = failedRequests.filter(item => !(/https?:\\/\\/nfs\\.faireconomy\\.media\\/ff_calendar_[^?]+/.test(item.url)));
+  const blockingFailedRequests = failedRequests.filter(item => !item.url.includes("nfs.faireconomy.media/ff_calendar_"));
   if (blockingFailedRequests.length) throw new Error("Failed browser requests: " + JSON.stringify(blockingFailedRequests));
   if (failedRequests.length) console.log("Ignored optional external calendar network failure:", JSON.stringify(failedRequests));
   console.log("Browser smoke test passed: React and ReactDOM loaded and Namello mounted.");
