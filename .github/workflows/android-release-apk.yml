@@ -82,7 +82,7 @@ jobs:
 
   build-release:
     name: Build and Sign Namello APK
-    if: inputs.action == 'build-release'
+    if: github.event_name == 'push' || inputs.action == 'build-release'
     runs-on: ubuntu-22.04
     timeout-minutes: 45
 
