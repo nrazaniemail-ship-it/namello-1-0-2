@@ -142,13 +142,18 @@ if (existsSync("dist")) {
     else if (!(await sameBytes(`dist/${f}`, `public/${f}`))) fail(`dist/${f} differs from public/${f}; regenerate dist with npm run build`);
   }
 }
-for (const f of [...manifests, "sw.js", "widget.html", "native-bridge.js", "icon-192.png", "icon-512.png",
+for (const f of [...manifests, "sw.js", "widget.html", "native-bridge.js", "ios-install.js", "icon-192.png", "icon-512.png",
   "icon-dashboard-logo.png", "icon-sessions.png", "icon-journal.png", "icon-mt5.jpg", "icon-tradingview.png",
   ...["sat", "sun", "mon", "tue", "wed", "thu", "fri"].map((d) => `icon-day-${d}.jpg`)]) {
   if (!existsSync(f)) { fail(`missing root file: ${f}`); continue; }
   if (!existsSync("public/" + f)) { fail(`missing public/${f} (it is what ends up in dist/)`); continue; }
   if (!(await sameBytes(f, "public/" + f))) fail(`public/${f} differs from ${f} – keep both copies identical`);
 }
+
+const iosInstall = await text("ios-install.js");
+const publicIosInstall = await text("public/ios-install.js");
+if (iosInstall && publicIosInstall && iosInstall !== publicIosInstall) fail("public/ios-install.js differs from ios-install.js");
+if (iosInstall && !iosInstall.includes("Add to Home Screen")) fail("ios-install.js is missing Safari installation guidance");
 
 /* ---------------------------------------------------------------- Android build inputs */
 const cap = await text("capacitor.config.ts");
