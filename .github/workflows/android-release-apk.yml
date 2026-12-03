@@ -2,6 +2,11 @@
 name: Namello Signed Release APK
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.build-requests/signed-release-main.txt'
   workflow_dispatch:
     inputs:
       action:
