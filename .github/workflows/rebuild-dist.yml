@@ -32,6 +32,32 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Normalize branch version mirrors (keep 1.0.2 / code 80)
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile, readdir } from 'node:fs/promises';
+          const source = JSON.parse(await readFile('version.json', 'utf8'));
+          if (source.version !== '1.0.2' || source.versionCode !== 80) throw new Error('Refusing to alter requested version 1.0.2 / code 80');
+          for (const dir of ['.', 'public']) {
+            for (const name of await readdir(dir)) {
+              if (!/^manifest(?:-[a-z0-9-]+)?\.json$/i.test(name)) continue;
+              const file = dir === '.' ? name : `${dir}/${name}`;
+              const obj = JSON.parse(await readFile(file, 'utf8'));
+              if ('version' in obj) obj.version = source.version;
+              if ('versionCode' in obj) obj.versionCode = source.versionCode;
+              if (typeof obj.name === 'string' && obj.name.startsWith('Namello ')) obj.name = `Namello ${source.version}`;
+              if (typeof obj.short_name === 'string' && obj.short_name.startsWith('Namello ')) obj.short_name = `Namello ${source.version}`;
+              await writeFile(file, JSON.stringify(obj, null, 2) + '\\n');
+            }
+            const sw = `${dir === '.' ? '' : 'public/'}sw.js`;
+            try {
+              let body = await readFile(sw, 'utf8');
+              body = body.replace(/const CACHE_NAME = ["']namello-[^"']+["'];/, `const CACHE_NAME = "namello-${source.version}-c${source.versionCode}";`);
+              body = body.replace(/\\(Namello [0-9.]+ \\/ Version Code \\d+\\)/, `(Namello ${source.version} / Version Code ${source.versionCode})`);
+              await writeFile(sw, body);
+            } catch (e) { if (e.code !== 'ENOENT') throw e; }
+          }
+          NODE
       - name: Verify branch source version
         run: npm run verify
       - name: Build dist from this branch
@@ -56,6 +82,7 @@ jobs:
               const file = path.join(dir, ent.name);
               if (ent.isDirectory()) await walk(file);
               else {
+                if (file.includes('/vendor/')) continue;
                 let body;
                 try { body = await readFile(file, 'utf8'); } catch { continue; }
                 if (body.includes('\u0000')) continue;
@@ -95,7 +122,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist
+          git add dist manifest*.json public/manifest*.json sw.js public/sw.js
           if git diff --cached --quiet; then
             echo "dist is already up to date; no commit required"
           else
