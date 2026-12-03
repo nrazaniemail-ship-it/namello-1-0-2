@@ -1,0 +1,70 @@
+name: Namello Web PWA Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify release consistency
+        run: npm run verify
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build deployable PWA
+        run: npm run build
+
+      - name: Verify React runtimes in deployment output
+        shell: bash
+        run: |
+          test -s dist/index.html
+          test -s dist/vendor/react/react.production.min.js
+          test -s dist/vendor/react-dom/react-dom.production.min.js
+          grep -q './vendor/react/react.production.min.js' dist/index.html
+          grep -q './vendor/react-dom/react-dom.production.min.js' dist/index.html
+          echo "PWA output contains index.html and both local React runtimes."
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload built PWA (dist only)
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    needs: build
+    steps:
+      - name: Deploy built PWA
+        id: deployment
+        uses: actions/deploy-pages@v4
