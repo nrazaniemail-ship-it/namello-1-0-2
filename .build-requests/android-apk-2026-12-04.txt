@@ -1,0 +1,3 @@
+Build Android APK from the exact branch HEAD for Namello 1.0.2 / Version Code 80.
+Branch: personal-unlocked
+Requested: 2026-12-04
