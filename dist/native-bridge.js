@@ -31,6 +31,34 @@
   } catch (e) { isNative = false; }
   if (!isNative) return;
 
+  /* ------------------------------------------------------------------ Cafe Bazaar application updates */
+  // Intercept the Settings update action only in the installed Android app. PWA behaviour is unchanged.
+  document.addEventListener('click', function (event) {
+    var node = event.target;
+    while (node && node !== document) {
+      var isButton = node.tagName === 'BUTTON' ||
+        (node.getAttribute && node.getAttribute('role') === 'button');
+      var label = String(node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim();
+      if (isButton && label.indexOf('بروزرسانی به آخرین نسخه') !== -1) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        toast('در حال استعلام آخرین نسخه از کافه‌بازار...');
+        try {
+          if (window.NamelloAndroid && typeof window.NamelloAndroid.checkBazaarUpdate === 'function') {
+            window.NamelloAndroid.checkBazaarUpdate();
+          } else {
+            toast('قابلیت به‌روزرسانی کافه‌بازار در این نسخه در دسترس نیست.');
+          }
+        } catch (error) {
+          toast('استعلام نسخه از کافه‌بازار انجام نشد: ' + (error && error.message ? error.message : 'خطای نامشخص'));
+        }
+        return;
+      }
+      node = node.parentElement;
+    }
+  }, true);
+
   try { document.documentElement.classList.add('nm-native'); } catch (e) { }
 
   /* ------------------------------------------------------------------ constants */

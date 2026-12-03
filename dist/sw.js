@@ -9,12 +9,12 @@
 // دفعات آفلاینِ بعدی کش می‌شه). فقط وقتی واقعاً آفلاینیم، از کش قدیمی استفاده می‌شه.
 // برای فایل‌های CDN (React, XLSX, Plotly, Tailwind, قلم‌ها) که نسخه‌شون پین‌شده و عوض نمی‌شه،
 // همچنان استراتژی "اول کش" (سریع‌تر و برای آفلاین قابل‌اعتمادتر) باقی مونده.
-// نام کش به نسخه‌ی برنامه گره خورده (Namello 1.0.2 / Version Code 78)؛ با هر بروزرسانی این را عوض کن.
-const CACHE_NAME = "namello-1.0.2-c78";
+// نام کش به نسخه‌ی برنامه گره خورده (Namello 1.0.2 / Version Code 80)؛ با هر بروزرسانی این را عوض کن.
+const CACHE_NAME = "namello-1.0.2-c80";
 
 const HTML_URLS = ["./", "./index.html"];
 const WIDGET_URL = "./widget.html";
-const APP_SHELL = ["./vendor/react/react.production.min.js", "./vendor/react-dom/react-dom.production.min.js", "./vendor/xlsx/xlsx.full.min.js", "./vendor/plotly/plotly.min.js", "./vendor/tailwind/index.global.js", "./vendor/tesseract/tesseract.min.js", "./vendor/fonts/vazirmatn/wght.css", "./manifest.json", "./manifest-midnight.json", "./manifest-emerald.json", "./manifest-royal.json", "./manifest-graphite.json", "./manifest-sunset.json", "./manifest-ruby.json", "./icon-192.png", "./icon-512.png", "./icon-mt5.jpg", "./icon-tradingview.png", "./icon-dashboard-logo.png", "./icon-sessions.png", "./icon-journal.png", "./icon-journal-192.png", "./icon-journal-512.png", "./logos/01-evaluation.png", "./logos/02-psychology.png", "./logos/03-sessions-and-events.png", "./logos/04-news.png", "./logos/05-motivation.png", WIDGET_URL];
+const APP_SHELL = ["./vendor/react/react.production.min.js", "./vendor/react-dom/react-dom.production.min.js", "./vendor/xlsx/xlsx.full.min.js", "./vendor/plotly/plotly.min.js", "./vendor/tailwind/index.global.js", "./vendor/tesseract/tesseract.min.js", "./vendor/fonts/vazirmatn/wght.css", "./manifest.json", "./ios-install.js", "./manifest-midnight.json", "./manifest-emerald.json", "./manifest-royal.json", "./manifest-graphite.json", "./manifest-sunset.json", "./manifest-ruby.json", "./icon-192.png", "./icon-512.png", "./icon-mt5.jpg", "./icon-tradingview.png", "./icon-dashboard-logo.png", "./icon-sessions.png", "./icon-journal.png", "./icon-journal-192.png", "./icon-journal-512.png", "./logos/01-evaluation.png", "./logos/02-psychology.png", "./logos/03-sessions-and-events.png", "./logos/04-news.png", "./logos/05-motivation.png", WIDGET_URL];
 
 // آیکون‌های پوسته‌های آیکون (اختیاری؛ اگر یکی نبود نصب شکست نمی‌خورد)
 const OPTIONAL_LOCAL = ["./version.json", "./native-bridge.js", "./icon-day-sat.jpg", "./icon-day-sun.jpg", "./icon-day-mon.jpg", "./icon-day-tue.jpg", "./icon-day-wed.jpg", "./icon-day-thu.jpg", "./icon-day-fri.jpg", "./icon-midnight-192.png", "./icon-emerald-192.png", "./icon-royal-192.png", "./icon-graphite-192.png", "./icon-sunset-192.png", "./icon-ruby-192.png"];
