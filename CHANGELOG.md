@@ -1,4 +1,4 @@
-# Namello 1.0.3 — Version Code 78
+# Namello 1.0.2 — Version Code 80
 
 - **نصب روی iPhone:** افزودن راهنمای فارسی/انگلیسی نصب رایگان از Safari با Add to Home Screen، تنظیمات Apple Web App و کش‌کردن راهنمای نصب برای اجرای آفلاین.
 
