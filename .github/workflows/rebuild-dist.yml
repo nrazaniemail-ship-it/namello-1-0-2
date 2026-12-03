@@ -60,11 +60,11 @@ jobs:
                 try { body = await readFile(file, 'utf8'); } catch { continue; }
                 if (body.includes('\u0000')) continue;
                 for (const [re, label] of [
-                  [/NM_VERSION_NAME\\s*=\\s*["']([^"']+)["']/, 'NM_VERSION_NAME'],
-                  [/NM_VERSION_CODE\\s*=\\s*(\\d+)/, 'NM_VERSION_CODE'],
-                  [/CACHE_NAME\\s*=\\s*["']namello-([^"']+)["']/, 'CACHE_NAME'],
-                  [/["']version["']\\s*:\\s*["'](\\d+\\.\\d+\\.\\d+)["']/, 'version'],
-                  [/["']versionCode["']\\s*:\\s*(\\d+)/, 'versionCode']
+                  [/NM_VERSION_NAME\s*=\s*["']([^"']+)["']/, 'NM_VERSION_NAME'],
+                  [/NM_VERSION_CODE\s*=\s*(\d+)/, 'NM_VERSION_CODE'],
+                  [/CACHE_NAME\s*=\s*["']namello-([^"']+)["']/, 'CACHE_NAME'],
+                  [/["']version["']\s*:\s*["'](\d+\.\d+\.\d+)["']/, 'version'],
+                  [/["']versionCode["']\s*:\s*(\d+)/, 'versionCode']
                 ]) {
                   const m = body.match(re);
                   if (m) {
