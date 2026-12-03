@@ -99,6 +99,9 @@ if (index) {
   if (!index.includes(`Loading Namello ${V}`)) warn(`index.html boot text does not mention ${V}`);
   if (!/<script src="\.\/native-bridge\.js"><\/script>/.test(index)) fail("index.html does not load ./native-bridge.js");
   if (!index.includes("window.__nmNativeBack")) fail("index.html is missing window.__nmNativeBack (Android Back-button handler)");
+  if (!index.includes('name="apple-mobile-web-app-capable" content="yes"')) fail("index.html is missing iOS standalone web-app metadata");
+  if (!index.includes('rel="apple-touch-icon"')) fail("index.html is missing the iOS home-screen icon");
+  if (!index.includes('<script src="./ios-install.js" defer></script>')) fail("index.html does not load the iOS installation helper");
   const changelog = index.match(/const NM_CHANGELOG = \[([\s\S]*?)\];/);
   if (!changelog) fail("index.html: NM_CHANGELOG not found");
   else if (!changelog[1].includes(`نسخه ${V}`)) warn(`NM_CHANGELOG has no entry for ${V}`);
