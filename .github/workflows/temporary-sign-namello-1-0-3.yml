@@ -67,6 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(node -p "require('./version.json').version")" = "1.0.3"
+          test "$(node -p "require('./version.json').versionCode")" = "81"
           for f in package.json index.html capacitor.config.ts version.json native-bridge.js assets/icon-only.png native/android/MainActivity.java.tpl native/android/ic_stat_namello.xml scripts/build-web.mjs scripts/configure-android.mjs scripts/verify-namello-version.mjs; do
             test -f "$f" || { echo "Missing required file: $f"; exit 1; }
           done
