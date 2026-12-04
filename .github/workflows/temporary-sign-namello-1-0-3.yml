@@ -1,0 +1,169 @@
+name: Temporary sign Namello 1.0.3 with legacy 1.0.2 key
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Branch in namello-1-0-3 to build and sign
+        required: true
+        type: choice
+        options:
+          - main
+          - personal-unlocked
+
+permissions:
+  contents: read
+
+concurrency:
+  group: temporary-sign-namello-1-0-3-${{ inputs.source_branch }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-sign:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout requested 1.0.3 source branch
+        uses: actions/checkout@v5
+        with:
+          repository: nrazaniemail-ship-it/namello-1-0-3
+          ref: ${{ inputs.source_branch }}
+          path: source
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Configure Android SDK
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
+          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
+
+      - name: Verify source version and files
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./version.json').version")" = "1.0.3"
+          for f in package.json index.html capacitor.config.ts version.json native-bridge.js assets/icon-only.png native/android/MainActivity.java.tpl native/android/ic_stat_namello.xml scripts/build-web.mjs scripts/configure-android.mjs scripts/verify-namello-version.mjs; do
+            test -f "$f" || { echo "Missing required file: $f"; exit 1; }
+          done
+          node scripts/verify-namello-version.mjs
+          git rev-parse HEAD
+
+      - name: Install dependencies and test
+        working-directory: source
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+          npm install --no-save --no-package-lock --no-audit --no-fund xlsx@0.18.5
+          npm test
+          npm run typecheck
+
+      - name: Apply personal-unlocked build-only patch
+        if: inputs.source_branch == 'personal-unlocked'
+        working-directory: source
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const file = 'index.html';
+          let html = fs.readFileSync(file, 'utf8');
+          const original = 'function nmProHasAccess(lic) { const s = lic || nmLicenseStore.get(); return !!(s && (s.subscriptionActive || s.trialActive)); }';
+          const replacement = 'function nmProHasAccess(lic) { return true; }';
+          const count = html.split(original).length - 1;
+          if (count !== 1) throw new Error(`Expected exactly one Pro-access function, found ${count}; refusing to patch.`);
+          html = html.replace(original, replacement);
+          fs.writeFileSync(file, html);
+          if (!html.includes(replacement)) throw new Error('Personal unlock patch verification failed.');
+          NODE
+
+      - name: Build web app
+        working-directory: source
+        run: npm run build
+
+      - name: Generate and configure Android project
+        working-directory: source
+        run: |
+          npx cap add android
+          node scripts/configure-android.mjs
+          npx cap sync android
+
+      - name: Build unsigned release APK
+        working-directory: source/android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: Restore original 1.0.2 signing keystore
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set +x
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo "Missing legacy ANDROID_KEYSTORE_BASE64"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/namello-signing"
+          chmod 700 "$RUNNER_TEMP/namello-signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/namello-signing/namello-release.p12"
+          chmod 600 "$RUNNER_TEMP/namello-signing/namello-release.p12"
+          test -s "$RUNNER_TEMP/namello-signing/namello-release.p12"
+
+      - name: Sign and verify APK with legacy key
+        working-directory: source
+        shell: bash
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set +x
+          set -euo pipefail
+          test -n "$STORE_PASSWORD" || { echo "Missing legacy ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "Missing legacy ANDROID_KEY_ALIAS"; exit 1; }
+          VERSION="$(node -p "require('./version.json').version")"
+          CODE="$(node -p "require('./version.json').versionCode")"
+          COMMIT="$(git rev-parse HEAD)"
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          SIGNED_APK="android/app/build/outputs/apk/release/Namello-${VERSION}-${{ inputs.source_branch }}-signed.apk"
+          APK_SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          KEYSTORE="$RUNNER_TEMP/namello-signing/namello-release.p12"
+          test -f "$UNSIGNED_APK"
+          "$APK_SIGNER" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD --out "$SIGNED_APK" "$UNSIGNED_APK"
+          "$APK_SIGNER" verify --verbose --print-certs "$SIGNED_APK"
+          echo "SOURCE_BRANCH=${{ inputs.source_branch }}" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "SOURCE_COMMIT=$COMMIT" >> "$GITHUB_ENV"
+          echo "SIGNED_APK=$SIGNED_APK" >> "$GITHUB_ENV"
+          echo "Verified signed APK for version $VERSION code $CODE commit $COMMIT"
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Namello-1.0.3-${{ inputs.source_branch }}-signed
+          path: source/${{ env.SIGNED_APK }}
+          if-no-files-found: error
+          retention-days: 14
