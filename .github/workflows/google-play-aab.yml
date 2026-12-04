@@ -105,8 +105,9 @@ jobs:
           if not p.is_file():
               raise SystemExit("android/variables.gradle was not generated")
           s = p.read_text()
+          print(s)
           for key in ("compileSdkVersion", "targetSdkVersion"):
-              s, n = re.subn(rf"({key}\s*=\s*)\\d+", rf"\g<1>36", s, count=1)
+              s, n = re.subn(rf"({key}\s*=\s*)\d+", rf"\g<1>36", s, count=1)
               if n != 1:
                   raise SystemExit(f"Could not set {key}=36 in android/variables.gradle")
           p.write_text(s)
