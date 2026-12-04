@@ -1,0 +1,175 @@
+name: Namello Google Play AAB
+
+on:
+  push:
+    branches:
+      - google-play-prep
+    paths:
+      - '.github/workflows/google-play-aab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: namello-google-play-aab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-aab:
+    name: Build, sign and validate Play App Bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Configure Android SDK
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
+          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+
+      - name: Install Android 16 SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Verify source and fixed release version
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-namello-version.mjs
+          node -e "const v=require('./version.json'); if(v.version!=='1.0.2'||v.versionCode!==80) process.exit(1); console.log('Play release version confirmed:',v.version,'versionCode',v.versionCode)"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+          npm install --no-save --no-package-lock --no-audit --no-fund xlsx@0.18.5
+
+      - name: Run project tests and type check
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm test
+          npm run typecheck
+
+      - name: Build web app and verify offline startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build
+          npm run verify:offline
+
+      - name: Generate and configure Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx cap add android
+          node scripts/configure-android.mjs
+
+      - name: Set Android compile and target SDK to API 36
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p = Path("android/variables.gradle")
+          if not p.is_file():
+              raise SystemExit("android/variables.gradle was not generated")
+          s = p.read_text()
+          for key in ("compileSdkVersion", "targetSdkVersion"):
+              s, n = re.subn(rf"({key}\\s*=\\s*)\\d+", rf"\\g<1>36", s, count=1)
+              if n != 1:
+                  raise SystemExit(f"Could not set {key}=36 in android/variables.gradle")
+          p.write_text(s)
+          print("Android compileSdkVersion and targetSdkVersion set to 36")
+          PY
+          grep -E 'compileSdkVersion|targetSdkVersion' android/variables.gradle
+          grep -Eq 'compileSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
+          grep -Eq 'targetSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
+
+      - name: Sync Capacitor and build AAB
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace bundleRelease
+          test -s app/build/outputs/bundle/release/app-release.aab
+
+      - name: Restore existing Namello signing key
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/namello-signing"
+          chmod 700 "$RUNNER_TEMP/namello-signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/namello-signing/namello-release.p12"
+          chmod 600 "$RUNNER_TEMP/namello-signing/namello-release.p12"
+          test -s "$RUNNER_TEMP/namello-signing/namello-release.p12"
+
+      - name: Sign and verify Android App Bundle
+        shell: bash
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$STORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          VERSION="$(node -p "require('./version.json').version")"
+          UNSIGNED="android/app/build/outputs/bundle/release/app-release.aab"
+          SIGNED="android/app/build/outputs/bundle/release/Namello-${VERSION}-play.aab"
+          KEYSTORE="$RUNNER_TEMP/namello-signing/namello-release.p12"
+          test -s "$UNSIGNED"
+          jarsigner -keystore "$KEYSTORE" -storetype PKCS12 -storepass:env STORE_PASSWORD -keypass:env STORE_PASSWORD -signedjar "$SIGNED" "$UNSIGNED" "$KEY_ALIAS"
+          jarsigner -verify -verbose -certs "$SIGNED" > "$RUNNER_TEMP/aab-signature-check.txt"
+          grep -q 'jar verified' "$RUNNER_TEMP/aab-signature-check.txt"
+          sha256sum "$SIGNED"
+          echo "SIGNED_AAB=$SIGNED" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Publish AAB for Play Console upload
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="namello-google-play-${APP_VERSION}-vc80-run-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$SIGNED_AAB" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Namello ${APP_VERSION} Google Play AAB (run #${GITHUB_RUN_NUMBER})" \
+            --notes "Signed Android App Bundle for Google Play. App version 1.0.2, versionCode 80, target API 36. Commit: ${GITHUB_SHA}" \
+            --prerelease
